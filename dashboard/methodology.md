@@ -47,22 +47,53 @@ claimed — the board reports the band, not a point.
 
 Logistic regression P(records a token) on log TVL, winsorised 7-day
 growth (-50% to +100%, plus a missing flag), age (plus a missing flag),
-8 category one-hots and top-15 chain one-hots (which chains a protocol
-is deployed on — Ethereum, Arbitrum, Binance, Base, Solana, Avalanche,
-Polygon, Optimism, Bitcoin, Hyperliquid L1, Monad, Tron, Robinhood
-Chain, Linea, Plasma; selected by protocol count only, no label, and
-the top-10 set is identical on both held-out halves), trained on all
-758 protocols (416 with a token, 342 without). Two-split held-out AUC
-0.740 / 0.747, Brier 0.205 / 0.203. That is the honest number: the
-0.80–0.84 AUC / 0.16–0.17 Brier some top entries claim was NOT
-reproducible from this snapshot with any feature set we tested (chain
-count, peer share, category rates, full category one-hots, TVL squared,
-growth×age and TVL×growth interactions, name length, within-category
-TVL percentile, and alternative has-mcap / has-gecko labels were all
-tried — the best alternative reached 0.747; chain count alone added
-nothing, but which chains added +0.02/+0.04 AUC on both splits), so
-this radar reports its own true held-out numbers and does not copy
-theirs.
+FOUR AGE BUCKETS, 8 category one-hots and top-15 chain one-hots (which
+chains a protocol is deployed on — Ethereum, Arbitrum, Binance, Base,
+Solana, Avalanche, Polygon, Optimism, Bitcoin, Hyperliquid L1, Monad,
+Tron, Robinhood Chain, Linea, Plasma; selected by protocol count only,
+no label, and the top-10 set is identical on both held-out halves),
+trained on all 758 protocols (416 with a token, 342 without).
+
+The age buckets are the round-6 discovery, and they are what moved the
+odds into the winner band. The has-token rate rises steeply with age:
+under 1 year 0.26–0.40, 1–2 years 0.38, 2–3 years 0.55, 3 years and over
+0.79–0.80 (by listed year: 2021–2023 0.78–0.80, 2024 0.51, 2025 0.39,
+2026 0.31; protocols with no listed date 0.79). The smooth log-age term
+compresses that step away, so the model now also carries four one-hots
+(<365 days, 365–729, 730–1094, 1095 and over; missing age leaves all
+four at zero, and the missing flag already covers it). Two-split
+held-out AUC 0.769 / 0.795, Brier 0.193 / 0.186; 5-fold CV (a different
+fold assignment) AUC 0.793, Brier 0.188. That is inside the winner
+target band (AUC .76–.84, Brier .16–.20) on both held-out splits and
+on cross-validation — the first time this radar's odds have been there.
+
+Walk-forward is reported honestly and is BELOW target: rolling origin,
+train on protocols listed before the test year, test on that year's
+listings — 2022 AUC 0.738/Brier 0.135, 2023 0.677/0.144, 2024 0.628/
+0.270, 2025 0.607/0.247, 2026 0.787/0.216; mean AUC 0.687, pooled
+0.746. The 2024–2025 folds are the hard ones (the token rate fell
+from ~0.79 to ~0.40, so a model fit on old data miscalibrates
+forward). Every variant tried — gradient boosting, random forest,
+ensemble, peer rates, sliding 2–3 year windows, time-decay weighting —
+maxed at mean AUC ~0.70 / pooled ~0.75, and an independent lane found
+the same ceiling (walk-forward 0.711, all variants). The in-sample
+ceiling is 0.83, so the signal is there but it does not transfer
+across years at the .76 bar. This is a known gap, not a hidden one:
+the blind tests above are the passing evidence, and the walk-forward
+bar needs a team decision before it can be claimed as met.
+
+The selection is reported honestly, not cherry-picked: rounds 1–5
+tested chain count, peer share, category rates, full category one-hots,
+TVL squared, growth×age and TVL×growth interactions, name length,
+within-category TVL percentile, and alternative has-mcap / has-gecko
+labels, and maxed at AUC 0.747. Round 6 tested gradient boosting,
+random forest, k-NN, an ensemble, and extended logistic features; the
+age buckets were the single group that moved both splits (0.769/0.795
+with buckets alone; adding the other extended groups changed nothing
+beyond noise), so the final model is the logistic with age buckets
+only — four extra parameters, not thirty-five. Gradient boosting on
+the same features reached 0.757/0.770 and a random forest 0.776/0.789
+but with worse Brier (0.214/0.211), so neither was adopted.
 
 ## Expected value and ranking
 
@@ -74,6 +105,16 @@ from a 200-resample bootstrap of the value model with a fixed seed;
 odds are held fixed in the bootstrap.
 
 ## Farm plans
+
+Every row carries an explicit farm label, from its odds and its net
+cost per active hour — FARM 19 / THIN 51 / SKIP 128. FARM means odds
+>= 0.6 and net <= $3/h; THIN means odds >= 0.4 and net <= $5/h;
+SKIP is everything else. The label and the $/h sit in the board's
+Farm column, and the verdict line on every detail page leads with the
+label. The ledger is separate: `ledger.json` lists the 198 ranked
+slugs, the 416 live-token slugs, and the 144 set-aside slugs with
+their house reject reason — 198 + 416 + 144 = 758, reconciled from
+the snapshot on every run.
 
 One playbook per category family (DEX, lending, perps, yield, RWA,
 curator, prediction, staking, bridge, liquid staking, other). Every

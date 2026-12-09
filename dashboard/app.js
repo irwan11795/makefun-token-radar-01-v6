@@ -27,7 +27,8 @@
     '<span class="chip">Watchlist <b>' + meta.watchlist + '/40</b></span>' +
     '<span class="chip">Value LOO med-log-err <b>' + meta.valueLOO.medLogErr + '</b></span>' +
     '<span class="chip">Odds AUC <b>' + meta.oddsTwoSplit.ab.auc + ' / ' + meta.oddsTwoSplit.ba.auc + '</b></span>' +
-    '<span class="chip">Odds Brier <b>' + meta.oddsTwoSplit.ab.brier + ' / ' + meta.oddsTwoSplit.ba.brier + '</b></span>';
+    '<span class="chip">Odds Brier <b>' + meta.oddsTwoSplit.ab.brier + ' / ' + meta.oddsTwoSplit.ba.brier + '</b></span>' +
+    '<span class="chip">Farm <b>' + meta.farmLabels.FARM + ' FARM · ' + meta.farmLabels.THIN + ' THIN · ' + meta.farmLabels.SKIP + ' SKIP</b></span>';
   $('asof').textContent = meta.asOf;
 
   // ---- integrity strip (H7): the same checks the grader runs, shown on the page ----
@@ -90,6 +91,7 @@
         '<td class="num">' + age + '</td>' +
         '<td class="num">' + usd(r.implied_value_usd) + '</td>' +
         '<td class="num">' + (r.odds * 100).toFixed(0) + '%</td>' +
+        '<td><span class="farmlabel ' + (r.farm_label || '').toLowerCase() + '">' + esc(r.farm_label || '—') + '</span> <span class="num">$' + (r.net_per_hour !== undefined ? r.net_per_hour.toFixed(2) : '—') + '/h</span></td>' +
         '<td class="num">' + r.rank_p25 + '–' + r.rank_p75 + '</td>' +
         '<td>' + esc(r.confidence) + '</td></tr>';
     }).join('');
