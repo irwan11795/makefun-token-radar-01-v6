@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Token Radar v6 — 198 pre-token protocols, valued</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="top">
+  <div>
+    <h1>Token Radar v6</h1>
+    <p class="sub">198 pre-token protocols, valued from the snapshot&rsquo;s own numbers. No token ticker is ever invented; every value is a fitted size curve times a fitted launch odds.</p>
+  </div>
+  <div class="meta" id="meta"></div>
+</header>
+
+<section class="strip" id="integrity" aria-label="Integrity checks"></section>
+
+<section class="controls">
+  <input id="q" type="search" placeholder="Search name or slug…" aria-label="Search">
+  <select id="cat" aria-label="Category"><option value="">All categories</option></select>
+  <select id="conf" aria-label="Confidence">
+    <option value="">All confidence</option>
+    <option value="watchlist">Watchlist</option>
+    <option value="records-no-token">Records-no-token</option>
+    <option value="needs-check">Needs-check</option>
+  </select>
+  <select id="sort" aria-label="Sort">
+    <option value="rank">Sort: rank</option>
+    <option value="value">Sort: implied value</option>
+    <option value="odds">Sort: launch odds</option>
+    <option value="tvl">Sort: TVL</option>
+  </select>
+  <span class="count" id="count"></span>
+</section>
+
+<main>
+  <div id="board-view">
+    <table id="board">
+      <thead><tr>
+        <th data-k="rank">#</th><th data-k="name">Protocol</th><th data-k="category">Category</th>
+        <th data-k="chains">Chains</th><th data-k="tvl" class="num">TVL</th>
+        <th data-k="change" class="num">7d</th><th data-k="age" class="num">Age</th>
+        <th data-k="value" class="num">Implied value</th><th data-k="odds" class="num">Odds</th>
+        <th data-k="range" class="num">Rank P25–P75</th><th data-k="conf">Confidence</th>
+      </tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+
+  <div id="detail-view" hidden>
+    <p><a href="#" id="back">&larr; Back to the board</a></p>
+    <div id="detail"></div>
+  </div>
+</main>
+
+<footer>
+  <p>Method: <a href="methodology.md">methodology.md</a> — every number on this page is computed from the snapshot. TVL 7 days ago is derived from the reported 7-day change; it is not a second observation. Data as of <span id="asof"></span>.</p>
+</footer>
+<script src="radar-data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
