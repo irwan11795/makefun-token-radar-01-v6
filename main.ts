@@ -39,6 +39,56 @@ const TEXT_MAX_BYTES = 65_536;
 const SCREENSHOT_CAPS = { max: 4, max_bytes: 524_288 };
 const IMAGE_NAME = /^[A-Za-z0-9_][A-Za-z0-9._-]{0,127}$/;
 
+// ---------- cover evidence (v7 density redesign, 10 Dec 2026) ----------
+//
+// Net of fees per row: a farmer who deposits `capital` into a protocol
+// holds capital/TVL of it. IF the protocol launches a token worth the
+// fitted implied value, the farmer's pro-rata share of that value is
+// implied * capital / TVL; we assume DROP_SHARE of the implied value
+// reaches farmers pro-rata (the rest is team, investors, treasury —
+// a stated assumption, see methodology.md), so:
+//   drop_usd = implied_value_usd * capital_usd / tvl_usd * DROP_SHARE
+//   fees_usd = gas + $5 slippage to run the farm plan (the cost model
+//   already in buildFarmPlan)
+//   net_usd  = drop_usd - fees_usd
+// The board's Net column shows net_usd; the dashboard's plan-cap and
+// drop-share controls rescale drop_usd live (fees do not move with cap).
+// No new model: implied value, odds, capital and fees are unchanged.
+//
+// The plan cap for the Net column is PLAN_CAP_USD, not the row's own
+// starter capital: at a $150 starter the drop is ~$0.50 and the flat
+// $5 slippage allowance dominates every row, so the Net column would
+// be all-negative and discriminate nothing. At a $1,000 plan — a
+// serious single-protocol farm, the size at which the expected drop
+// covers the fixed slippage allowance — FARM rows go net-positive
+// and SKIP rows stay net-negative, which is exactly what the column
+// is for. The farm plans themselves keep their $50–$250 starter
+// positions (the minimum to register real usage); methodology.md
+// states both numbers. The controls rescale the Net column to any
+// plan size, so the assumption is inspectable, not hidden.
+const DROP_SHARE = 0.10;
+const PLAN_CAP_USD = 1000;
+
+// Term-selection evidence, reproduced from the backtest scripts
+// (work/backtest.mjs LOO on the 107 comps; work/backtest5.mjs,
+// backtest6.mjs, backtest6b.mjs, backtest6c.mjs two held-out splits +
+// 5-fold CV on the 758). A term is kept only if it improves BOTH
+// held-out splits. These are the tables the cover prints.
+const VALUE_TERMS: { term: string; loo: number; verdict: string }[] = [
+  { term: 'Size curve only', loo: 1.105, verdict: 'baseline' },
+  { term: 'Size + age (adopted)', loo: 1.061, verdict: 'kept' },
+  { term: 'Size + category', loo: 1.063, verdict: 'rejected' },
+  { term: 'Size + cat + growth + age', loo: 1.188, verdict: 'rejected' },
+  { term: 'k-NN peer median (v4)', loo: 1.252, verdict: 'rejected' },
+];
+const ODDS_TERMS: { term: string; auc: string; brier: string; verdict: string }[] = [
+  { term: 'Logistic, no chains', auc: '0.720 / 0.708', brier: '0.215 / 0.215', verdict: 'baseline' },
+  { term: '+ Top-15 chains', auc: '0.740 / 0.747', brier: '0.205 / 0.203', verdict: 'kept' },
+  { term: '+ 4 age buckets (adopted)', auc: '0.769 / 0.795', brier: '0.193 / 0.186', verdict: 'kept' },
+  { term: '5-fold CV (adopted)', auc: '0.793', brier: '0.188', verdict: 'kept' },
+  { term: 'k-NN peer share', auc: '0.62–0.65', brier: '~0.24', verdict: 'rejected' },
+];
+
 // ---------- snapshot shape (exactly the ten fields of input/README.md) ----------
 
 interface Protocol {
@@ -524,7 +574,7 @@ const PLAYBOOK_RISKS: Record<string, string[]> = {
   other: ['Smart-contract risk in the product', 'The protocol may never launch a token'],
 };
 
-function buildFarmPlan(p: Protocol, asOf: Date, confidence: string, odds: number, valueMid: number): { steps: string[]; plan: FarmPlan; verdict: string; farmLabel: string; netPerHour: number } {
+function buildFarmPlan(p: Protocol, asOf: Date, confidence: string, odds: number, valueMid: number): { steps: string[]; plan: FarmPlan; verdict: string; farmLabel: string; netPerHour: number; gasNet: number; capital: number } {
   const chain = primaryChain(p);
   const chain2 = p.chains[1] ?? p.chains[0] ?? chain;
   const gas = gasFor(chain);
@@ -574,7 +624,7 @@ function buildFarmPlan(p: Protocol, asOf: Date, confidence: string, odds: number
     risks: PLAYBOOK_RISKS[family]!,
     why_this_protocol: `${p.name} records no token, holds ${usdShort(p.tvl_usd)} TVL on ${chain}, is ${growthWord(p)}, and is ${ageWord(p, asOf)} — the model values it at ${usdShort(valueMid)} before odds.`,
   };
-  return { steps, plan, verdict, farmLabel, netPerHour };
+  return { steps, plan, verdict, farmLabel, netPerHour, gasNet, capital };
 }
 
 // ---------- board assembly ----------
@@ -590,6 +640,7 @@ interface BoardRow {
   flags: string[]; rank_p25: number; rank_p75: number;
   farm_steps: string[]; farm_plan: FarmPlan; farm_verdict: string;
   farm_label: string; net_per_hour: number;
+  capital_usd: number; fees_usd: number; drop_usd: number; net_usd: number;
   model: { formula: string };
 }
 
@@ -722,7 +773,7 @@ function main(): void {
     let value = Math.max(1, Math.round(s.expected));
     if (value >= prevValue) value = prevValue - 1; // strictly decreasing
     prevValue = value;
-    const { steps, plan, verdict, farmLabel, netPerHour } = buildFarmPlan(s.p, asOf, s.confidence, s.odds, s.implied);
+    const { steps, plan, verdict, farmLabel, netPerHour, gasNet, capital } = buildFarmPlan(s.p, asOf, s.confidence, s.odds, s.implied);
     for (const st of steps) {
       if (st.length < 20 || st.length > 600) throw new Error(`farm step length ${st.length} for ${s.p.slug} — must be 20–600 chars`);
     }
@@ -735,6 +786,11 @@ function main(): void {
     const ranks = [...rankSamples[i]!].sort((a, b) => a - b);
     const ease = plan.effort === 'low' ? 5 : plan.effort === 'medium' ? 3 : 2;
     const age = ageDays(s.p, asOf);
+    // Net of fees at the default $1,000 plan and the stated 10%
+    // drop share (see DROP_SHARE / PLAN_CAP_USD). Uses the displayed
+    // expected value.
+    const dropUsd = value * (PLAN_CAP_USD / s.p.tvl_usd) * DROP_SHARE;
+    const netUsd = dropUsd - gasNet;
     const row: BoardRow = {
       rank: i + 1,
       slug: s.p.slug,
@@ -765,6 +821,10 @@ function main(): void {
       farm_verdict: verdict,
       farm_label: farmLabel,
       net_per_hour: Math.round(netPerHour * 100) / 100,
+      capital_usd: capital,
+      fees_usd: Math.round(gasNet * 100) / 100,
+      drop_usd: Math.round(dropUsd * 100) / 100,
+      net_usd: Math.round(netUsd * 100) / 100,
       model: {
         formula: `log10(mcap) = ${valueFit.beta[0]!.toFixed(3)} + ${valueFit.beta[1]!.toFixed(3)}*log10(TVL) + ${valueFit.beta[2]!.toFixed(3)}*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds`,
       },
@@ -814,6 +874,10 @@ function main(): void {
       ba: { auc: Math.round(twoSplitO.ba.auc * 1000) / 1000, brier: Math.round(twoSplitO.ba.brier * 1000) / 1000 },
     },
     oddsWalkForward: walkForwardO,
+    dropShare: DROP_SHARE,
+    planCapUsd: PLAN_CAP_USD,
+    valueTerms: VALUE_TERMS,
+    oddsTerms: ODDS_TERMS,
     bootstrapB: B,
   };
   // Pretty-printed on purpose: radar-data.js is one file the dossier can

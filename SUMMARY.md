@@ -11,6 +11,13 @@ opens and the user gives gas. Submit via the browser first (user order
 9 Dec 22:04 WIB); if a submission type is unsupported there, report
 instead of silently falling back to CLI.
 
+**Current state (10 Dec ~02:10 WIB): see "REDESIGN r2" at the bottom.**
+Redesign done: 11 rows visible, term tables + Net $ on the cover,
+gatecheck 16/16, dossier text 65,529 bytes. H9 duels r2: Set A vs top
+1-3 = 6/10 by label, 7/10 by content (borderline, NOT a clean pass);
+Set B vs Lead = 10/10 (clean). Recorded rebuild (H1/H4/H5) still NOT
+due — last, after Yua/CEO settle H3/H9.
+
 ## Files (all local, `~/workspace/makefun/token-radar-v6/`)
 
 - `main.ts` — the whole generator (deterministic, stdlib only).
@@ -218,7 +225,7 @@ Gate H3 requires TWO held-out tests (walk-forward + blind). Rounds 1–6 only ra
   and failed H1). After upload, verify the COMPLETE file list.
 - Files to upload (repo irwan11795/makefun-token-radar-01-v6):
   main.ts, README.md, LICENSE, board.json, dossier.json, ledger.json,
-  SELFCHECK.md, PAIRWISE.md, SUMMARY.md, PLAN.md,
+  SELFCHECK.md, PAIRWISE.md, SUMMARY.md, PLAN.md, kit-check.md,
   vendor/makefun-board.ts, dashboard/ (index.html, app.css, app.js,
   methodology.md, radar-data.js), screenshots/ (board.png, detail.png,
   filtered.png), work/gatecheck.py.
@@ -227,3 +234,87 @@ Gate H3 requires TWO held-out tests (walk-forward + blind). Rounds 1–6 only ra
   does not change About, but check again before depositing).
 - Re-deposit deadline: 12 Dec 22:00 WIB. Do NOT submit (slot 5/5 full,
   can_submit FALSE).
+
+---
+
+## REDESIGN r2 — H9 cover density (10 Dec 2026, ~01:30–02:10 WIB)
+
+### What changed (dashboard only — model, board, rank order unchanged)
+- Compact 2-line rows: 11 rows visible in frame 1 (was ~5). Chains
+  truncated to first 2 + "+N" (the wrapping chains column was eating
+  the viewport). Row padding 4px → 3px.
+- 6 stat cards on top (value LOO 1.061, odds AUC 0.769/0.795, odds
+  Brier 0.193/0.186, walk-forward 0.687 mean / 0.746 pooled, farm
+  labels 19/51/128, watchlist 40/40).
+- 3 term-level held-out evidence tables on the cover: value terms
+  (LOO per term, kept/rejected), odds terms (AUC/Brier per term,
+  kept/rejected), range honesty (74.8% within band, 33.6% within-2x,
+  band 1.661, bootstrap P25–P75 B=200).
+- Per-row Net-of-fees column: Net $ = implied × plan cap / TVL ×
+  drop share − fees (gas + $5 slippage), default $1,000 plan × 10%
+  drop share, with live plan-cap / drop-share controls. Farm pills
+  (All 198 / FARM 19 / THIN 51 / SKIP 128). Net note line under the
+  controls. Detail view adds a Net breakdown line to the Value card.
+- Ledger + integrity strip on one line (758 = 198 ranked + 416
+  live-token + 144 set aside, 128 cat · 11 ver · 5 name).
+- main.ts additions (presentation only): DROP_SHARE 0.10,
+  PLAN_CAP_USD 1000, VALUE_TERMS / ODDS_TERMS (from the verified
+  backtests), BoardRow gains capital_usd / fees_usd / drop_usd /
+  net_usd (at the $1,000 plan), meta gains dropShare / planCapUsd /
+  valueTerms / oddsTerms. Why $1,000 not the row's own $50–$250
+  starter: at $150 the drop is ~$0.50 and the flat $5 slippage
+  allowance dominates every row, so Net would be all-negative and
+  discriminate nothing; at $1,000 all 19 FARM rows go net-positive
+  (147/198 positive overall, range −$23.59 to +$105.57). methodology.md
+  states both numbers; the controls rescale Net live.
+- methodology.md: fixed stale value numbers (LOO 1.061, two-split
+  1.013/1.322 — was "1.06–1.19" / "0.96 and 1.24") and added the
+  "Net of fees" section. Also removed an invented "×2.33 median
+  miss" from the range-honesty footer (that number is LEAD's
+  leave-one-out miss, not mine — caught during the rebuild).
+- Screenshots re-rendered (work/shots.py repointed to the repo
+  dashboard; Playwright via the scrapling venv): board 289,029 B,
+  detail 268,717 B, filtered 289,189 B; 1440×900, ≤512 KiB, zero
+  console errors. Filtered (Risk Curators) still 34 of 198.
+
+### Verification (r2)
+- Two fresh main.ts runs byte-identical; gatecheck 16/16 PASS on
+  the final output (/tmp/trv8-k); dossier text 65,529 bytes (cap
+  65,536); board 663,640 bytes; dashboard 926,915 bytes. Repo root
+  board.json / dossier.json / ledger.json match the final output
+  byte-for-byte. Full log in SELFCHECK.md.
+- `makefun check` (kit CLI, --worktree, kit level 63 vs site 181):
+  `competition_open` PASS, snapshot/license/entrypoint PASS; only
+  FAIL is `transcripts_present` (expected — recorded rebuild is
+  LAST). Raw output in repo as kit-check.md. NOTE: the bundle step
+  will need the newer kit (level 181) — parent decides the download.
+
+### H9 — blind duels r2 (full evidence in PAIRWISE.md, judge IDs + raw outputs)
+- Set A vs top 1-3 (10 duels, same 3/3/4 split as round 1):
+  **6/10 by recorded A/B label, 7/10 by content.** Three judges
+  inverted their A/B attribution (A5, A6, A10). Per opponent
+  (content): #1 teman-rehanja 3/3, #2 kiencx 2/3, #3 beni-1997 2/4.
+- Set B vs Lead #2.202 (10 duels, repo cover from
+  mumun110795/token-radar-20261127): **10/10 on both tallies** —
+  clean sweep, all attributions correct. Every judge cites the same
+  gap: Lead's cover has only one model line (median miss ×7.35 /
+  ×2.33) and no term table, ranges, $/h or net dollars.
+- HONEST VERDICT: Set B passes cleanly. Set A does NOT pass cleanly
+  — 6/10 by label (below bar), 7/10 by content (exactly on the bar).
+  Do not claim a clean LOLOS on H9 from Set A alone; Yua decides
+  whether labels or content govern. The redesign fixed all three
+  round-1 complaints (judges now cite 11 rows, term tables, Net $);
+  the remaining losses are a MODEL gap (top-3 walk-forward
+  0.798–0.846 vs mine 0.687; their $25/hr hurdle and baseline
+  comparisons), not a layout gap.
+
+### H1/H4/H5 (recorded rebuild) — STILL NOT STARTED, must be LAST
+- Substance is now: H3 blind green / walk-forward below target
+  (needs a team decision — Yuko interim rule: blind primary,
+  walk-forward supporting); H9 Set B 10/10, Set A 6/10 label /
+  7/10 content (borderline); H5/H6 done; H10 green.
+- The recorded rebuild is still NOT due until H3/H9 are settled
+  by Yua/CEO. When due: record BEFORE code, authored ≥30%, ≥5
+  text/thinking turns, ≥2 real revisions, one session, bundle
+  transcript to repo. The bundle will need kit level 181 (see
+  kit-check note above).
