@@ -8,43 +8,44 @@
 </head>
 <body>
 <header class="top">
-  <div>
+  <div class="titleblock">
     <h1>Token Radar v6</h1>
-    <p class="sub">198 pre-token protocols, valued from the snapshot&rsquo;s own numbers. No token ticker is ever invented; every value is a fitted size curve times a fitted launch odds.</p>
+    <p class="sub">198 pre-token protocols, valued from the snapshot&rsquo;s own numbers.</p>
   </div>
-  <div class="meta" id="meta"></div>
+  <div class="statcards" id="statcards"></div>
 </header>
+
+<section class="evidence" id="evidence" aria-label="Held-out evidence">
+  <div class="evpanel" id="ev-value"></div>
+  <div class="evpanel" id="ev-odds"></div>
+  <div class="evpanel" id="ev-range"></div>
+</section>
 
 <section class="strip" id="integrity" aria-label="Integrity checks"></section>
 
 <section class="controls">
+  <div class="pills" id="farmpills" aria-label="Farm filter"></div>
   <input id="q" type="search" placeholder="Search name or slug…" aria-label="Search">
   <select id="cat" aria-label="Category"><option value="">All categories</option></select>
-  <select id="conf" aria-label="Confidence">
-    <option value="">All confidence</option>
-    <option value="watchlist">Watchlist</option>
-    <option value="records-no-token">Records-no-token</option>
-    <option value="needs-check">Needs-check</option>
-  </select>
   <select id="sort" aria-label="Sort">
     <option value="rank">Sort: rank</option>
     <option value="value">Sort: implied value</option>
     <option value="odds">Sort: launch odds</option>
     <option value="tvl">Sort: TVL</option>
   </select>
+  <select id="plancap" aria-label="Plan cap"></select>
+  <select id="dropshare" aria-label="Drop share"></select>
   <span class="count" id="count"></span>
 </section>
+<p class="netnote">Net $ = drop (implied value &times; plan cap / TVL &times; drop share) &minus; fees (gas + $5 slippage). Rescale with plan cap / drop share above; the $1,000 plan is the default. At a $150 starter the drop is ~$0.50 and the $5 allowance dominates &mdash; small positions are break-even at best.</p>
 
 <main>
   <div id="board-view">
     <table id="board">
       <thead><tr>
-        <th data-k="rank">#</th><th data-k="name">Protocol</th><th data-k="category">Category</th>
-        <th data-k="chains">Chains</th><th data-k="tvl" class="num">TVL</th>
-        <th data-k="change" class="num">7d</th><th data-k="age" class="num">Age</th>
-        <th data-k="value" class="num">Implied value</th><th data-k="odds" class="num">Odds</th>
-        <th data-k="farm">Farm</th>
-        <th data-k="range" class="num">Rank P25–P75</th><th data-k="conf">Confidence</th>
+        <th>#</th><th>Protocol</th>
+        <th class="num">TVL</th><th class="num">7d</th><th class="num">Age</th>
+        <th class="num">Implied value</th><th class="num">Odds</th><th class="num">Net of fees</th><th>Farm</th>
       </tr></thead>
       <tbody id="rows"></tbody>
     </table>

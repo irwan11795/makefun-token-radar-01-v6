@@ -81,6 +81,67 @@ window.RADAR = {
       "pooledAuc": 0.746,
       "pooledBrier": 0.219
     },
+    "dropShare": 0.1,
+    "planCapUsd": 1000,
+    "valueTerms": [
+      {
+        "term": "Size curve only",
+        "loo": 1.105,
+        "verdict": "baseline"
+      },
+      {
+        "term": "Size + age (adopted)",
+        "loo": 1.061,
+        "verdict": "kept"
+      },
+      {
+        "term": "Size + category",
+        "loo": 1.063,
+        "verdict": "rejected"
+      },
+      {
+        "term": "Size + cat + growth + age",
+        "loo": 1.188,
+        "verdict": "rejected"
+      },
+      {
+        "term": "k-NN peer median (v4)",
+        "loo": 1.252,
+        "verdict": "rejected"
+      }
+    ],
+    "oddsTerms": [
+      {
+        "term": "Logistic, no chains",
+        "auc": "0.720 / 0.708",
+        "brier": "0.215 / 0.215",
+        "verdict": "baseline"
+      },
+      {
+        "term": "+ Top-15 chains",
+        "auc": "0.740 / 0.747",
+        "brier": "0.205 / 0.203",
+        "verdict": "kept"
+      },
+      {
+        "term": "+ 4 age buckets (adopted)",
+        "auc": "0.769 / 0.795",
+        "brier": "0.193 / 0.186",
+        "verdict": "kept"
+      },
+      {
+        "term": "5-fold CV (adopted)",
+        "auc": "0.793",
+        "brier": "0.188",
+        "verdict": "kept"
+      },
+      {
+        "term": "k-NN peer share",
+        "auc": "0.62–0.65",
+        "brier": "~0.24",
+        "verdict": "rejected"
+      }
+    ],
     "bootstrapB": 200
   },
   "rows": [
@@ -204,6 +265,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: THIN — about $1.72 net per active hour (gas + slippage; your $150 position capital stays yours). worth farming — the model gives this launch near-even odds.",
       "farm_label": "THIN",
       "net_per_hour": 1.72,
+      "capital_usd": 150,
+      "fees_usd": 5.6,
+      "drop_usd": 3.81,
+      "net_usd": -1.79,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -329,6 +394,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: THIN — about $1.72 net per active hour (gas + slippage; your $150 position capital stays yours). worth farming — the model gives this launch near-even odds.",
       "farm_label": "THIN",
       "net_per_hour": 1.72,
+      "capital_usd": 150,
+      "fees_usd": 5.6,
+      "drop_usd": 3.72,
+      "net_usd": -1.88,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -444,6 +513,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: SKIP — about $5.88 net per active hour (gas + slippage; your $100 position capital stays yours). strong candidate — the model gives this launch better-than-even odds.",
       "farm_label": "SKIP",
       "net_per_hour": 5.88,
+      "capital_usd": 100,
+      "fees_usd": 25,
+      "drop_usd": 18.84,
+      "net_usd": -6.16,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -556,6 +629,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: THIN — about $2.31 net per active hour (gas + slippage; your $100 position capital stays yours). worth farming — the model gives this launch near-even odds.",
       "farm_label": "THIN",
       "net_per_hour": 2.31,
+      "capital_usd": 100,
+      "fees_usd": 7.5,
+      "drop_usd": 13.42,
+      "net_usd": 5.92,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -679,6 +756,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: SKIP — about $1.72 net per active hour (gas + slippage; your $150 position capital stays yours). farm only if it is cheap for you — the model gives this launch below-even odds.",
       "farm_label": "SKIP",
       "net_per_hour": 1.72,
+      "capital_usd": 150,
+      "fees_usd": 5.6,
+      "drop_usd": 1.81,
+      "net_usd": -3.79,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -793,6 +874,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: THIN — about $2.31 net per active hour (gas + slippage; your $150 position capital stays yours). worth farming — the model gives this launch near-even odds.",
       "farm_label": "THIN",
       "net_per_hour": 2.31,
+      "capital_usd": 150,
+      "fees_usd": 7.5,
+      "drop_usd": 4.16,
+      "net_usd": -3.34,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -910,6 +995,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: SKIP — about $5.88 net per active hour (gas + slippage; your $150 position capital stays yours). farm only if it is cheap for you — the model gives this launch below-even odds.",
       "farm_label": "SKIP",
       "net_per_hour": 5.88,
+      "capital_usd": 150,
+      "fees_usd": 25,
+      "drop_usd": 1.41,
+      "net_usd": -23.59,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -1024,6 +1113,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: SKIP — about $7.69 net per active hour (gas + slippage; your $100 position capital stays yours). farm only if it is cheap for you — the model gives this launch below-even odds.",
       "farm_label": "SKIP",
       "net_per_hour": 7.69,
+      "capital_usd": 100,
+      "fees_usd": 25,
+      "drop_usd": 6.66,
+      "net_usd": -18.34,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -1134,6 +1227,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: THIN — about $5.00 net per active hour (gas + slippage; your $100 position capital stays yours). worth farming — the model gives this launch near-even odds.",
       "farm_label": "THIN",
       "net_per_hour": 5,
+      "capital_usd": 100,
+      "fees_usd": 15,
+      "drop_usd": 12.66,
+      "net_usd": -2.34,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -1248,6 +1345,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: FARM — about $1.60 net per active hour (gas + slippage; your $100 position capital stays yours). strong candidate — the model gives this launch better-than-even odds.",
       "farm_label": "FARM",
       "net_per_hour": 1.6,
+      "capital_usd": 100,
+      "fees_usd": 5.6,
+      "drop_usd": 8.55,
+      "net_usd": 2.95,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -1368,6 +1469,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: SKIP — about $5.88 net per active hour (gas + slippage; your $100 position capital stays yours). strong candidate — the model gives this launch better-than-even odds.",
       "farm_label": "SKIP",
       "net_per_hour": 5.88,
+      "capital_usd": 100,
+      "fees_usd": 25,
+      "drop_usd": 9.5,
+      "net_usd": -15.5,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -1494,6 +1599,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: SKIP — about $7.69 net per active hour (gas + slippage; your $100 position capital stays yours). worth farming — the model gives this launch near-even odds.",
       "farm_label": "SKIP",
       "net_per_hour": 7.69,
+      "capital_usd": 100,
+      "fees_usd": 25,
+      "drop_usd": 4.63,
+      "net_usd": -20.37,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -1606,6 +1715,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: SKIP — about $7.69 net per active hour (gas + slippage; your $100 position capital stays yours). worth farming — the model gives this launch near-even odds.",
       "farm_label": "SKIP",
       "net_per_hour": 7.69,
+      "capital_usd": 100,
+      "fees_usd": 25,
+      "drop_usd": 8.99,
+      "net_usd": -16.01,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -1723,6 +1836,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: SKIP — about $7.69 net per active hour (gas + slippage; your $100 position capital stays yours). strong candidate — the model gives this launch better-than-even odds.",
       "farm_label": "SKIP",
       "net_per_hour": 7.69,
+      "capital_usd": 100,
+      "fees_usd": 25,
+      "drop_usd": 10.6,
+      "net_usd": -14.4,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -1842,6 +1959,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: THIN — about $1.71 net per active hour (gas + slippage; your $100 position capital stays yours). worth farming — the model gives this launch near-even odds.",
       "farm_label": "THIN",
       "net_per_hour": 1.71,
+      "capital_usd": 100,
+      "fees_usd": 6,
+      "drop_usd": 10.29,
+      "net_usd": 4.29,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -1953,6 +2074,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: FARM — about $2.50 net per active hour (gas + slippage; your $50 position capital stays yours). strong candidate — the model gives this launch better-than-even odds.",
       "farm_label": "FARM",
       "net_per_hour": 2.5,
+      "capital_usd": 50,
+      "fees_usd": 7.5,
+      "drop_usd": 26.31,
+      "net_usd": 18.81,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -2067,6 +2192,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: SKIP — about $5.88 net per active hour (gas + slippage; your $100 position capital stays yours). farm only if it is cheap for you — the model gives this launch below-even odds.",
       "farm_label": "SKIP",
       "net_per_hour": 5.88,
+      "capital_usd": 100,
+      "fees_usd": 25,
+      "drop_usd": 15.38,
+      "net_usd": -9.62,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -2180,6 +2309,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: THIN — about $1.76 net per active hour (gas + slippage; your $100 position capital stays yours). worth farming — the model gives this launch near-even odds.",
       "farm_label": "THIN",
       "net_per_hour": 1.76,
+      "capital_usd": 100,
+      "fees_usd": 7.5,
+      "drop_usd": 10.24,
+      "net_usd": 2.74,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -2294,6 +2427,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: THIN — about $1.85 net per active hour (gas + slippage; your $100 position capital stays yours). worth farming — the model gives this launch near-even odds.",
       "farm_label": "THIN",
       "net_per_hour": 1.85,
+      "capital_usd": 100,
+      "fees_usd": 6,
+      "drop_usd": 7.74,
+      "net_usd": 1.74,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -2406,6 +2543,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: THIN — about $2.50 net per active hour (gas + slippage; your $100 position capital stays yours). worth farming — the model gives this launch near-even odds.",
       "farm_label": "THIN",
       "net_per_hour": 2.5,
+      "capital_usd": 100,
+      "fees_usd": 7.5,
+      "drop_usd": 9.09,
+      "net_usd": 1.59,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -2540,6 +2681,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: SKIP — about $7.69 net per active hour (gas + slippage; your $100 position capital stays yours). worth farming — the model gives this launch near-even odds.",
       "farm_label": "SKIP",
       "net_per_hour": 7.69,
+      "capital_usd": 100,
+      "fees_usd": 25,
+      "drop_usd": 11.85,
+      "net_usd": -13.15,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -2653,6 +2798,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: SKIP — about $1.57 net per active hour (gas + slippage; your $100 position capital stays yours). farm only if it is cheap for you — the model gives this launch below-even odds.",
       "farm_label": "SKIP",
       "net_per_hour": 1.57,
+      "capital_usd": 100,
+      "fees_usd": 5.1,
+      "drop_usd": 5.69,
+      "net_usd": 0.59,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -2767,6 +2916,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: SKIP — about $2.31 net per active hour (gas + slippage; your $100 position capital stays yours). farm only if it is cheap for you — the model gives this launch below-even odds.",
       "farm_label": "SKIP",
       "net_per_hour": 2.31,
+      "capital_usd": 100,
+      "fees_usd": 7.5,
+      "drop_usd": 8.72,
+      "net_usd": 1.22,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -2879,6 +3032,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: THIN — about $1.72 net per active hour (gas + slippage; your $100 position capital stays yours). worth farming — the model gives this launch near-even odds.",
       "farm_label": "THIN",
       "net_per_hour": 1.72,
+      "capital_usd": 100,
+      "fees_usd": 5.6,
+      "drop_usd": 15.46,
+      "net_usd": 9.86,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -2997,6 +3154,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: SKIP — about $5.88 net per active hour (gas + slippage; your $100 position capital stays yours). farm only if it is cheap for you — the model gives this launch below-even odds.",
       "farm_label": "SKIP",
       "net_per_hour": 5.88,
+      "capital_usd": 100,
+      "fees_usd": 25,
+      "drop_usd": 6.32,
+      "net_usd": -18.68,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -3110,6 +3271,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: FARM — about $2.31 net per active hour (gas + slippage; your $100 position capital stays yours). strong candidate — the model gives this launch better-than-even odds.",
       "farm_label": "FARM",
       "net_per_hour": 2.31,
+      "capital_usd": 100,
+      "fees_usd": 7.5,
+      "drop_usd": 14.44,
+      "net_usd": 6.94,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -3222,6 +3387,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: THIN — about $2.31 net per active hour (gas + slippage; your $100 position capital stays yours). worth farming — the model gives this launch near-even odds.",
       "farm_label": "THIN",
       "net_per_hour": 2.31,
+      "capital_usd": 100,
+      "fees_usd": 7.5,
+      "drop_usd": 10.37,
+      "net_usd": 2.87,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -3345,6 +3514,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: SKIP — about $2.31 net per active hour (gas + slippage; your $100 position capital stays yours). farm only if it is cheap for you — the model gives this launch below-even odds.",
       "farm_label": "SKIP",
       "net_per_hour": 2.31,
+      "capital_usd": 100,
+      "fees_usd": 7.5,
+      "drop_usd": 8.26,
+      "net_usd": 0.76,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -3460,6 +3633,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: SKIP — about $8.33 net per active hour (gas + slippage; your $100 position capital stays yours). farm only if it is cheap for you — the model gives this launch below-even odds.",
       "farm_label": "SKIP",
       "net_per_hour": 8.33,
+      "capital_usd": 100,
+      "fees_usd": 25,
+      "drop_usd": 8.53,
+      "net_usd": -16.47,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -3582,6 +3759,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: SKIP — about $7.69 net per active hour (gas + slippage; your $100 position capital stays yours). farm only if it is cheap for you — the model gives this launch below-even odds.",
       "farm_label": "SKIP",
       "net_per_hour": 7.69,
+      "capital_usd": 100,
+      "fees_usd": 25,
+      "drop_usd": 4.41,
+      "net_usd": -20.59,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -3699,6 +3880,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: SKIP — about $7.69 net per active hour (gas + slippage; your $50 position capital stays yours). worth farming — the model gives this launch near-even odds.",
       "farm_label": "SKIP",
       "net_per_hour": 7.69,
+      "capital_usd": 50,
+      "fees_usd": 25,
+      "drop_usd": 14.2,
+      "net_usd": -10.8,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -3812,6 +3997,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: SKIP — about $10.00 net per active hour (gas + slippage; your $50 position capital stays yours). farm only if it is cheap for you — the model gives this launch below-even odds.",
       "farm_label": "SKIP",
       "net_per_hour": 10,
+      "capital_usd": 50,
+      "fees_usd": 25,
+      "drop_usd": 18.19,
+      "net_usd": -6.81,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -3925,6 +4114,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: THIN — about $1.20 net per active hour (gas + slippage; your $50 position capital stays yours). worth farming — the model gives this launch near-even odds.",
       "farm_label": "THIN",
       "net_per_hour": 1.2,
+      "capital_usd": 50,
+      "fees_usd": 5.1,
+      "drop_usd": 17.62,
+      "net_usd": 12.52,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -4050,6 +4243,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: FARM — about $1.32 net per active hour (gas + slippage; your $50 position capital stays yours). strong candidate — the model gives this launch better-than-even odds.",
       "farm_label": "FARM",
       "net_per_hour": 1.32,
+      "capital_usd": 50,
+      "fees_usd": 5.6,
+      "drop_usd": 18.17,
+      "net_usd": 12.57,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -4164,6 +4361,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: SKIP — about $1.20 net per active hour (gas + slippage; your $50 position capital stays yours). farm only if it is cheap for you — the model gives this launch below-even odds.",
       "farm_label": "SKIP",
       "net_per_hour": 1.2,
+      "capital_usd": 50,
+      "fees_usd": 5.1,
+      "drop_usd": 14.83,
+      "net_usd": 9.73,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -4275,6 +4476,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: THIN — about $1.57 net per active hour (gas + slippage; your $50 position capital stays yours). worth farming — the model gives this launch near-even odds.",
       "farm_label": "THIN",
       "net_per_hour": 1.57,
+      "capital_usd": 50,
+      "fees_usd": 5.1,
+      "drop_usd": 24.23,
+      "net_usd": 19.13,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -4387,6 +4592,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: SKIP — about $7.69 net per active hour (gas + slippage; your $50 position capital stays yours). strong candidate — the model gives this launch better-than-even odds.",
       "farm_label": "SKIP",
       "net_per_hour": 7.69,
+      "capital_usd": 50,
+      "fees_usd": 25,
+      "drop_usd": 27.06,
+      "net_usd": 2.06,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -4502,6 +4711,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: SKIP — about $7.14 net per active hour (gas + slippage; your $50 position capital stays yours). farm only if it is cheap for you — the model gives this launch below-even odds.",
       "farm_label": "SKIP",
       "net_per_hour": 7.14,
+      "capital_usd": 50,
+      "fees_usd": 25,
+      "drop_usd": 17.99,
+      "net_usd": -7.01,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -4611,6 +4824,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: THIN — about $2.50 net per active hour (gas + slippage; your $50 position capital stays yours). worth farming — the model gives this launch near-even odds.",
       "farm_label": "THIN",
       "net_per_hour": 2.5,
+      "capital_usd": 50,
+      "fees_usd": 7.5,
+      "drop_usd": 36.77,
+      "net_usd": 29.27,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -4724,6 +4941,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: SKIP — about $10.00 net per active hour (gas + slippage; your $50 position capital stays yours). farm only if it is cheap for you — the model gives this launch below-even odds.",
       "farm_label": "SKIP",
       "net_per_hour": 10,
+      "capital_usd": 50,
+      "fees_usd": 25,
+      "drop_usd": 15.02,
+      "net_usd": -9.98,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -4841,6 +5062,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: SKIP — about $7.69 net per active hour (gas + slippage; your $50 position capital stays yours). strong candidate — the model gives this launch better-than-even odds.",
       "farm_label": "SKIP",
       "net_per_hour": 7.69,
+      "capital_usd": 50,
+      "fees_usd": 25,
+      "drop_usd": 23.62,
+      "net_usd": -1.38,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -4955,6 +5180,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: SKIP — about $1.88 net per active hour (gas + slippage; your $100 position capital stays yours). farm only if it is cheap for you — the model gives this launch below-even odds.",
       "farm_label": "SKIP",
       "net_per_hour": 1.88,
+      "capital_usd": 100,
+      "fees_usd": 7.5,
+      "drop_usd": 8.71,
+      "net_usd": 1.21,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -5076,6 +5305,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: SKIP — about $2.31 net per active hour (gas + slippage; your $100 position capital stays yours). farm only if it is cheap for you — the model gives this launch below-even odds.",
       "farm_label": "SKIP",
       "net_per_hour": 2.31,
+      "capital_usd": 100,
+      "fees_usd": 7.5,
+      "drop_usd": 5.4,
+      "net_usd": -2.1,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -5189,6 +5422,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: THIN — about $1.41 net per active hour (gas + slippage; your $50 position capital stays yours). worth farming — the model gives this launch near-even odds.",
       "farm_label": "THIN",
       "net_per_hour": 1.41,
+      "capital_usd": 50,
+      "fees_usd": 6,
+      "drop_usd": 11.79,
+      "net_usd": 5.79,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -5300,6 +5537,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: SKIP — about $7.69 net per active hour (gas + slippage; your $50 position capital stays yours). worth farming — the model gives this launch near-even odds.",
       "farm_label": "SKIP",
       "net_per_hour": 7.69,
+      "capital_usd": 50,
+      "fees_usd": 25,
+      "drop_usd": 63.35,
+      "net_usd": 38.35,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -5413,6 +5654,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: THIN — about $1.72 net per active hour (gas + slippage; your $50 position capital stays yours). worth farming — the model gives this launch near-even odds.",
       "farm_label": "THIN",
       "net_per_hour": 1.72,
+      "capital_usd": 50,
+      "fees_usd": 5.15,
+      "drop_usd": 11.77,
+      "net_usd": 6.62,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -5528,6 +5773,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: SKIP — about $2.31 net per active hour (gas + slippage; your $100 position capital stays yours). farm only if it is cheap for you — the model gives this launch below-even odds.",
       "farm_label": "SKIP",
       "net_per_hour": 2.31,
+      "capital_usd": 100,
+      "fees_usd": 7.5,
+      "drop_usd": 8.4,
+      "net_usd": 0.9,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -5641,6 +5890,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: THIN — about $1.32 net per active hour (gas + slippage; your $50 position capital stays yours). worth farming — the model gives this launch near-even odds.",
       "farm_label": "THIN",
       "net_per_hour": 1.32,
+      "capital_usd": 50,
+      "fees_usd": 5.6,
+      "drop_usd": 20.86,
+      "net_usd": 15.26,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -5756,6 +6009,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: THIN — about $2.14 net per active hour (gas + slippage; your $50 position capital stays yours). worth farming — the model gives this launch near-even odds.",
       "farm_label": "THIN",
       "net_per_hour": 2.14,
+      "capital_usd": 50,
+      "fees_usd": 7.5,
+      "drop_usd": 11.03,
+      "net_usd": 3.53,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -5869,6 +6126,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: SKIP — about $2.31 net per active hour (gas + slippage; your $100 position capital stays yours). farm only if it is cheap for you — the model gives this launch below-even odds.",
       "farm_label": "SKIP",
       "net_per_hour": 2.31,
+      "capital_usd": 100,
+      "fees_usd": 7.5,
+      "drop_usd": 9.94,
+      "net_usd": 2.44,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -5983,6 +6244,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: SKIP — about $6.25 net per active hour (gas + slippage; your $50 position capital stays yours). farm only if it is cheap for you — the model gives this launch below-even odds.",
       "farm_label": "SKIP",
       "net_per_hour": 6.25,
+      "capital_usd": 50,
+      "fees_usd": 25,
+      "drop_usd": 18.36,
+      "net_usd": -6.64,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -6097,6 +6362,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: SKIP — about $7.69 net per active hour (gas + slippage; your $50 position capital stays yours). worth farming — the model gives this launch near-even odds.",
       "farm_label": "SKIP",
       "net_per_hour": 7.69,
+      "capital_usd": 50,
+      "fees_usd": 25,
+      "drop_usd": 14.47,
+      "net_usd": -10.53,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -6208,6 +6477,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: THIN — about $1.57 net per active hour (gas + slippage; your $50 position capital stays yours). worth farming — the model gives this launch near-even odds.",
       "farm_label": "THIN",
       "net_per_hour": 1.57,
+      "capital_usd": 50,
+      "fees_usd": 5.1,
+      "drop_usd": 20.81,
+      "net_usd": 15.71,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -6322,6 +6595,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: SKIP — about $2.24 net per active hour (gas + slippage; your $50 position capital stays yours). farm only if it is cheap for you — the model gives this launch below-even odds.",
       "farm_label": "SKIP",
       "net_per_hour": 2.24,
+      "capital_usd": 50,
+      "fees_usd": 5.6,
+      "drop_usd": 35.61,
+      "net_usd": 30.01,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -6436,6 +6713,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: SKIP — about $2.14 net per active hour (gas + slippage; your $50 position capital stays yours). farm only if it is cheap for you — the model gives this launch below-even odds.",
       "farm_label": "SKIP",
       "net_per_hour": 2.14,
+      "capital_usd": 50,
+      "fees_usd": 7.5,
+      "drop_usd": 16.41,
+      "net_usd": 8.91,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -6553,6 +6834,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: THIN — about $1.41 net per active hour (gas + slippage; your $50 position capital stays yours). worth farming — the model gives this launch near-even odds.",
       "farm_label": "THIN",
       "net_per_hour": 1.41,
+      "capital_usd": 50,
+      "fees_usd": 6,
+      "drop_usd": 16.74,
+      "net_usd": 10.74,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -6668,6 +6953,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: SKIP — about $4.62 net per active hour (gas + slippage; your $100 position capital stays yours). farm only if it is cheap for you — the model gives this launch below-even odds.",
       "farm_label": "SKIP",
       "net_per_hour": 4.62,
+      "capital_usd": 100,
+      "fees_usd": 15,
+      "drop_usd": 5.17,
+      "net_usd": -9.83,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -6780,6 +7069,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: FARM — about $1.57 net per active hour (gas + slippage; your $50 position capital stays yours). strong candidate — the model gives this launch better-than-even odds.",
       "farm_label": "FARM",
       "net_per_hour": 1.57,
+      "capital_usd": 50,
+      "fees_usd": 5.1,
+      "drop_usd": 32.35,
+      "net_usd": 27.25,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -6891,6 +7184,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: THIN — about $2.31 net per active hour (gas + slippage; your $50 position capital stays yours). worth farming — the model gives this launch near-even odds.",
       "farm_label": "THIN",
       "net_per_hour": 2.31,
+      "capital_usd": 50,
+      "fees_usd": 7.5,
+      "drop_usd": 26.09,
+      "net_usd": 18.59,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -7003,6 +7300,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: SKIP — about $7.69 net per active hour (gas + slippage; your $50 position capital stays yours). worth farming — the model gives this launch near-even odds.",
       "farm_label": "SKIP",
       "net_per_hour": 7.69,
+      "capital_usd": 50,
+      "fees_usd": 25,
+      "drop_usd": 22.98,
+      "net_usd": -2.02,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -7116,6 +7417,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: SKIP — about $2.50 net per active hour (gas + slippage; your $50 position capital stays yours). farm only if it is cheap for you — the model gives this launch below-even odds.",
       "farm_label": "SKIP",
       "net_per_hour": 2.5,
+      "capital_usd": 50,
+      "fees_usd": 7.5,
+      "drop_usd": 16.52,
+      "net_usd": 9.02,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -7230,6 +7535,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: SKIP — about $2.31 net per active hour (gas + slippage; your $50 position capital stays yours). farm only if it is cheap for you — the model gives this launch below-even odds.",
       "farm_label": "SKIP",
       "net_per_hour": 2.31,
+      "capital_usd": 50,
+      "fees_usd": 7.5,
+      "drop_usd": 10.45,
+      "net_usd": 2.95,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -7380,6 +7689,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: FARM — about $1.72 net per active hour (gas + slippage; your $50 position capital stays yours). strong candidate — the model gives this launch better-than-even odds.",
       "farm_label": "FARM",
       "net_per_hour": 1.72,
+      "capital_usd": 50,
+      "fees_usd": 5.6,
+      "drop_usd": 30.88,
+      "net_usd": 25.28,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -7492,6 +7805,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: FARM — about $1.58 net per active hour (gas + slippage; your $50 position capital stays yours). strong candidate — the model gives this launch better-than-even odds.",
       "farm_label": "FARM",
       "net_per_hour": 1.58,
+      "capital_usd": 50,
+      "fees_usd": 5.15,
+      "drop_usd": 31.01,
+      "net_usd": 25.86,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -7610,6 +7927,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: FARM — about $2.31 net per active hour (gas + slippage; your $50 position capital stays yours). strong candidate — the model gives this launch better-than-even odds.",
       "farm_label": "FARM",
       "net_per_hour": 2.31,
+      "capital_usd": 50,
+      "fees_usd": 7.5,
+      "drop_usd": 44.41,
+      "net_usd": 36.91,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -7726,6 +8047,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: FARM — about $2.24 net per active hour (gas + slippage; your $50 position capital stays yours). strong candidate — the model gives this launch better-than-even odds.",
       "farm_label": "FARM",
       "net_per_hour": 2.24,
+      "capital_usd": 50,
+      "fees_usd": 5.6,
+      "drop_usd": 31.58,
+      "net_usd": 25.98,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -7837,6 +8162,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: THIN — about $1.57 net per active hour (gas + slippage; your $50 position capital stays yours). worth farming — the model gives this launch near-even odds.",
       "farm_label": "THIN",
       "net_per_hour": 1.57,
+      "capital_usd": 50,
+      "fees_usd": 5.1,
+      "drop_usd": 42.23,
+      "net_usd": 37.13,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -7951,6 +8280,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: SKIP — about $7.69 net per active hour (gas + slippage; your $50 position capital stays yours). strong candidate — the model gives this launch better-than-even odds.",
       "farm_label": "SKIP",
       "net_per_hour": 7.69,
+      "capital_usd": 50,
+      "fees_usd": 25,
+      "drop_usd": 29.98,
+      "net_usd": 4.98,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -8069,6 +8402,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: FARM — about $2.31 net per active hour (gas + slippage; your $50 position capital stays yours). strong candidate — the model gives this launch better-than-even odds.",
       "farm_label": "FARM",
       "net_per_hour": 2.31,
+      "capital_usd": 50,
+      "fees_usd": 7.5,
+      "drop_usd": 36.58,
+      "net_usd": 29.08,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -8188,6 +8525,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: SKIP — about $1.57 net per active hour (gas + slippage; your $50 position capital stays yours). farm only if it is cheap for you — the model gives this launch below-even odds.",
       "farm_label": "SKIP",
       "net_per_hour": 1.57,
+      "capital_usd": 50,
+      "fees_usd": 5.1,
+      "drop_usd": 12.99,
+      "net_usd": 7.89,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -8299,6 +8640,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: SKIP — about $7.69 net per active hour (gas + slippage; your $50 position capital stays yours). farm only if it is cheap for you — the model gives this launch below-even odds.",
       "farm_label": "SKIP",
       "net_per_hour": 7.69,
+      "capital_usd": 50,
+      "fees_usd": 25,
+      "drop_usd": 130.57,
+      "net_usd": 105.57,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -8411,6 +8756,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: SKIP — about $10.00 net per active hour (gas + slippage; your $50 position capital stays yours). farm only if it is cheap for you — the model gives this launch below-even odds.",
       "farm_label": "SKIP",
       "net_per_hour": 10,
+      "capital_usd": 50,
+      "fees_usd": 25,
+      "drop_usd": 19.77,
+      "net_usd": -5.23,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -8538,6 +8887,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: THIN — about $1.72 net per active hour (gas + slippage; your $50 position capital stays yours). worth farming — the model gives this launch near-even odds.",
       "farm_label": "THIN",
       "net_per_hour": 1.72,
+      "capital_usd": 50,
+      "fees_usd": 5.6,
+      "drop_usd": 16.73,
+      "net_usd": 11.13,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -8651,6 +9004,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: SKIP — about $2.31 net per active hour (gas + slippage; your $50 position capital stays yours). farm only if it is cheap for you — the model gives this launch below-even odds.",
       "farm_label": "SKIP",
       "net_per_hour": 2.31,
+      "capital_usd": 50,
+      "fees_usd": 7.5,
+      "drop_usd": 11.97,
+      "net_usd": 4.47,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -8761,6 +9118,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: SKIP — about $7.69 net per active hour (gas + slippage; your $50 position capital stays yours). strong candidate — the model gives this launch better-than-even odds.",
       "farm_label": "SKIP",
       "net_per_hour": 7.69,
+      "capital_usd": 50,
+      "fees_usd": 25,
+      "drop_usd": 76.67,
+      "net_usd": 51.67,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -8874,6 +9235,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: THIN — about $2.31 net per active hour (gas + slippage; your $50 position capital stays yours). worth farming — the model gives this launch near-even odds.",
       "farm_label": "THIN",
       "net_per_hour": 2.31,
+      "capital_usd": 50,
+      "fees_usd": 7.5,
+      "drop_usd": 25.39,
+      "net_usd": 17.89,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -8996,6 +9361,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: SKIP — about $2.31 net per active hour (gas + slippage; your $100 position capital stays yours). farm only if it is cheap for you — the model gives this launch below-even odds.",
       "farm_label": "SKIP",
       "net_per_hour": 2.31,
+      "capital_usd": 100,
+      "fees_usd": 7.5,
+      "drop_usd": 3.46,
+      "net_usd": -4.04,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -9106,6 +9475,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: SKIP — about $8.33 net per active hour (gas + slippage; your $50 position capital stays yours). strong candidate — the model gives this launch better-than-even odds.",
       "farm_label": "SKIP",
       "net_per_hour": 8.33,
+      "capital_usd": 50,
+      "fees_usd": 25,
+      "drop_usd": 80.28,
+      "net_usd": 55.28,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -9219,6 +9592,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: SKIP — about $2.50 net per active hour (gas + slippage; your $50 position capital stays yours). farm only if it is cheap for you — the model gives this launch below-even odds.",
       "farm_label": "SKIP",
       "net_per_hour": 2.5,
+      "capital_usd": 50,
+      "fees_usd": 7.5,
+      "drop_usd": 14.64,
+      "net_usd": 7.14,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -9335,6 +9712,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: THIN — about $1.85 net per active hour (gas + slippage; your $50 position capital stays yours). worth farming — the model gives this launch near-even odds.",
       "farm_label": "THIN",
       "net_per_hour": 1.85,
+      "capital_usd": 50,
+      "fees_usd": 6,
+      "drop_usd": 30.34,
+      "net_usd": 24.34,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -9453,6 +9834,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: SKIP — about $1.60 net per active hour (gas + slippage; your $50 position capital stays yours). farm only if it is cheap for you — the model gives this launch below-even odds.",
       "farm_label": "SKIP",
       "net_per_hour": 1.6,
+      "capital_usd": 50,
+      "fees_usd": 5.6,
+      "drop_usd": 14.32,
+      "net_usd": 8.72,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -9566,6 +9951,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: SKIP — about $7.69 net per active hour (gas + slippage; your $100 position capital stays yours). farm only if it is cheap for you — the model gives this launch below-even odds.",
       "farm_label": "SKIP",
       "net_per_hour": 7.69,
+      "capital_usd": 100,
+      "fees_usd": 25,
+      "drop_usd": 7.12,
+      "net_usd": -17.88,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -9676,6 +10065,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: FARM — about $1.85 net per active hour (gas + slippage; your $50 position capital stays yours). strong candidate — the model gives this launch better-than-even odds.",
       "farm_label": "FARM",
       "net_per_hour": 1.85,
+      "capital_usd": 50,
+      "fees_usd": 6,
+      "drop_usd": 69.82,
+      "net_usd": 63.82,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -9832,6 +10225,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: FARM — about $1.85 net per active hour (gas + slippage; your $50 position capital stays yours). strong candidate — the model gives this launch better-than-even odds.",
       "farm_label": "FARM",
       "net_per_hour": 1.85,
+      "capital_usd": 50,
+      "fees_usd": 6,
+      "drop_usd": 52.08,
+      "net_usd": 46.08,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -9947,6 +10344,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: SKIP — about $2.31 net per active hour (gas + slippage; your $50 position capital stays yours). farm only if it is cheap for you — the model gives this launch below-even odds.",
       "farm_label": "SKIP",
       "net_per_hour": 2.31,
+      "capital_usd": 50,
+      "fees_usd": 7.5,
+      "drop_usd": 12.22,
+      "net_usd": 4.72,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -10061,6 +10462,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: SKIP — about $7.69 net per active hour (gas + slippage; your $50 position capital stays yours). worth farming — the model gives this launch near-even odds.",
       "farm_label": "SKIP",
       "net_per_hour": 7.69,
+      "capital_usd": 50,
+      "fees_usd": 25,
+      "drop_usd": 17.82,
+      "net_usd": -7.18,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -10172,6 +10577,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: SKIP — about $7.69 net per active hour (gas + slippage; your $50 position capital stays yours). worth farming — the model gives this launch near-even odds.",
       "farm_label": "SKIP",
       "net_per_hour": 7.69,
+      "capital_usd": 50,
+      "fees_usd": 25,
+      "drop_usd": 33.98,
+      "net_usd": 8.98,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -10285,6 +10694,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: SKIP — about $10.00 net per active hour (gas + slippage; your $50 position capital stays yours). worth farming — the model gives this launch near-even odds.",
       "farm_label": "SKIP",
       "net_per_hour": 10,
+      "capital_usd": 50,
+      "fees_usd": 25,
+      "drop_usd": 23.55,
+      "net_usd": -1.45,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -10397,6 +10810,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: FARM — about $1.85 net per active hour (gas + slippage; your $50 position capital stays yours). strong candidate — the model gives this launch better-than-even odds.",
       "farm_label": "FARM",
       "net_per_hour": 1.85,
+      "capital_usd": 50,
+      "fees_usd": 6,
+      "drop_usd": 44.79,
+      "net_usd": 38.79,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -10509,6 +10926,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: SKIP — about $10.00 net per active hour (gas + slippage; your $50 position capital stays yours). worth farming — the model gives this launch near-even odds.",
       "farm_label": "SKIP",
       "net_per_hour": 10,
+      "capital_usd": 50,
+      "fees_usd": 25,
+      "drop_usd": 18.65,
+      "net_usd": -6.35,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -10621,6 +11042,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: SKIP — about $7.69 net per active hour (gas + slippage; your $50 position capital stays yours). farm only if it is cheap for you — the model gives this launch below-even odds.",
       "farm_label": "SKIP",
       "net_per_hour": 7.69,
+      "capital_usd": 50,
+      "fees_usd": 25,
+      "drop_usd": 13.41,
+      "net_usd": -11.59,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -10732,6 +11157,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: THIN — about $2.31 net per active hour (gas + slippage; your $50 position capital stays yours). worth farming — the model gives this launch near-even odds.",
       "farm_label": "THIN",
       "net_per_hour": 2.31,
+      "capital_usd": 50,
+      "fees_usd": 7.5,
+      "drop_usd": 36.86,
+      "net_usd": 29.36,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -10843,6 +11272,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: THIN — about $1.57 net per active hour (gas + slippage; your $50 position capital stays yours). worth farming — the model gives this launch near-even odds.",
       "farm_label": "THIN",
       "net_per_hour": 1.57,
+      "capital_usd": 50,
+      "fees_usd": 5.1,
+      "drop_usd": 55.82,
+      "net_usd": 50.72,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -10955,6 +11388,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: SKIP — about $1.57 net per active hour (gas + slippage; your $50 position capital stays yours). farm only if it is cheap for you — the model gives this launch below-even odds.",
       "farm_label": "SKIP",
       "net_per_hour": 1.57,
+      "capital_usd": 50,
+      "fees_usd": 5.1,
+      "drop_usd": 13.64,
+      "net_usd": 8.54,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -11067,6 +11504,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: SKIP — about $2.31 net per active hour (gas + slippage; your $50 position capital stays yours). farm only if it is cheap for you — the model gives this launch below-even odds.",
       "farm_label": "SKIP",
       "net_per_hour": 2.31,
+      "capital_usd": 50,
+      "fees_usd": 7.5,
+      "drop_usd": 73.18,
+      "net_usd": 65.68,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -11179,6 +11620,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: SKIP — about $7.69 net per active hour (gas + slippage; your $50 position capital stays yours). farm only if it is cheap for you — the model gives this launch below-even odds.",
       "farm_label": "SKIP",
       "net_per_hour": 7.69,
+      "capital_usd": 50,
+      "fees_usd": 25,
+      "drop_usd": 21.15,
+      "net_usd": -3.85,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -11290,6 +11735,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: SKIP — about $7.69 net per active hour (gas + slippage; your $50 position capital stays yours). worth farming — the model gives this launch near-even odds.",
       "farm_label": "SKIP",
       "net_per_hour": 7.69,
+      "capital_usd": 50,
+      "fees_usd": 25,
+      "drop_usd": 24.53,
+      "net_usd": -0.47,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -11410,6 +11859,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: SKIP — about $7.69 net per active hour (gas + slippage; your $50 position capital stays yours). farm only if it is cheap for you — the model gives this launch below-even odds.",
       "farm_label": "SKIP",
       "net_per_hour": 7.69,
+      "capital_usd": 50,
+      "fees_usd": 25,
+      "drop_usd": 11.13,
+      "net_usd": -13.87,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -11522,6 +11975,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: FARM — about $1.85 net per active hour (gas + slippage; your $50 position capital stays yours). strong candidate — the model gives this launch better-than-even odds.",
       "farm_label": "FARM",
       "net_per_hour": 1.85,
+      "capital_usd": 50,
+      "fees_usd": 6,
+      "drop_usd": 49.33,
+      "net_usd": 43.33,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -11633,6 +12090,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: THIN — about $3.00 net per active hour (gas + slippage; your $50 position capital stays yours). worth farming — the model gives this launch near-even odds.",
       "farm_label": "THIN",
       "net_per_hour": 3,
+      "capital_usd": 50,
+      "fees_usd": 7.5,
+      "drop_usd": 21.75,
+      "net_usd": 14.25,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -11744,6 +12205,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: SKIP — about $7.69 net per active hour (gas + slippage; your $50 position capital stays yours). worth farming — the model gives this launch near-even odds.",
       "farm_label": "SKIP",
       "net_per_hour": 7.69,
+      "capital_usd": 50,
+      "fees_usd": 25,
+      "drop_usd": 31.68,
+      "net_usd": 6.68,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -11856,6 +12321,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: SKIP — about $2.31 net per active hour (gas + slippage; your $50 position capital stays yours). farm only if it is cheap for you — the model gives this launch below-even odds.",
       "farm_label": "SKIP",
       "net_per_hour": 2.31,
+      "capital_usd": 50,
+      "fees_usd": 7.5,
+      "drop_usd": 16.97,
+      "net_usd": 9.47,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -11967,6 +12436,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: THIN — about $2.31 net per active hour (gas + slippage; your $50 position capital stays yours). worth farming — the model gives this launch near-even odds.",
       "farm_label": "THIN",
       "net_per_hour": 2.31,
+      "capital_usd": 50,
+      "fees_usd": 7.5,
+      "drop_usd": 67.34,
+      "net_usd": 59.84,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -12078,6 +12551,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: THIN — about $1.57 net per active hour (gas + slippage; your $50 position capital stays yours). worth farming — the model gives this launch near-even odds.",
       "farm_label": "THIN",
       "net_per_hour": 1.57,
+      "capital_usd": 50,
+      "fees_usd": 5.1,
+      "drop_usd": 21.79,
+      "net_usd": 16.69,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -12190,6 +12667,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: SKIP — about $2.04 net per active hour (gas + slippage; your $50 position capital stays yours). farm only if it is cheap for you — the model gives this launch below-even odds.",
       "farm_label": "SKIP",
       "net_per_hour": 2.04,
+      "capital_usd": 50,
+      "fees_usd": 5.1,
+      "drop_usd": 18.05,
+      "net_usd": 12.95,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -12302,6 +12783,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: FARM — about $1.57 net per active hour (gas + slippage; your $50 position capital stays yours). strong candidate — the model gives this launch better-than-even odds.",
       "farm_label": "FARM",
       "net_per_hour": 1.57,
+      "capital_usd": 50,
+      "fees_usd": 5.1,
+      "drop_usd": 40.76,
+      "net_usd": 35.66,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -12416,6 +12901,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: THIN — about $2.00 net per active hour (gas + slippage; your $50 position capital stays yours). worth farming — the model gives this launch near-even odds.",
       "farm_label": "THIN",
       "net_per_hour": 2,
+      "capital_usd": 50,
+      "fees_usd": 6,
+      "drop_usd": 39.98,
+      "net_usd": 33.98,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -12538,6 +13027,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: SKIP — about $1.57 net per active hour (gas + slippage; your $50 position capital stays yours). farm only if it is cheap for you — the model gives this launch below-even odds.",
       "farm_label": "SKIP",
       "net_per_hour": 1.57,
+      "capital_usd": 50,
+      "fees_usd": 5.1,
+      "drop_usd": 18.78,
+      "net_usd": 13.68,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -12650,6 +13143,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: SKIP — about $1.70 net per active hour (gas + slippage; your $50 position capital stays yours). farm only if it is cheap for you — the model gives this launch below-even odds.",
       "farm_label": "SKIP",
       "net_per_hour": 1.7,
+      "capital_usd": 50,
+      "fees_usd": 5.1,
+      "drop_usd": 17.44,
+      "net_usd": 12.34,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -12761,6 +13258,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: SKIP — about $7.69 net per active hour (gas + slippage; your $50 position capital stays yours). worth farming — the model gives this launch near-even odds.",
       "farm_label": "SKIP",
       "net_per_hour": 7.69,
+      "capital_usd": 50,
+      "fees_usd": 25,
+      "drop_usd": 27.13,
+      "net_usd": 2.13,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -12872,6 +13373,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: THIN — about $1.57 net per active hour (gas + slippage; your $50 position capital stays yours). worth farming — the model gives this launch near-even odds.",
       "farm_label": "THIN",
       "net_per_hour": 1.57,
+      "capital_usd": 50,
+      "fees_usd": 5.1,
+      "drop_usd": 37.23,
+      "net_usd": 32.13,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -12984,6 +13489,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: SKIP — about $3.00 net per active hour (gas + slippage; your $50 position capital stays yours). farm only if it is cheap for you — the model gives this launch below-even odds.",
       "farm_label": "SKIP",
       "net_per_hour": 3,
+      "capital_usd": 50,
+      "fees_usd": 7.5,
+      "drop_usd": 22.86,
+      "net_usd": 15.36,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -13095,6 +13604,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: THIN — about $2.31 net per active hour (gas + slippage; your $50 position capital stays yours). worth farming — the model gives this launch near-even odds.",
       "farm_label": "THIN",
       "net_per_hour": 2.31,
+      "capital_usd": 50,
+      "fees_usd": 7.5,
+      "drop_usd": 53.03,
+      "net_usd": 45.53,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -13217,6 +13730,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: SKIP — about $7.69 net per active hour (gas + slippage; your $50 position capital stays yours). farm only if it is cheap for you — the model gives this launch below-even odds.",
       "farm_label": "SKIP",
       "net_per_hour": 7.69,
+      "capital_usd": 50,
+      "fees_usd": 25,
+      "drop_usd": 12.1,
+      "net_usd": -12.9,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -13330,6 +13847,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: SKIP — about $7.69 net per active hour (gas + slippage; your $50 position capital stays yours). farm only if it is cheap for you — the model gives this launch below-even odds.",
       "farm_label": "SKIP",
       "net_per_hour": 7.69,
+      "capital_usd": 50,
+      "fees_usd": 25,
+      "drop_usd": 23.88,
+      "net_usd": -1.12,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -13441,6 +13962,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: SKIP — about $7.69 net per active hour (gas + slippage; your $50 position capital stays yours). worth farming — the model gives this launch near-even odds.",
       "farm_label": "SKIP",
       "net_per_hour": 7.69,
+      "capital_usd": 50,
+      "fees_usd": 25,
+      "drop_usd": 32.06,
+      "net_usd": 7.06,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -13552,6 +14077,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: THIN — about $2.31 net per active hour (gas + slippage; your $50 position capital stays yours). worth farming — the model gives this launch near-even odds.",
       "farm_label": "THIN",
       "net_per_hour": 2.31,
+      "capital_usd": 50,
+      "fees_usd": 7.5,
+      "drop_usd": 75.37,
+      "net_usd": 67.87,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -13662,6 +14191,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: THIN — about $1.72 net per active hour (gas + slippage; your $50 position capital stays yours). worth farming — the model gives this launch near-even odds.",
       "farm_label": "THIN",
       "net_per_hour": 1.72,
+      "capital_usd": 50,
+      "fees_usd": 5.6,
+      "drop_usd": 33.8,
+      "net_usd": 28.2,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -13774,6 +14307,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: FARM — about $2.31 net per active hour (gas + slippage; your $50 position capital stays yours). strong candidate — the model gives this launch better-than-even odds.",
       "farm_label": "FARM",
       "net_per_hour": 2.31,
+      "capital_usd": 50,
+      "fees_usd": 7.5,
+      "drop_usd": 52.6,
+      "net_usd": 45.1,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -13886,6 +14423,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: SKIP — about $2.31 net per active hour (gas + slippage; your $50 position capital stays yours). farm only if it is cheap for you — the model gives this launch below-even odds.",
       "farm_label": "SKIP",
       "net_per_hour": 2.31,
+      "capital_usd": 50,
+      "fees_usd": 7.5,
+      "drop_usd": 14.61,
+      "net_usd": 7.11,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -13997,6 +14538,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: THIN — about $2.50 net per active hour (gas + slippage; your $50 position capital stays yours). worth farming — the model gives this launch near-even odds.",
       "farm_label": "THIN",
       "net_per_hour": 2.5,
+      "capital_usd": 50,
+      "fees_usd": 7.5,
+      "drop_usd": 27.31,
+      "net_usd": 19.81,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -14109,6 +14654,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: SKIP — about $1.57 net per active hour (gas + slippage; your $50 position capital stays yours). farm only if it is cheap for you — the model gives this launch below-even odds.",
       "farm_label": "SKIP",
       "net_per_hour": 1.57,
+      "capital_usd": 50,
+      "fees_usd": 5.1,
+      "drop_usd": 20.5,
+      "net_usd": 15.4,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -14220,6 +14769,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: THIN — about $1.57 net per active hour (gas + slippage; your $50 position capital stays yours). worth farming — the model gives this launch near-even odds.",
       "farm_label": "THIN",
       "net_per_hour": 1.57,
+      "capital_usd": 50,
+      "fees_usd": 5.1,
+      "drop_usd": 58.29,
+      "net_usd": 53.19,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -14331,6 +14884,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: THIN — about $2.31 net per active hour (gas + slippage; your $50 position capital stays yours). worth farming — the model gives this launch near-even odds.",
       "farm_label": "THIN",
       "net_per_hour": 2.31,
+      "capital_usd": 50,
+      "fees_usd": 7.5,
+      "drop_usd": 49.12,
+      "net_usd": 41.62,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -14442,6 +14999,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: THIN — about $1.72 net per active hour (gas + slippage; your $50 position capital stays yours). worth farming — the model gives this launch near-even odds.",
       "farm_label": "THIN",
       "net_per_hour": 1.72,
+      "capital_usd": 50,
+      "fees_usd": 5.6,
+      "drop_usd": 31.17,
+      "net_usd": 25.57,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -14554,6 +15115,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: SKIP — about $2.31 net per active hour (gas + slippage; your $50 position capital stays yours). farm only if it is cheap for you — the model gives this launch below-even odds.",
       "farm_label": "SKIP",
       "net_per_hour": 2.31,
+      "capital_usd": 50,
+      "fees_usd": 7.5,
+      "drop_usd": 23.37,
+      "net_usd": 15.87,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -14669,6 +15234,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: FARM — about $1.72 net per active hour (gas + slippage; your $50 position capital stays yours). strong candidate — the model gives this launch better-than-even odds.",
       "farm_label": "FARM",
       "net_per_hour": 1.72,
+      "capital_usd": 50,
+      "fees_usd": 5.6,
+      "drop_usd": 60.57,
+      "net_usd": 54.97,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -14781,6 +15350,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: SKIP — about $3.00 net per active hour (gas + slippage; your $50 position capital stays yours). farm only if it is cheap for you — the model gives this launch below-even odds.",
       "farm_label": "SKIP",
       "net_per_hour": 3,
+      "capital_usd": 50,
+      "fees_usd": 7.5,
+      "drop_usd": 17.14,
+      "net_usd": 9.64,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -14893,6 +15466,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: SKIP — about $2.50 net per active hour (gas + slippage; your $50 position capital stays yours). farm only if it is cheap for you — the model gives this launch below-even odds.",
       "farm_label": "SKIP",
       "net_per_hour": 2.5,
+      "capital_usd": 50,
+      "fees_usd": 7.5,
+      "drop_usd": 19.95,
+      "net_usd": 12.45,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -15006,6 +15583,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: SKIP — about $7.69 net per active hour (gas + slippage; your $50 position capital stays yours). farm only if it is cheap for you — the model gives this launch below-even odds.",
       "farm_label": "SKIP",
       "net_per_hour": 7.69,
+      "capital_usd": 50,
+      "fees_usd": 25,
+      "drop_usd": 74.54,
+      "net_usd": 49.54,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -15118,6 +15699,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: SKIP — about $1.57 net per active hour (gas + slippage; your $50 position capital stays yours). farm only if it is cheap for you — the model gives this launch below-even odds.",
       "farm_label": "SKIP",
       "net_per_hour": 1.57,
+      "capital_usd": 50,
+      "fees_usd": 5.1,
+      "drop_usd": 32.46,
+      "net_usd": 27.36,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -15241,6 +15826,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: SKIP — about $7.69 net per active hour (gas + slippage; your $50 position capital stays yours). worth farming — the model gives this launch near-even odds.",
       "farm_label": "SKIP",
       "net_per_hour": 7.69,
+      "capital_usd": 50,
+      "fees_usd": 25,
+      "drop_usd": 40.28,
+      "net_usd": 15.28,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -15353,6 +15942,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: SKIP — about $7.69 net per active hour (gas + slippage; your $50 position capital stays yours). farm only if it is cheap for you — the model gives this launch below-even odds.",
       "farm_label": "SKIP",
       "net_per_hour": 7.69,
+      "capital_usd": 50,
+      "fees_usd": 25,
+      "drop_usd": 24.51,
+      "net_usd": -0.49,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -15466,6 +16059,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: THIN — about $2.31 net per active hour (gas + slippage; your $50 position capital stays yours). worth farming — the model gives this launch near-even odds.",
       "farm_label": "THIN",
       "net_per_hour": 2.31,
+      "capital_usd": 50,
+      "fees_usd": 7.5,
+      "drop_usd": 40.42,
+      "net_usd": 32.92,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -15578,6 +16175,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: SKIP — about $2.04 net per active hour (gas + slippage; your $50 position capital stays yours). farm only if it is cheap for you — the model gives this launch below-even odds.",
       "farm_label": "SKIP",
       "net_per_hour": 2.04,
+      "capital_usd": 50,
+      "fees_usd": 5.1,
+      "drop_usd": 19.11,
+      "net_usd": 14.01,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -15690,6 +16291,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: FARM — about $2.31 net per active hour (gas + slippage; your $50 position capital stays yours). strong candidate — the model gives this launch better-than-even odds.",
       "farm_label": "FARM",
       "net_per_hour": 2.31,
+      "capital_usd": 50,
+      "fees_usd": 7.5,
+      "drop_usd": 57.25,
+      "net_usd": 49.75,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -15802,6 +16407,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: SKIP — about $1.57 net per active hour (gas + slippage; your $50 position capital stays yours). farm only if it is cheap for you — the model gives this launch below-even odds.",
       "farm_label": "SKIP",
       "net_per_hour": 1.57,
+      "capital_usd": 50,
+      "fees_usd": 5.1,
+      "drop_usd": 25.21,
+      "net_usd": 20.11,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -15915,6 +16524,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: SKIP — about $1.72 net per active hour (gas + slippage; your $50 position capital stays yours). farm only if it is cheap for you — the model gives this launch below-even odds.",
       "farm_label": "SKIP",
       "net_per_hour": 1.72,
+      "capital_usd": 50,
+      "fees_usd": 5.6,
+      "drop_usd": 30.82,
+      "net_usd": 25.22,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -16027,6 +16640,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: SKIP — about $7.69 net per active hour (gas + slippage; your $50 position capital stays yours). farm only if it is cheap for you — the model gives this launch below-even odds.",
       "farm_label": "SKIP",
       "net_per_hour": 7.69,
+      "capital_usd": 50,
+      "fees_usd": 25,
+      "drop_usd": 20.84,
+      "net_usd": -4.16,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -16139,6 +16756,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: SKIP — about $2.31 net per active hour (gas + slippage; your $50 position capital stays yours). farm only if it is cheap for you — the model gives this launch below-even odds.",
       "farm_label": "SKIP",
       "net_per_hour": 2.31,
+      "capital_usd": 50,
+      "fees_usd": 7.5,
+      "drop_usd": 33.05,
+      "net_usd": 25.55,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -16252,6 +16873,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: SKIP — about $5.00 net per active hour (gas + slippage; your $50 position capital stays yours). farm only if it is cheap for you — the model gives this launch below-even odds.",
       "farm_label": "SKIP",
       "net_per_hour": 5,
+      "capital_usd": 50,
+      "fees_usd": 15,
+      "drop_usd": 9.17,
+      "net_usd": -5.83,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -16364,6 +16989,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: FARM — about $2.31 net per active hour (gas + slippage; your $50 position capital stays yours). strong candidate — the model gives this launch better-than-even odds.",
       "farm_label": "FARM",
       "net_per_hour": 2.31,
+      "capital_usd": 50,
+      "fees_usd": 7.5,
+      "drop_usd": 57.52,
+      "net_usd": 50.02,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -16476,6 +17105,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: SKIP — about $2.31 net per active hour (gas + slippage; your $50 position capital stays yours). farm only if it is cheap for you — the model gives this launch below-even odds.",
       "farm_label": "SKIP",
       "net_per_hour": 2.31,
+      "capital_usd": 50,
+      "fees_usd": 7.5,
+      "drop_usd": 23.45,
+      "net_usd": 15.95,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -16588,6 +17221,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: SKIP — about $2.04 net per active hour (gas + slippage; your $50 position capital stays yours). farm only if it is cheap for you — the model gives this launch below-even odds.",
       "farm_label": "SKIP",
       "net_per_hour": 2.04,
+      "capital_usd": 50,
+      "fees_usd": 5.1,
+      "drop_usd": 18.18,
+      "net_usd": 13.08,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -16700,6 +17337,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: SKIP — about $1.57 net per active hour (gas + slippage; your $50 position capital stays yours). farm only if it is cheap for you — the model gives this launch below-even odds.",
       "farm_label": "SKIP",
       "net_per_hour": 1.57,
+      "capital_usd": 50,
+      "fees_usd": 5.1,
+      "drop_usd": 22.1,
+      "net_usd": 17,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -16811,6 +17452,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: THIN — about $1.57 net per active hour (gas + slippage; your $50 position capital stays yours). worth farming — the model gives this launch near-even odds.",
       "farm_label": "THIN",
       "net_per_hour": 1.57,
+      "capital_usd": 50,
+      "fees_usd": 5.1,
+      "drop_usd": 78.26,
+      "net_usd": 73.16,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -16923,6 +17568,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: SKIP — about $1.85 net per active hour (gas + slippage; your $50 position capital stays yours). farm only if it is cheap for you — the model gives this launch below-even odds.",
       "farm_label": "SKIP",
       "net_per_hour": 1.85,
+      "capital_usd": 50,
+      "fees_usd": 6,
+      "drop_usd": 28.73,
+      "net_usd": 22.73,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -17035,6 +17684,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: SKIP — about $1.72 net per active hour (gas + slippage; your $50 position capital stays yours). farm only if it is cheap for you — the model gives this launch below-even odds.",
       "farm_label": "SKIP",
       "net_per_hour": 1.72,
+      "capital_usd": 50,
+      "fees_usd": 5.6,
+      "drop_usd": 27.39,
+      "net_usd": 21.79,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -17147,6 +17800,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: SKIP — about $7.69 net per active hour (gas + slippage; your $50 position capital stays yours). farm only if it is cheap for you — the model gives this launch below-even odds.",
       "farm_label": "SKIP",
       "net_per_hour": 7.69,
+      "capital_usd": 50,
+      "fees_usd": 25,
+      "drop_usd": 17.62,
+      "net_usd": -7.38,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -17259,6 +17916,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: THIN — about $2.40 net per active hour (gas + slippage; your $50 position capital stays yours). worth farming — the model gives this launch near-even odds.",
       "farm_label": "THIN",
       "net_per_hour": 2.4,
+      "capital_usd": 50,
+      "fees_usd": 6,
+      "drop_usd": 34.47,
+      "net_usd": 28.47,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -17371,6 +18032,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: SKIP — about $7.69 net per active hour (gas + slippage; your $50 position capital stays yours). farm only if it is cheap for you — the model gives this launch below-even odds.",
       "farm_label": "SKIP",
       "net_per_hour": 7.69,
+      "capital_usd": 50,
+      "fees_usd": 25,
+      "drop_usd": 28.81,
+      "net_usd": 3.81,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -17493,6 +18158,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: SKIP — about $7.69 net per active hour (gas + slippage; your $50 position capital stays yours). worth farming — the model gives this launch near-even odds.",
       "farm_label": "SKIP",
       "net_per_hour": 7.69,
+      "capital_usd": 50,
+      "fees_usd": 25,
+      "drop_usd": 46.75,
+      "net_usd": 21.75,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -17604,6 +18273,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: THIN — about $1.57 net per active hour (gas + slippage; your $50 position capital stays yours). worth farming — the model gives this launch near-even odds.",
       "farm_label": "THIN",
       "net_per_hour": 1.57,
+      "capital_usd": 50,
+      "fees_usd": 5.1,
+      "drop_usd": 42.59,
+      "net_usd": 37.49,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -17715,6 +18388,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: THIN — about $1.72 net per active hour (gas + slippage; your $50 position capital stays yours). worth farming — the model gives this launch near-even odds.",
       "farm_label": "THIN",
       "net_per_hour": 1.72,
+      "capital_usd": 50,
+      "fees_usd": 5.6,
+      "drop_usd": 41.2,
+      "net_usd": 35.6,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -17827,6 +18504,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: THIN — about $2.31 net per active hour (gas + slippage; your $50 position capital stays yours). worth farming — the model gives this launch near-even odds.",
       "farm_label": "THIN",
       "net_per_hour": 2.31,
+      "capital_usd": 50,
+      "fees_usd": 7.5,
+      "drop_usd": 28.79,
+      "net_usd": 21.29,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -17939,6 +18620,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: THIN — about $2.40 net per active hour (gas + slippage; your $50 position capital stays yours). worth farming — the model gives this launch near-even odds.",
       "farm_label": "THIN",
       "net_per_hour": 2.4,
+      "capital_usd": 50,
+      "fees_usd": 6,
+      "drop_usd": 34.51,
+      "net_usd": 28.51,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -18054,6 +18739,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: SKIP — about $7.69 net per active hour (gas + slippage; your $50 position capital stays yours). farm only if it is cheap for you — the model gives this launch below-even odds.",
       "farm_label": "SKIP",
       "net_per_hour": 7.69,
+      "capital_usd": 50,
+      "fees_usd": 25,
+      "drop_usd": 22.57,
+      "net_usd": -2.43,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -18166,6 +18855,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: SKIP — about $2.40 net per active hour (gas + slippage; your $50 position capital stays yours). farm only if it is cheap for you — the model gives this launch below-even odds.",
       "farm_label": "SKIP",
       "net_per_hour": 2.4,
+      "capital_usd": 50,
+      "fees_usd": 6,
+      "drop_usd": 52.02,
+      "net_usd": 46.02,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -18279,6 +18972,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: SKIP — about $5.00 net per active hour (gas + slippage; your $50 position capital stays yours). farm only if it is cheap for you — the model gives this launch below-even odds.",
       "farm_label": "SKIP",
       "net_per_hour": 5,
+      "capital_usd": 50,
+      "fees_usd": 15,
+      "drop_usd": 17.78,
+      "net_usd": 2.78,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -18390,6 +19087,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: THIN — about $1.85 net per active hour (gas + slippage; your $50 position capital stays yours). worth farming — the model gives this launch near-even odds.",
       "farm_label": "THIN",
       "net_per_hour": 1.85,
+      "capital_usd": 50,
+      "fees_usd": 6,
+      "drop_usd": 50.14,
+      "net_usd": 44.14,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -18502,6 +19203,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: SKIP — about $7.69 net per active hour (gas + slippage; your $50 position capital stays yours). farm only if it is cheap for you — the model gives this launch below-even odds.",
       "farm_label": "SKIP",
       "net_per_hour": 7.69,
+      "capital_usd": 50,
+      "fees_usd": 25,
+      "drop_usd": 49.45,
+      "net_usd": 24.45,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -18613,6 +19318,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: THIN — about $3.00 net per active hour (gas + slippage; your $50 position capital stays yours). worth farming — the model gives this launch near-even odds.",
       "farm_label": "THIN",
       "net_per_hour": 3,
+      "capital_usd": 50,
+      "fees_usd": 7.5,
+      "drop_usd": 35.16,
+      "net_usd": 27.66,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -18727,6 +19436,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: THIN — about $1.72 net per active hour (gas + slippage; your $50 position capital stays yours). worth farming — the model gives this launch near-even odds.",
       "farm_label": "THIN",
       "net_per_hour": 1.72,
+      "capital_usd": 50,
+      "fees_usd": 5.6,
+      "drop_usd": 54.02,
+      "net_usd": 48.42,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -18839,6 +19552,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: SKIP — about $1.57 net per active hour (gas + slippage; your $50 position capital stays yours). farm only if it is cheap for you — the model gives this launch below-even odds.",
       "farm_label": "SKIP",
       "net_per_hour": 1.57,
+      "capital_usd": 50,
+      "fees_usd": 5.1,
+      "drop_usd": 19.56,
+      "net_usd": 14.46,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -18950,6 +19667,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: THIN — about $2.31 net per active hour (gas + slippage; your $50 position capital stays yours). worth farming — the model gives this launch near-even odds.",
       "farm_label": "THIN",
       "net_per_hour": 2.31,
+      "capital_usd": 50,
+      "fees_usd": 7.5,
+      "drop_usd": 53.74,
+      "net_usd": 46.24,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -19062,6 +19783,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: SKIP — about $7.69 net per active hour (gas + slippage; your $50 position capital stays yours). farm only if it is cheap for you — the model gives this launch below-even odds.",
       "farm_label": "SKIP",
       "net_per_hour": 7.69,
+      "capital_usd": 50,
+      "fees_usd": 25,
+      "drop_usd": 22.81,
+      "net_usd": -2.19,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -19175,6 +19900,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: SKIP — about $1.72 net per active hour (gas + slippage; your $50 position capital stays yours). farm only if it is cheap for you — the model gives this launch below-even odds.",
       "farm_label": "SKIP",
       "net_per_hour": 1.72,
+      "capital_usd": 50,
+      "fees_usd": 5.6,
+      "drop_usd": 39.04,
+      "net_usd": 33.44,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -19288,6 +20017,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: SKIP — about $5.00 net per active hour (gas + slippage; your $50 position capital stays yours). farm only if it is cheap for you — the model gives this launch below-even odds.",
       "farm_label": "SKIP",
       "net_per_hour": 5,
+      "capital_usd": 50,
+      "fees_usd": 15,
+      "drop_usd": 11.46,
+      "net_usd": -3.54,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -19400,6 +20133,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: SKIP — about $2.31 net per active hour (gas + slippage; your $50 position capital stays yours). farm only if it is cheap for you — the model gives this launch below-even odds.",
       "farm_label": "SKIP",
       "net_per_hour": 2.31,
+      "capital_usd": 50,
+      "fees_usd": 7.5,
+      "drop_usd": 30.82,
+      "net_usd": 23.32,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -19515,6 +20252,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: SKIP — about $1.57 net per active hour (gas + slippage; your $50 position capital stays yours). farm only if it is cheap for you — the model gives this launch below-even odds.",
       "farm_label": "SKIP",
       "net_per_hour": 1.57,
+      "capital_usd": 50,
+      "fees_usd": 5.1,
+      "drop_usd": 14.01,
+      "net_usd": 8.91,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -19629,6 +20370,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: SKIP — about $7.69 net per active hour (gas + slippage; your $50 position capital stays yours). farm only if it is cheap for you — the model gives this launch below-even odds.",
       "farm_label": "SKIP",
       "net_per_hour": 7.69,
+      "capital_usd": 50,
+      "fees_usd": 25,
+      "drop_usd": 10.49,
+      "net_usd": -14.51,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -19741,6 +20486,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: SKIP — about $2.31 net per active hour (gas + slippage; your $50 position capital stays yours). farm only if it is cheap for you — the model gives this launch below-even odds.",
       "farm_label": "SKIP",
       "net_per_hour": 2.31,
+      "capital_usd": 50,
+      "fees_usd": 7.5,
+      "drop_usd": 26.71,
+      "net_usd": 19.21,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -19853,6 +20602,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: SKIP — about $1.57 net per active hour (gas + slippage; your $50 position capital stays yours). farm only if it is cheap for you — the model gives this launch below-even odds.",
       "farm_label": "SKIP",
       "net_per_hour": 1.57,
+      "capital_usd": 50,
+      "fees_usd": 5.1,
+      "drop_usd": 32.2,
+      "net_usd": 27.1,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -19967,6 +20720,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: SKIP — about $7.69 net per active hour (gas + slippage; your $50 position capital stays yours). farm only if it is cheap for you — the model gives this launch below-even odds.",
       "farm_label": "SKIP",
       "net_per_hour": 7.69,
+      "capital_usd": 50,
+      "fees_usd": 25,
+      "drop_usd": 50.41,
+      "net_usd": 25.41,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -20079,6 +20836,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: SKIP — about $2.24 net per active hour (gas + slippage; your $50 position capital stays yours). farm only if it is cheap for you — the model gives this launch below-even odds.",
       "farm_label": "SKIP",
       "net_per_hour": 2.24,
+      "capital_usd": 50,
+      "fees_usd": 5.6,
+      "drop_usd": 33.26,
+      "net_usd": 27.66,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -20191,6 +20952,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: SKIP — about $1.57 net per active hour (gas + slippage; your $50 position capital stays yours). farm only if it is cheap for you — the model gives this launch below-even odds.",
       "farm_label": "SKIP",
       "net_per_hour": 1.57,
+      "capital_usd": 50,
+      "fees_usd": 5.1,
+      "drop_usd": 42.38,
+      "net_usd": 37.28,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -20303,6 +21068,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: SKIP — about $2.24 net per active hour (gas + slippage; your $50 position capital stays yours). farm only if it is cheap for you — the model gives this launch below-even odds.",
       "farm_label": "SKIP",
       "net_per_hour": 2.24,
+      "capital_usd": 50,
+      "fees_usd": 5.6,
+      "drop_usd": 39.42,
+      "net_usd": 33.82,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -20416,6 +21185,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: SKIP — about $2.31 net per active hour (gas + slippage; your $50 position capital stays yours). farm only if it is cheap for you — the model gives this launch below-even odds.",
       "farm_label": "SKIP",
       "net_per_hour": 2.31,
+      "capital_usd": 50,
+      "fees_usd": 7.5,
+      "drop_usd": 16.41,
+      "net_usd": 8.91,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -20530,6 +21303,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: SKIP — about $1.57 net per active hour (gas + slippage; your $50 position capital stays yours). farm only if it is cheap for you — the model gives this launch below-even odds.",
       "farm_label": "SKIP",
       "net_per_hour": 1.57,
+      "capital_usd": 50,
+      "fees_usd": 5.1,
+      "drop_usd": 35.57,
+      "net_usd": 30.47,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -20642,6 +21419,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: SKIP — about $2.04 net per active hour (gas + slippage; your $50 position capital stays yours). farm only if it is cheap for you — the model gives this launch below-even odds.",
       "farm_label": "SKIP",
       "net_per_hour": 2.04,
+      "capital_usd": 50,
+      "fees_usd": 5.1,
+      "drop_usd": 33.41,
+      "net_usd": 28.31,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -20756,6 +21537,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: THIN — about $2.31 net per active hour (gas + slippage; your $50 position capital stays yours). worth farming — the model gives this launch near-even odds.",
       "farm_label": "THIN",
       "net_per_hour": 2.31,
+      "capital_usd": 50,
+      "fees_usd": 7.5,
+      "drop_usd": 49.72,
+      "net_usd": 42.22,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -20871,6 +21656,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: SKIP — about $1.72 net per active hour (gas + slippage; your $50 position capital stays yours). farm only if it is cheap for you — the model gives this launch below-even odds.",
       "farm_label": "SKIP",
       "net_per_hour": 1.72,
+      "capital_usd": 50,
+      "fees_usd": 5.6,
+      "drop_usd": 32.1,
+      "net_usd": 26.5,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -20984,6 +21773,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: SKIP — about $7.69 net per active hour (gas + slippage; your $50 position capital stays yours). farm only if it is cheap for you — the model gives this launch below-even odds.",
       "farm_label": "SKIP",
       "net_per_hour": 7.69,
+      "capital_usd": 50,
+      "fees_usd": 25,
+      "drop_usd": 42.21,
+      "net_usd": 17.21,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -21097,6 +21890,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: SKIP — about $2.40 net per active hour (gas + slippage; your $50 position capital stays yours). farm only if it is cheap for you — the model gives this launch below-even odds.",
       "farm_label": "SKIP",
       "net_per_hour": 2.4,
+      "capital_usd": 50,
+      "fees_usd": 6,
+      "drop_usd": 35.28,
+      "net_usd": 29.28,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -21209,6 +22006,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: SKIP — about $7.69 net per active hour (gas + slippage; your $50 position capital stays yours). farm only if it is cheap for you — the model gives this launch below-even odds.",
       "farm_label": "SKIP",
       "net_per_hour": 7.69,
+      "capital_usd": 50,
+      "fees_usd": 25,
+      "drop_usd": 13.96,
+      "net_usd": -11.04,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -21324,6 +22125,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: SKIP — about $7.69 net per active hour (gas + slippage; your $50 position capital stays yours). farm only if it is cheap for you — the model gives this launch below-even odds.",
       "farm_label": "SKIP",
       "net_per_hour": 7.69,
+      "capital_usd": 50,
+      "fees_usd": 25,
+      "drop_usd": 21.41,
+      "net_usd": -3.59,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -21437,6 +22242,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: SKIP — about $5.00 net per active hour (gas + slippage; your $50 position capital stays yours). farm only if it is cheap for you — the model gives this launch below-even odds.",
       "farm_label": "SKIP",
       "net_per_hour": 5,
+      "capital_usd": 50,
+      "fees_usd": 15,
+      "drop_usd": 28.46,
+      "net_usd": 13.46,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -21549,6 +22358,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: SKIP — about $1.72 net per active hour (gas + slippage; your $50 position capital stays yours). farm only if it is cheap for you — the model gives this launch below-even odds.",
       "farm_label": "SKIP",
       "net_per_hour": 1.72,
+      "capital_usd": 50,
+      "fees_usd": 5.6,
+      "drop_usd": 30.1,
+      "net_usd": 24.5,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -21664,6 +22477,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: SKIP — about $2.31 net per active hour (gas + slippage; your $50 position capital stays yours). farm only if it is cheap for you — the model gives this launch below-even odds.",
       "farm_label": "SKIP",
       "net_per_hour": 2.31,
+      "capital_usd": 50,
+      "fees_usd": 7.5,
+      "drop_usd": 36.37,
+      "net_usd": 28.87,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -21778,6 +22595,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: SKIP — about $2.31 net per active hour (gas + slippage; your $50 position capital stays yours). farm only if it is cheap for you — the model gives this launch below-even odds.",
       "farm_label": "SKIP",
       "net_per_hour": 2.31,
+      "capital_usd": 50,
+      "fees_usd": 7.5,
+      "drop_usd": 19.42,
+      "net_usd": 11.92,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -21897,6 +22718,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: SKIP — about $4.62 net per active hour (gas + slippage; your $50 position capital stays yours). farm only if it is cheap for you — the model gives this launch below-even odds.",
       "farm_label": "SKIP",
       "net_per_hour": 4.62,
+      "capital_usd": 50,
+      "fees_usd": 15,
+      "drop_usd": 20.97,
+      "net_usd": 5.97,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -22009,6 +22834,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: SKIP — about $2.31 net per active hour (gas + slippage; your $50 position capital stays yours). farm only if it is cheap for you — the model gives this launch below-even odds.",
       "farm_label": "SKIP",
       "net_per_hour": 2.31,
+      "capital_usd": 50,
+      "fees_usd": 7.5,
+      "drop_usd": 9.1,
+      "net_usd": 1.6,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -22121,6 +22950,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: SKIP — about $2.31 net per active hour (gas + slippage; your $50 position capital stays yours). farm only if it is cheap for you — the model gives this launch below-even odds.",
       "farm_label": "SKIP",
       "net_per_hour": 2.31,
+      "capital_usd": 50,
+      "fees_usd": 7.5,
+      "drop_usd": 36.34,
+      "net_usd": 28.84,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -22233,6 +23066,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: SKIP — about $1.57 net per active hour (gas + slippage; your $50 position capital stays yours). farm only if it is cheap for you — the model gives this launch below-even odds.",
       "farm_label": "SKIP",
       "net_per_hour": 1.57,
+      "capital_usd": 50,
+      "fees_usd": 5.1,
+      "drop_usd": 28,
+      "net_usd": 22.9,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -22350,6 +23187,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: SKIP — about $2.31 net per active hour (gas + slippage; your $50 position capital stays yours). farm only if it is cheap for you — the model gives this launch below-even odds.",
       "farm_label": "SKIP",
       "net_per_hour": 2.31,
+      "capital_usd": 50,
+      "fees_usd": 7.5,
+      "drop_usd": 14.57,
+      "net_usd": 7.07,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -22463,6 +23304,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: SKIP — about $2.31 net per active hour (gas + slippage; your $50 position capital stays yours). farm only if it is cheap for you — the model gives this launch below-even odds.",
       "farm_label": "SKIP",
       "net_per_hour": 2.31,
+      "capital_usd": 50,
+      "fees_usd": 7.5,
+      "drop_usd": 5.97,
+      "net_usd": -1.53,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -22579,6 +23424,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: SKIP — about $1.72 net per active hour (gas + slippage; your $50 position capital stays yours). farm only if it is cheap for you — the model gives this launch below-even odds.",
       "farm_label": "SKIP",
       "net_per_hour": 1.72,
+      "capital_usd": 50,
+      "fees_usd": 5.6,
+      "drop_usd": 22.78,
+      "net_usd": 17.18,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }
@@ -22691,6 +23540,10 @@ window.RADAR = {
       "farm_verdict": "Verdict: SKIP — about $7.69 net per active hour (gas + slippage; your $50 position capital stays yours). farm only if it is cheap for you — the model gives this launch below-even odds.",
       "farm_label": "SKIP",
       "net_per_hour": 7.69,
+      "capital_usd": 50,
+      "fees_usd": 25,
+      "drop_usd": 17.64,
+      "net_usd": -7.36,
       "model": {
         "formula": "log10(mcap) = 4.011 + 0.512*log10(TVL) + -0.245*log10(1+age_days); odds = logistic(TVL, growth, age + 4 age buckets, category, top-15 chains); expected = implied x odds"
       }

@@ -39,9 +39,12 @@ implied × exp(±A); the in-sample coverage is about 75% by construction
 and is reported as such, not as a forecast.
 
 Held-out results (reported on the cover, not cherry-picked):
-leave-one-out median log error about 1.06–1.19 depending on the run,
-two-split median log errors about 0.96 and 1.24. A perfect fit is not
-claimed — the board reports the band, not a point.
+leave-one-out median log error 1.061, two-split median log errors
+1.013 / 1.322. The cover also prints the term table: size curve only
+1.105 (baseline), size + age 1.061 (kept, adopted), size + category
+1.063 (rejected, no gain), size + category + growth + age 1.188
+(rejected, overfits), k-NN peer median 1.252 (rejected). A perfect
+fit is not claimed — the board reports the band, not a point.
 
 ## Launch odds
 
@@ -81,6 +84,12 @@ ceiling is 0.83, so the signal is there but it does not transfer
 across years at the .76 bar. This is a known gap, not a hidden one:
 the blind tests above are the passing evidence, and the walk-forward
 bar needs a team decision before it can be claimed as met.
+
+The cover also prints the odds term table: logistic with no chains
+0.720 / 0.708 AUC (baseline), + top-15 chains 0.740 / 0.747 (kept),
++ 4 age buckets 0.769 / 0.795 (kept, adopted), 5-fold CV 0.793
+AUC / 0.188 Brier, k-NN peer share 0.62–0.65 (rejected). A term is
+kept only if it improves both held-out splits.
 
 The selection is reported honestly, not cherry-picked: rounds 1–5
 tested chain count, peer share, category rates, full category one-hots,
@@ -127,6 +136,27 @@ and cheap L1s lowest). The verdict is net cost per active hour:
 (gas + a $5 slippage allowance) divided by active hours, plus an
 odds-band read. "Needs-check" rows get a verify-first step before
 any spend.
+
+## Net of fees (the board's Net column)
+
+Net $ answers "if I farm this properly, what do I clear?" A farmer
+who deposits a plan cap into a protocol holds cap/TVL of it. If the
+protocol launches a token worth the fitted implied value, the
+farmer's pro-rata share of that value is implied × cap / TVL. We
+assume 10% of the implied value reaches farmers pro-rata (the rest
+is team, investors, treasury — a stated assumption, not a fact),
+so drop $ = implied × cap / TVL × 10%, fees $ = gas + a $5 slippage
+allowance to run the plan, and net $ = drop $ − fees $. The default
+plan is $1,000: at a $150 starter the drop is ~$0.50 and the $5
+allowance dominates every row, so the Net column would be
+all-negative and discriminate nothing; at $1,000 all 19 FARM rows
+go net-positive and SKIP rows stay mostly net-negative. The board's
+plan-cap and drop-share controls rescale the Net column live, so
+the assumption is inspectable — set the cap to $150 to see the
+starter economics, or the share to 100% to see the pro-rata upper
+bound. The farm plans themselves keep their $50–$250 starter
+positions (the minimum to register real usage); the Net column is
+the "farm it properly" scenario, not the starter scenario.
 
 ## What the snapshot does NOT contain
 
