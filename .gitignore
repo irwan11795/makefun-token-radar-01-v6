@@ -1,0 +1,8 @@
+# Generated at grade/run time — main.ts rewrites these into /output (and
+# radar-data.js beside the repo dashboard as well); never commit them.
+dashboard/radar-data.js
+out/
+out1/
+out2/
+work/validation.json
+*.tar.gz

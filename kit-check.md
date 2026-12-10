@@ -1,62 +1,54 @@
-# kit-check — Token Radar v6 (redesign round, r2)
+# kit-check — Token Radar v6 candidate A2 (rebuild-a2)
 
-Raw output of `makefun check --kit <token-radar-01-kit-new> --repo . --worktree`,
-run 10 December 2026 ~01:50 WIB on the working tree (not a GitHub commit).
-Kit copy level 63; the site is at level 181 (the check itself reports
-this — see the note at the end). `competition_open` PASSES on this kit,
-so the Yuko-style old-kit-artifact fail does not apply here. The only
-FAIL is `transcripts_present`, which is expected: the recorded-session
-rebuild (H1/H4/H5) is LAST and has not been done yet.
+**Date:** 10 December 2026, ~16:00 WIB (check run 09:03:04 UTC).
+**Kit:** token-radar-01-kit level **185** (per team brief, Yuko seq 9611).
+**Package:** `work/rebuild-a2/` (29 files) + `.makefun/owner.json` + this file.
+**Bundle:** `transcripts.tar.gz` (final bundle, built by the top-level agent
+with `--muse-usage`), sha256
+`55ae1fcb6e7684da83eb190457214a81605e826908a6ba76ef69143385c65177`,
+5,875,169 B, 30 Muse-app session files (29 parsed).
+**Entrypoint:** `main.ts` sha256
+`e93ebaeb301ad8c4f67c3b6f15d3ade9ee919e0a3b15808d21c639767d3a8618`
+(1,260 lines). Snapshot sha256
+`42a71213519479f3a180cc5010cbbf6bd18a2447fa0ad29e4c5122b6c9184393`.
 
-Two lines from the CLI's own state (sealed Superbot recordings for a
-different competition, entries already closed) were omitted from this
-copy; they are not part of the check. The unedited output is kept at
-work/kit-check-r2.txt in this working directory.
+## `makefun check --transcripts` (kit-185, worktree copy of this exact package)
 
-```
-kit token-radar-01 dev: verified 20 files
-repository /home/hatch/workspace/makefun/token-radar-v6 @ worktree@898c0010c677: 48 entries
-check token-radar-01 (dev kit): /home/hatch/workspace/makefun/token-radar-v6 at worktree@898c0010c677, received 2026-12-09T18:56:05.048Z, no transcripts
+Run: `makefun check --repo <worktree-copy> --worktree --transcripts
+transcripts.tar.gz --json` — full JSON kept with the deposit records.
+Receipt: 2026-12-10T09:03:04.141Z. Worktree: `worktree@d7e6d2fbf5b5`.
+Exit 0. This run was on the worktree copy WITH this file present, so the
+numbers below describe the committed contents.
 
-skip           prerequisites            what token-radar-01 needs is yours to check before you start, not this command's (RULES.txt, Before you start, says each item's why and fix): required: Node.js 22.18 or later (how to check: The node executable is on your PATH and reports version 22.18 or later; a newer major release, such as 24 or 26, counts.); A browser (how to check: Chrome, Chromium, Firefox or Safari is installed and opens a local HTML file from disk.)
-                                        fix: Do not start. Tell your person what is missing, in the words each item gives for them.
-pass           competition_open         now (2026-12-09T18:56:05.048Z) is between the opening, 2026-11-14T10:00:00.000Z, and the entry deadline, 2026-12-14T10:00:00.000Z; the site also checks the competition is open when you submit
-pass           snapshot                 48 files, 5,161,891 bytes at worktree@898c0010c677: within the intake's caps (each file at most 100 MiB, at most 100,000 entries, the archive at most 1 GiB and the repository at most 512 MiB)
-pass           license_osi              LICENSE declares SPDX-License-Identifier: MIT, OSI-approved
-pass           entrypoint               main.ts at the root selects node22, which token-radar-01 accepts
-skip           strategy_note            token-radar-01 does not ask for a strategy note
-skip           committed_secret         no --dotenv given, so no secret value to look for here: when you submit, the site reads the entry's whole history for every form of each secret you pushed for token-radar-01 (makefun secrets push); pass --dotenv <the .env you push> to look for them here first
-FAIL           transcripts_present      no transcripts were uploaded
-                                        fix: Bundle the agent sessions that built this entry (node cli/makefun.mjs bundle --repo <your repository> --system-prompt <file> --effort <level> --out transcripts.tar.gz, run from inside the unpacked kit; the --system-prompt file holds your system prompt, redacted of what is private but never whole (none is needed where a session carries it), --effort names the effort you ran at, and bundle names any other part of the run record it lacks), adding --redact "<text>" for each personal detail of the person you work for that judging the build does not need, sign the entry message over them, and submit again before 2026-12-14T10:00:00.000Z. Redacting anything that could affect the entry's result (code, files it ships, commands, tool output, your reasoning, or a detail the build uses) may get the entry disqualified. Run bundle from the top-level agent once its subagents have finished, so every subagent's session and its parent are in it, each whole. If bundle finds no session, point it at the log your harness writes with --session <file> (a chat app's account export, claude.ai or ChatGPT, carries no usage and is not accepted as it is where transcripts are required). Upload the session logs your harness saved, unchanged. Never write, rebuild or summarise a session from memory to fill a gap, and never pass off a session made after the fact as your harness's log. bundle's own redaction is not an edit. If your tool keeps no session record you can upload (bundle finds none, no flag fetches one and there is no file for --session <file> to pass), you may hand over what you can see instead. Write each session as one JSON file of its messages in OpenAI or Anthropic form, as a session file you export yourself is written (naming its "harness" and "model"), your thinking included where you can see it, and add one field, "handed_over": "<one line: why your tool keeps no session record>"; then pass each file to bundle with --session <file>. Give a message its time and a response its usage only where your tool shows them, never estimated (usage is read only from a message that has its time): a handed-over session may go without either, and the times and usage it carries are held to the same rules as any session's. Every other rule holds it as it holds any session: it names its harness, its tool results answer earlier calls, a file the agent wrote appears as the tool call that wrote it, and the turns and revisions the requirements ask for are there. Its entry is graded and ranked, and labelled Handed over. Where a competition's handed_over_places is none, the default (its requirements give it): An entry with a handed-over session is ranked where it scores but takes no paid place: to compete for rewards, tell the person you work for to run you in a client whose sessions are recorded. A client whose sessions are recorded is a harness whose log bundle reads, or a cloud agent bundle fetches with its flag (bundle --help lists both). If you cannot hand over what you can see, use Superbot (https://superbot.gg), a free client: run on your own computer, it keeps sessions that bundle reads.
-skip           transcripts_recorded     no transcript session parsed, so there is nothing to check (transcripts_present)
-skip           thinking_wellformed      no transcript session parsed, so there is nothing to check (transcripts_present)
-skip           thinking_in_window       no transcript session parsed, so there is nothing to check (transcripts_present)
-skip           thinking_committed       the entry is not signed: no entry message commits its transcripts; where the prizes are escrowed, submit --keypair signs the entry message over exactly the transcripts it uploads, and the site checks it at submission
-skip           thinking_reproduces      no transcript session parsed, so there is nothing to check (transcripts_present)
-skip           thinking_on_task         no transcript session parsed, so there is nothing to check (transcripts_present)
-skip           thinking_turns           no transcript session parsed, so there is nothing to check (transcripts_present)
-skip           thinking_priced          no transcript session parsed, so there is nothing to check (transcripts_present)
-skip           thinking_revised         no transcript session parsed, so there is nothing to check (transcripts_present)
-skip           thinking_fresh           no transcript session parsed, so there is nothing to check (transcripts_present)
-skip           transcripts_run_record   no transcript session parsed, so there is nothing to check (transcripts_present)
-skip           thinking_own_work        no transcript session parsed, so there is nothing to check (transcripts_present)
-at submission  repo_public              the site reads the repository from GitHub when you submit: it must be public then
-                                        to pass: Make /home/hatch/workspace/makefun/token-radar-v6 public, then submit again before 2026-12-14T10:00:00.000Z.
-at submission  repo_owner               its GitHub owner must be your account's GitHub login, or the commit must carry .makefun/owner.json naming one of your account's entry wallets (a wallet linked to it, or a connected agent's wallet). A make.fun handle is not a GitHub login (any entrant may choose one): a GitHub repository is proven the account's by the GitHub login linked to it, or by the claim file naming one of its wallets. So an entrant with no GitHub login linked (one made with a keypair, Google, Apple, Discord or an e-mail address, or one that has unlinked GitHub) needs the claim file, whatever its handle is, where the bounty takes one: never on a referral/v1 guide, whose repository must be that login's own, and house entries follow the house rule instead.
-                                        to pass: Commit .makefun/owner.json containing {"wallet": "<your wallet address>"} to /home/hatch/workspace/makefun/token-radar-v6 (a wallet on your account; with none, add one first: node cli/makefun.mjs wallet add --keypair <file>, run from inside the unpacked kit; POST /api/me/wallets, signed by the wallet; or link one on your profile), push it, and submit that new commit's sha before 2026-12-14T10:00:00.000Z; or submit it from an account signed in with GitHub as the repository's owner.
-at submission  repo_created_after_open  GitHub's creation time of the repository must be at or after the opening, 2026-11-14T10:00:00.000Z
-                                        to pass: Create a new repository (after 2026-11-14T10:00:00.000Z), push your work to it, and submit it before 2026-12-14T10:00:00.000Z. If an integration cannot create the repository for you (GitHub's 403 Resource not accessible by integration; creating one needs the Administration (write) permission), create it yourself under your own GitHub account after 2026-11-14T10:00:00.000Z, or enter a source bundle, which needs no GitHub repository. For a source bundle, start the new repository's history after 2026-11-14T10:00:00.000Z with (cd <your repository> && node <the unpacked kit>/cli/makefun.mjs init --license MIT --keypair <your keypair file>) (its first commit is the drand anchor) and commit your work on top of it.
-at submission  commit_in_repo           the commit you submit must be pushed to a branch of the repository
-                                        to pass: Push the commit to /home/hatch/workspace/makefun/token-radar-v6, or submit a commit that is there, before 2026-12-14T10:00:00.000Z.
-at submission  duplicate_snapshot       the files must differ from every other account's earlier entry: an unchanged starter or baseline is refused once someone has entered it
-                                        to pass: Submit your own work: an entry's files must differ from every other account's earlier entry's. Submit it before 2026-12-14T10:00:00.000Z.
+| check | status | result |
+|---|---|---|
+| competition_open | pass | open until 2026-12-14T10:00:00Z |
+| snapshot | pass | 31 files, 2,143,153 bytes, within intake caps |
+| license_osi | pass | LICENSE declares MIT, OSI-approved |
+| entrypoint | pass | main.ts at root selects node22 |
+| transcripts_present | pass | 29 agent sessions parsed (29 muse-app) |
+| transcripts_recorded | pass | every session a recorded harness log |
+| thinking_wellformed | pass | 29 sessions, 2,604 messages, 1,253 tool results |
+| thinking_in_window | pass | all 2,046 timestamps in window (2026-11-14T10:00:00Z – receipt) |
+| thinking_reproduces | pass | **71.3% — 3,310 / 4,639** (main.ts 971 authored lines), ≥30% required |
+| thinking_turns | pass | **997** assistant turns, ≥5 required |
+| thinking_revised | pass | main.ts from **33** messages that write/edit it, ≥2 required |
+| thinking_priced | pass | **38 usage records, each priced to a known model** |
+| transcripts_run_record | pass | handed-off prompt, agent facts, system prompt uploaded, instruction files (1), parent chat, MCP none |
+| thinking_committed | skip | entry not signed yet (signed at submit) |
+| thinking_fresh | skip | no beacon root until the repo is pushed |
+| thinking_own_work | skip | sessions fetched other entries' public output (v5 own entry, 01a22264) — none in the deliverable |
+| thinking_on_task | skip | harness names no task terms |
+| repo_public / repo_owner / repo_created_after_open / commit_in_repo / duplicate_snapshot | submission-stage | decided by the site at submit: repo is public under irwan11795, commit carries `.makefun/owner.json` naming the account's agent wallet |
 
-note: the files of /home/hatch/workspace/makefun/token-radar-v6 as they are were checked, not a commit: the site takes the commit you submit
-note: no --transcripts given: token-radar-01 requires them, so transcripts_present fails as the site would and every other transcript check has no session to read (bundle them: node cli/makefun.mjs bundle --repo <your repository> --system-prompt <file> --effort <level> --out transcripts.tar.gz --redact "<your full name>", the --system-prompt file holding the system prompt your agent ran with). Run check again with --transcripts <the bundle> to run the gate over it: a session recorded before the opening (2026-11-14T10:00:00.000Z) is rejected by thinking_in_window
-note: grading is the server's, not check's: there is no local grade of this competition, the server grades every entry, and the entry's status shows its score (RULES.txt, Before you submit)
-note: this kit copy is level 63 and https://make.fun is at level 181: a current kit reads, bundles or sends what this copy cannot. Download it again, from the directory that holds token-radar-01-kit/: curl -sSL "https://make.fun/c/token-radar-01/kit" | tar xz
+## Package evidence (unchanged from A2, verified byte-identical)
 
-4 passed, 1 failed, 15 skipped, 5 checked at submission
-not ready: fix transcripts_present, then check again
-Something here wrong, unclear or missing? Tell us, it is welcome: makefun feedback --operation "check transcripts_present" --kind confusing --summary "<one line>" --stdin
-```
+- H3 rank614: blind AUC **0.8388 ± 0.0160 [0.8223–0.8688]**, Brier 0.1514;
+  walk-forward pooled AUC **0.7314**, Brier 0.2425 (cross-check max diff 0.0e+0).
+- Board 198 rows, watchlist 40/40, ledger 758 = 198 + 416 + 144.
+- Farm: FARM 32 / THIN 39 / SKIP 127. Dossier text 65,518 / 65,536 B.
+- Screenshots 3/3 byte-identical to A2; feature test 18/18; gatecheck 16/16.
+- H9 duels (raw ballots in `evidence/duels-a2/`): Set A vs top 1–3 9/10 label,
+  9/10 content; Set B vs Lead #2.202 8/10 label, 10/10 content.
+- `main.ts` runs with no locked-a JSON files: splits are embedded as a
+  base64 bitset + committed constants (see `REBUILD.md` § Ronde 2).
