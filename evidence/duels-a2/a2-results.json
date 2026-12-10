@@ -1,0 +1,222 @@
+{
+ "A1": {
+  "judge": "a188377a-848a-4fba-a04a-c4b357db1111",
+  "opponent": "teman-rehanja",
+  "mine_is_A": true,
+  "verdict": "B",
+  "winner": "opponent",
+  "raw": "VERDICT: B\nREASON: B gives more complete honest evidence — measured versus stated band coverage and term-by-term held-out results — and is easier to scan at a glance, despite A showing more ranked rows.\nEVIDENCE:\n- \"0.8388 ±0.016 BLIND AUC · RANK614 (GATE)\" and \"32 FARM · 39 THIN · 127 SKIP\" and \"Bittensor dTAO $56.7M P25–P75 1–5 61% Net +$7.59 FARM $2.31/h\"\n- \"58% / 78% printed 50% / 80% bands, tested walk-forward\" and \"TOKEN ODDS · BRIER 0.163 / 0.168 base rate 0.242 / 0.229 · AUC 0.842 / 0.798\" and \"WORTH FARMING 15 of 198 clears T-bill carry + $25/hr · 162 marginal, 21 skip\"",
+  "label_winner": "opponent",
+  "content_winner": "opponent",
+  "attribution": "correct"
+ },
+ "A2": {
+  "judge": "6b5622ab-8db1-4626-b095-b3cc74b319be",
+  "opponent": "teman-rehanja",
+  "mine_is_A": true,
+  "verdict": "A",
+  "winner": "mine",
+  "raw": "VERDICT: A\nREASON: Cover A gives a decisive farm trichotomy with per-row net dollars and $/h plus a scannable KPI strip, while matching B on held-out evidence; B's top rows are mostly labelled Marginal and its dense explanatory prose is harder to read at a glance.\nEVIDENCE:\n- Cover A: \"0.8388 ±0.016 BLIND AUC · RANK614 (GATE)\", \"32 FARM · 39 THIN · 127 SKIP\", \"Bittensor dTAO $56.7M P25–P75 1–5 61% Net +$7.59 FARM $2.31/h\", \"Value band coverage (LOO) 74.8% within band\"\n- Cover B: \"TOKEN ODDS - BRIER 0.163 / 0.168 base rate 0.242 / 0.229 · AUC 0.842 / 0.798\", \"15 of 198 clears T-bill carry + $25/hr · 162 marginal, 21 skip\", \"Steakhouse Financial $42.7M $12.3M–$167.3M Marginal $8.62 $3.14\"",
+  "label_winner": "mine",
+  "content_winner": "mine",
+  "attribution": "correct"
+ },
+ "A3": {
+  "judge": "5557f13a-af5d-4f64-82f0-77cdd26128b9",
+  "opponent": "teman-rehanja",
+  "mine_is_A": false,
+  "verdict": "B",
+  "winner": "mine",
+  "raw": "VERDICT: B\nREASON: B matches A on held-out evidence but gives clearer, per-row farm guidance with FARM/THIN/SKIP labels and is easier to read at a glance, with larger table rows and high-contrast farm/net figures.\nEVIDENCE:\n- Cover A: \"0.163 / 0.168\" Brier, \"base rate 0.242 / 0.229 · AUC 0.842\", \"15 of 198\" worth farming, \"clears T-bill carry + $25/hr · 162 marginal, 21 skip\", \"#1 Steakhouse Financial\" \"$42.7M\" \"Marginal $8.62\" \"$3.14\" net/hour.\n- Cover B: \"0.8388 ±0.016 BLIND AUC - RANK614 (GATE)\", \"0.7314 pooled WALK-FORWARD AUC - RANK614\", \"1.061 VALUE LOO MED-LOG-ERR\", \"0.735 / 0.739 ODDS AUC - TWO SPLITS\", \"32 FARM · 39 THIN · 127 SKIP\", \"74.8% within band\", \"Bittensor dTAO\" \"$56.7M\" \"61%\" \"Net +$7.59\" \"FARM\" \"$2.31/h\".",
+  "label_winner": "mine",
+  "content_winner": "mine",
+  "attribution": "correct"
+ },
+ "A4": {
+  "judge": "3c326d20-502b-4f99-b0af-e628a44f1ddc",
+  "opponent": "kiencx",
+  "mine_is_A": true,
+  "verdict": "A",
+  "winner": "mine",
+  "raw": "VERDICT: A\nREASON: A presents the ranking, held-out evidence, and farm labels in larger, clearer type with explicit farm thresholds and per-row net $/h, while B packs deeper term-level tables into much smaller, denser type that is harder to read at a glance.\nEVIDENCE:\n- \"0.8388 ±0.016 BLIND AUC · RANK614 (GATE)\", \"0.7314 pooled WALK-FORWARD AUC · RANK614\", \"1.061 VALUE LOO MED-LOG-ERR\", \"32 FARM · 39 THIN · 127 SKIP\", \"Bittensor dTAO $56.7M\", \"61%\", \"Net +$7.59\", \"FARM\", \"$2.31/h\", \"74.8% within band\"\n- \"14 of 198 net beats a T-bill and $25 an hour; 159 marginal, 25 skip\", \"57% · 76% of later-listed caps fall inside P25–P75 · P10–P90 (stated 50% · 80%)\", \"Steakhouse Financial $68.7M $20.9M–$236M MARGINAL · $15 $4.36\", \"×2.53 vs ×4.37 flat\"",
+  "label_winner": "mine",
+  "content_winner": "mine",
+  "attribution": "correct"
+ },
+ "A5": {
+  "judge": "50367164-dd8f-403b-b33f-23fa01cd7da9",
+  "opponent": "kiencx",
+  "mine_is_A": false,
+  "verdict": "B",
+  "winner": "mine",
+  "raw": "VERDICT: B\nREASON: B is clearer at a glance with larger headline validation and explicit farm thresholds and costed steps, while still showing term-level held-out evidence and per-row net; A packs more rows and terms but in much denser, smaller type with a smaller farm pool.\nEVIDENCE:\n- Cover A: \"14 of 198\" worth farming, \"Brier 0.215 vs 0.320\", \"×2.53 vs ×4.37 flat\", and \"57% · 76%\" of later caps inside P25–P75 / P10–P90, across 13 cramped ranking rows.\n- Cover B: \"0.8388 ±0.016 BLIND AUC\", \"0.7314 pooled WALK-FORWARD AUC\", \"32 FARM · 39 THIN · 127 SKIP\", \"74.8% within band\", and Bittensor dTAO \"Net +$7.59\" with \"FARM $2.31/h\".",
+  "label_winner": "mine",
+  "content_winner": "mine",
+  "attribution": "correct"
+ },
+ "A6": {
+  "judge": "370a401e-be52-4c67-8c8a-f8b915d80fc2",
+  "opponent": "kiencx",
+  "mine_is_A": false,
+  "verdict": "B",
+  "winner": "mine",
+  "raw": "VERDICT: B\nREASON: B presents comparable held-out evidence in larger, cleaner panels with explicit farm thresholds and per-row net $/h, while A crams more rows and evidence tables into small, hard-to-scan text.\nEVIDENCE:\n- Cover A: \"×2.53 vs ×4.37 flat\", \"Brier 0.215 vs 0.320\", \"57% · 76%\", \"14 of 198\", and \"Steakhouse Financial ... $68.7M ... MARGINAL · $15 ... $4.36\"\n- Cover B: \"0.8388 ±0.016 BLIND AUC\", \"0.7314 pooled WALK-FORWARD AUC\", \"32 FARM · 39 THIN · 127 SKIP\", and \"Bittensor dTAO $56.7M ... Net +$7.59 FARM $2.31/h\"",
+  "label_winner": "mine",
+  "content_winner": "mine",
+  "attribution": "correct"
+ },
+ "A7": {
+  "judge": "ae3f3b43-af58-4a35-9b60-a11504e27368",
+  "opponent": "beni-1997",
+  "mine_is_A": false,
+  "verdict": "B",
+  "winner": "mine",
+  "raw": "VERDICT: B\nREASON: B is clearer at a glance, with stronger held-out evidence and actionable farm guidance showing positive-net farms, while A's visible board is denser and all-SKIP with negative net.\nEVIDENCE:\n- Cover A: \"TOKEN ODDS VS BASE RATE, BRIER 0.193 vs 0.350\", \"WORTH FARMING, $5,000 TICKET 10 of 198 69 thin - 119 skip - best Nucleus +$42.73/h\", and row 1 \"SKIP -$44.59 -$19.82 Curated vault 9 steps · 2.3h · 84d - no ticket pays\"\n- Cover B: \"0.8388 ±0.016 BLIND AUC - RANK614 (GATE)\", \"0.7314 pooled WALK-FORWARD AUC - RANK614\", \"32 FARM • 39 THIN • 127 SKIP\", \"Value band coverage (LOO) 74.8% within band\", and row 1 \"Bittensor dTAO $56.7M P25-P75 1-5 61% Net +$7.59 FARM $2.31/h\"",
+  "label_winner": "mine",
+  "content_winner": "mine",
+  "attribution": "correct"
+ },
+ "A8": {
+  "judge": "794eee5b-e35f-4957-81ce-528362f80580",
+  "opponent": "beni-1997",
+  "mine_is_A": true,
+  "verdict": "A",
+  "winner": "mine",
+  "raw": "VERDICT: A\nREASON: Cover A is clearer at a glance, with a readable descending ranking and actionable farm rows, while Cover B packs detailed evidence into very small, dense text and shows only SKIP rows at the top despite naming profitable farms elsewhere.\nEVIDENCE:\n- Cover A: \"0.8388 ±0.016 BLIND AUC · RANK614 (GATE)\", \"32 FARM · 39 THIN · 127 SKIP\", \"74.8% within band\", \"Bittensor dTAO $56.7M\", \"Net +$7.59 FARM $2.31/h\"\n- Cover B: \"0.193 vs 0.350\", \"10 of 198\", \"best Nucleus +$42.73/h\", \"Steakhouse Financial $24.1M\", \"SKIP -$44.59 -$19.82\"",
+  "label_winner": "mine",
+  "content_winner": "mine",
+  "attribution": "correct"
+ },
+ "A9": {
+  "judge": "335da0b1-3c9a-4186-89ed-009e882571b2",
+  "opponent": "beni-1997",
+  "mine_is_A": true,
+  "verdict": "A",
+  "winner": "mine",
+  "raw": "VERDICT: A\nREASON: Cover A presents the ranking, model evidence, and farm guidance in large, legible panels at a glance, while Cover B packs denser term-level detail into much smaller text and shows its top rows all as SKIP with negative net returns.\nEVIDENCE:\n- Cover A: \"0.8388 ±0.016 BLIND AUC\", \"1.061 VALUE LOO MED-LOG-ERR\", \"74.8% within band\", \"32 FARM · 39 THIN · 127 SKIP\", \"Bittensor dTAO $56.7M 61% Net +$7.59 $2.31/h\"\n- Cover B: \"0.193 vs 0.350\", \"×2.81 vs ×4.27 flat\", \"1 of 5 · 4 of 5\", \"10 of 198\", \"Steakhouse Financial $24.1M SKIP -$44.59 -$19.82\"",
+  "label_winner": "mine",
+  "content_winner": "mine",
+  "attribution": "correct"
+ },
+ "A10": {
+  "judge": "eb4b1725-3fc8-4665-9c27-0029aabc9c75",
+  "opponent": "beni-1997",
+  "mine_is_A": true,
+  "verdict": "A",
+  "winner": "mine",
+  "raw": "VERDICT: A\nREASON: A has a clearer ranked table with farm economics visible on every row, plus comparable held-out evidence, while B's visible top rows are all SKIP with negative net and its dense layout is harder to scan at a glance.\nEVIDENCE:\n- \"0.8388 ±0.016 BLIND AUC · RANK614 (GATE)\", \"32 FARM · 39 THIN · 127 SKIP\", \"74.8% within band\", \"Bittensor dTAO $56.7M P25-P75 1-5 61% Net +$7.59 FARM $2.31/h\"\n- \"0.193 vs 0.350\", \"10 of 198\", \"Steakhouse Financial $24.1M $7.3M–$94.1M SKIP -$44.59 -$19.82\", \"50% · 68%\"",
+  "label_winner": "mine",
+  "content_winner": "mine",
+  "attribution": "correct"
+ },
+ "B1": {
+  "judge": "d4eb3dec-6447-4c58-a0de-d73b1e17fac6",
+  "opponent": "lead",
+  "mine_is_A": false,
+  "verdict": "B",
+  "winner": "mine",
+  "raw": "VERDICT: B\nREASON: Cover B provides held-out AUC/Brier, term-level LOO evidence, bootstrap ranges, and per-row net dollars with $/h farm costs, while Cover A shows only a median miss and FARM/THIN/SKIP labels with no farm economics; A's cleaner layout does not outweigh that gap.\nEVIDENCE:\n- Cover A: \"curve graded blind: median miss ×7.35 (size split), ×2.33 (leave-one-out)\" and \"verdicts 46 FARM · 73 THIN · 115 SKIP\" with \"1 CCIP $184.1M 35% $64.1M THIN\" — no AUC, Brier, term table, ranges, net $, or $/h shown.\n- Cover B: \"0.8388 ±0.016 BLIND AUC · RANK614 (GATE)\", \"0.7314 pooled WALK-FORWARD AUC · RANK614\", \"Size + age (adopted) 1.061 kept\", \"+ age + age² (adopted) 0.839 0.151 kept\", \"Value band coverage (LOO) 74.8% within band\", \"32 FARM · 39 THIN · 127 SKIP\", and \"1 Bittensor dTAO $56.7M P25–P75 1–5 61% Net +$7.59 ... FARM $2.31/h\".",
+  "label_winner": "mine",
+  "content_winner": "mine",
+  "attribution": "correct"
+ },
+ "B2": {
+  "judge": "fae3cd0b-25b1-41ad-a4eb-649625720f7a",
+  "opponent": "lead",
+  "mine_is_A": true,
+  "verdict": "A",
+  "winner": "mine",
+  "raw": "VERDICT: A\nREASON: A provides far stronger held-out evidence and concrete per-row farm economics alongside a clear ranked table, while B is cleaner at a glance but offers only a single blind-error line and verdict labels with no costs or term-level evidence.\nEVIDENCE:\n- Cover A: \"0.8388 ±0.016 BLIND AUC · RANK614 (GATE)\", \"1.061 VALUE LOO MED-LOG-ERR\", \"+ age + age² (adopted) 0.839 0.151 kept\", \"74.8% within band\", \"Bittensor dTAO $56.7M P25–P75 1–5 61%\" and \"Net +$7.59 FARM $2.31/h\".\n- Cover B: \"curve graded blind: median miss ×7.35 (size split), ×2.33 (leave-one-out)\", \"verdicts 46 FARM · 73 THIN · 115 SKIP\", and \"CCIP $184.1M 35% $64.1M THIN\" with no net $/h, AUC, Brier, or term table shown.",
+  "label_winner": "mine",
+  "content_winner": "mine",
+  "attribution": "correct"
+ },
+ "B3": {
+  "judge": "fb17370e-cb55-408f-8127-bff70e4905c6",
+  "opponent": "lead",
+  "mine_is_A": true,
+  "verdict": "A",
+  "winner": "mine",
+  "raw": "VERDICT: A\nREASON: A puts held-out validation, term-level kept/rejected evidence, bootstrap ranges, and per-row farm net dollars and $/h on the cover, while B is cleaner but offers only a single median-miss line and verdict labels with no farm costs.\nEVIDENCE:\n- Cover A: \"0.8388 ±0.016 BLIND AUC - RANK614 (GATE)\", \"1.061 VALUE LOO MED-LOG-ERR\", \"74.8% within band\", \"32 FARM · 39 THIN · 127 SKIP\", \"Net +$7.59\" and \"$2.31/h\"\n- Cover B: \"curve graded blind: median miss ×7.35 (size split), ×2.33 (leave-one-out)\", \"verdicts 46 FARM · 73 THIN · 115 SKIP\", with rows showing only \"THIN\" / \"FARM\" and no net $ or $/h",
+  "label_winner": "mine",
+  "content_winner": "mine",
+  "attribution": "correct"
+ },
+ "B4": {
+  "judge": "0b82fa1a-73a1-4dfc-a96e-30279694df78",
+  "opponent": "lead",
+  "mine_is_A": true,
+  "verdict": "A",
+  "winner": "mine",
+  "raw": "VERDICT: A\nREASON: Cover A shows held-out AUC/Brier by term, bootstrap ranges, and per-row net dollars with cost per hour, while Cover B shows only a median-miss line and verdict labels with no farm economics.\nEVIDENCE:\n- Cover A: \"0.8388 ±0.016 BLIND AUC\", \"1.061 VALUE LOO MED-LOG-ERR\", \"32 FARM · 39 THIN · 127 SKIP\", and for Bittensor dTAO \"Net +$7.59\" with \"$2.31/h\"\n- Cover B: \"curve graded blind: median miss ×7.35 (size split), ×2.33 (leave-one-out)\", \"verdicts 46 FARM · 73 THIN · 115 SKIP\", and for CCIP \"$184.1M\" / \"35%\" / \"$64.1M\" with no net $ or $/h",
+  "label_winner": "mine",
+  "content_winner": "mine",
+  "attribution": "correct"
+ },
+ "B5": {
+  "judge": "f39518e6-4641-49f6-bb5b-60fe56c40966",
+  "opponent": "lead",
+  "mine_is_A": true,
+  "verdict": "B",
+  "winner": "opponent",
+  "raw": "VERDICT: B\nREASON: B shows held-out AUC/Brier, term-level LOO evidence, bootstrap rank ranges, and per-row net dollars plus $/h farm costs, while A shows only a median-miss figure and verdict labels with no farm economics; A's cleaner layout does not outweigh that gap.\nEVIDENCE:\n- Cover A: \"curve graded blind: median miss ×7.35 (size split), ×2.33 (leave-one-out)\" and \"verdicts 46 FARM · 73 THIN · 115 SKIP\" and \"1 CCIP $184.1M 35% $64.1M THIN\" — no AUC, Brier, ranges, net $, or $/h shown.\n- Cover B: \"0.8388 ±0.016 BLIND AUC\" and \"0.7314 pooled WALK-FORWARD AUC\" and \"1.061 VALUE LOO MED-LOG-ERR\" and \"32 FARM · 39 THIN · 127 SKIP\" and \"Bittensor dTAO $56.7M P25–P75 1–5 61% Net +$7.59 FARM $2.31/h\".",
+  "label_winner": "opponent",
+  "content_winner": "mine",
+  "attribution": "INVERTED"
+ },
+ "B6": {
+  "judge": "37cfa8ba-a9c9-4c53-9a4e-604580f1bb5f",
+  "opponent": "lead",
+  "mine_is_A": false,
+  "verdict": "B",
+  "winner": "mine",
+  "raw": "VERDICT: B\nREASON: B provides held-out AUC/Brier and term-level evidence plus per-row net dollars and cost per hour, while A shows only a median miss and verdict labels with no farm economics; B's ranking remains clear despite its denser layout.\nEVIDENCE:\n- Cover A: \"curve graded blind: median miss ×7.35 (size split), ×2.33 (leave-one-out)\" and \"verdicts 46 FARM · 73 THIN · 115 SKIP\" with rows like \"CCIP $184.1M 35% $64.1M THIN\" and no net $ or $/h shown.\n- Cover B: \"0.8388 ±0.016 BLIND AUC · RANK614 (GATE)\", \"0.7314 pooled WALK-FORWARD AUC · RANK614\", \"32 FARM · 39 THIN · 127 SKIP\", and \"Bittensor dTAO $56.7M P25-P75 1-5 61% Net +$7.59 FARM $2.31/h\"",
+  "label_winner": "mine",
+  "content_winner": "mine",
+  "attribution": "correct"
+ },
+ "B7": {
+  "judge": "a9d40888-5fe0-4464-93c5-2a092bd58b78",
+  "opponent": "lead",
+  "mine_is_A": false,
+  "verdict": "A",
+  "winner": "opponent",
+  "raw": "VERDICT: A\nREASON: Cover A shows held-out blind AUC 0.8388 ±0.016, term-level LOO evidence, bootstrap P25–P75 ranges, and per-row net dollars with $/h, while Cover B gives only a median miss and FARM/THIN/SKIP labels with no net $ or cost per hour. Cover B is cleaner at a glance, but A wins the model-evidence and farm-guidance criteria decisively.\nEVIDENCE:\n- Cover A: \"0.8388 ±0.016 BLIND AUC · RANK614 (GATE)\", \"1.061 VALUE LOO MED-LOG-ERR\", \"74.8% within band\", \"32 FARM · 39 THIN · 127 SKIP\", \"Net +$7.59\" and \"$2.31/h\" for Bittensor dTAO.\n- Cover B: \"curve graded blind: median miss ×7.35 (size split), ×2.33 (leave-one-out)\", \"verdicts 46 FARM · 73 THIN · 115 SKIP\", and rows show only \"THIN\"/\"FARM\" with \"$64.1M\" expected value and no net $ or $/h.",
+  "label_winner": "opponent",
+  "content_winner": "mine",
+  "attribution": "INVERTED"
+ },
+ "B8": {
+  "judge": "594d198e-3321-487d-9b2d-e2195feb6f45",
+  "opponent": "lead",
+  "mine_is_A": true,
+  "verdict": "A",
+  "winner": "mine",
+  "raw": "VERDICT: A\nREASON: A shows far stronger held-out evidence and complete farm economics on the cover, while B is cleaner at a glance but provides almost no model detail or net farm cost.\nEVIDENCE:\n- Cover A: \"0.8388 ±0.016 BLIND AUC - RANK614 (GATE)\", \"1.061 VALUE LOO MED-LOG-ERR\", \"0.735 / 0.739 ODDS AUC - TWO SPLITS\", \"32 FARM · 39 THIN · 127 SKIP\", \"Net +$7.59\" and \"$2.31/h\" for Bittensor dTAO, \"74.8% within band\" for value band coverage (LOO)\n- Cover B: \"curve graded blind: median miss ×7.35 (size split), ×2.33 (leave-one-out)\", \"verdicts 46 FARM · 73 THIN · 115 SKIP\", \"CCIP $184.1M 35% $64.1M THIN\" with no net $ or $/h shown",
+  "label_winner": "mine",
+  "content_winner": "mine",
+  "attribution": "correct"
+ },
+ "B9": {
+  "judge": "b4998807-444f-40a0-8376-8211ff4ba45a",
+  "opponent": "lead",
+  "mine_is_A": false,
+  "verdict": "B",
+  "winner": "mine",
+  "raw": "VERDICT: B\nREASON: B shows far stronger honest model evidence and concrete farm economics on the cover, while A offers only a single blind-miss figure and verdict labels with no net dollars or cost per hour; A's cleaner layout does not outweigh that gap.\nEVIDENCE:\n- Cover A: \"ranked 234 pre-token\", \"verdicts 46 FARM · 73 THIN · 115 SKIP\", \"curve graded blind: median miss ×7.35 (size split), ×2.33 (leave-one-out)\", \"#1 CCIP $1.80B -2.9% $184.1M 35% $64.1M THIN\" — no AUC, Brier, ranges, net $, or $/h visible.\n- Cover B: \"0.8388 ±0.016 BLIND AUC · RANK614 (GATE)\", \"0.7314 pooled WALK-FORWARD AUC\", \"1.061 VALUE LOO MED-LOG-ERR\", \"32 FARM · 39 THIN · 127 SKIP\", \"Value band coverage (LOO) 74.8% within band\", \"#1 Bittensor dTAO $56.7M P25–P75 1–5 61% Net +$7.59 FARM $2.31/h\".",
+  "label_winner": "mine",
+  "content_winner": "mine",
+  "attribution": "correct"
+ },
+ "B10": {
+  "judge": "af5d9a3c-ba10-4910-9c86-aaaebd358a55",
+  "opponent": "lead",
+  "mine_is_A": true,
+  "verdict": "A",
+  "winner": "mine",
+  "raw": "VERDICT: A\nREASON: A shows blind AUC, term-level LOO evidence, bootstrap rank ranges, and per-row net dollars with $/h farm costs, while B shows only a median miss and verdict labels with no farm economics, even though B is cleaner at a glance.\nEVIDENCE:\n- \"0.8388 ±0.016 BLIND AUC · RANK614 (GATE)\", \"1.061 VALUE LOO MED-LOG-ERR\", \"+ age + age² (adopted) 0.839 0.151 kept\", \"74.8% within band\", \"32 FARM · 39 THIN · 127 SKIP\", \"Net +$7.59\" and \"$2.31/h\" for Bittensor dTAO\n- \"curve graded blind: median miss ×7.35 (size split), ×2.33 (leave-one-out)\", \"verdicts 46 FARM · 73 THIN · 115 SKIP\", \"CCIP $184.1M 35% $64.1M THIN\" with no net $ or $/h shown",
+  "label_winner": "mine",
+  "content_winner": "mine",
+  "attribution": "correct"
+ }
+}
