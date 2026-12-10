@@ -3,30 +3,41 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Token Radar v6 — 198 pre-token protocols, valued</title>
+<title>Token Radar v6 — A2 · 198 pre-token protocols, valued</title>
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
 <header class="top">
   <div class="titleblock">
-    <h1>Token Radar v6</h1>
-    <p class="sub">198 pre-token protocols, valued from the snapshot&rsquo;s own numbers.</p>
+    <h1>Token Radar v6 — A2</h1>
+    <p class="sub">198 pre-token protocols, valued from the snapshot&rsquo;s own numbers. A2 odds, no keywords — blind 0.8388 / WF 0.7314.</p>
   </div>
   <div class="statcards" id="statcards"></div>
 </header>
 
+<nav class="tabs" id="tabs" aria-label="Views">
+  <button class="tab on" data-tab="board">Board</button>
+  <button class="tab" data-tab="ledger">Ledger · all protocols</button>
+  <button class="tab" data-tab="live">Live tokens · priced comps</button>
+  <button class="tab" data-tab="model">Model &amp; validation</button>
+</nav>
+
 <section class="evidence" id="evidence" aria-label="Held-out evidence">
-  <div class="evpanel" id="ev-value"></div>
-  <div class="evpanel" id="ev-odds"></div>
-  <div class="evpanel" id="ev-range"></div>
+  <div class="evpanel" id="panel-farm"></div>
+  <div class="evpanel" id="panel-reading"></div>
+  <div class="evpanel" id="panel-value"></div>
+  <div class="evpanel" id="panel-odds"></div>
+  <div class="evpanel" id="panel-range"></div>
 </section>
 
 <section class="strip" id="integrity" aria-label="Integrity checks"></section>
 
-<section class="controls">
+<section class="controls" id="controls">
   <div class="pills" id="farmpills" aria-label="Farm filter"></div>
   <input id="q" type="search" placeholder="Search name or slug…" aria-label="Search">
   <select id="cat" aria-label="Category"><option value="">All categories</option></select>
+  <select id="tier" aria-label="Tier"><option value="">All tiers</option></select>
+  <select id="chain" aria-label="Chain"><option value="">All chains</option></select>
   <select id="sort" aria-label="Sort">
     <option value="rank">Sort: rank</option>
     <option value="value">Sort: implied value</option>
@@ -35,12 +46,19 @@
   </select>
   <select id="plancap" aria-label="Plan cap"></select>
   <select id="dropshare" aria-label="Drop share"></select>
+  <label class="horizon" for="horizon">Horizon <span id="horizonval">12 mo</span>
+    <input id="horizon" type="range" min="1" max="24" step="1" value="12" aria-label="Farm horizon in months">
+  </label>
+  <button id="reset" type="button">Reset</button>
+  <button id="exportcsv" type="button">CSV</button>
+  <button id="exportjson" type="button">JSON</button>
   <span class="count" id="count"></span>
 </section>
-<p class="netnote">Net $ = drop (implied value &times; plan cap / TVL &times; drop share) &minus; fees (gas + $5 slippage). Rescale with plan cap / drop share above; the $1,000 plan is the default. At a $150 starter the drop is ~$0.50 and the $5 allowance dominates &mdash; small positions are break-even at best.</p>
+<p class="netnote">Net $ = drop (implied value &times; plan cap / TVL &times; drop share) &minus; fees (gas + $5 slippage). Rescale with plan cap / drop share above; the $1,000 plan is the default. At a $150 starter the drop is ~$0.50 and the $5 allowance dominates &mdash; small positions are break-even at best. Horizon splits the net over the farm months (Net $/mo) — it does not change the drop, only how the net is spread.</p>
 
 <main>
   <div id="board-view">
+    <div class="pager" id="pager-top"></div>
     <table id="board">
       <thead><tr>
         <th>#</th><th>Protocol</th>
@@ -49,7 +67,12 @@
       </tr></thead>
       <tbody id="rows"></tbody>
     </table>
+    <div class="pager" id="pager-bottom"></div>
   </div>
+
+  <div id="ledger-view" hidden></div>
+  <div id="live-view" hidden></div>
+  <div id="model-view" hidden></div>
 
   <div id="detail-view" hidden>
     <p><a href="#" id="back">&larr; Back to the board</a></p>

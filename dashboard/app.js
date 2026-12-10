@@ -1,10 +1,17 @@
-// Token Radar v6 dashboard. Renders window.RADAR ({meta, rows}) only.
+// Token Radar v6 — A2 dashboard. Renders window.RADAR ({meta, rows}) only.
 // No network, no external resources. Detail route: #/protocol/<slug>.
+// 16-feature checklist (Yuko seq 9473/9476, binding at verdict per Yua
+// seq 9560): tabs, verdict chips, tier filter, plan cap, drop-share +
+// horizon slider, search, category filter, CHAIN filter, list + sort,
+// reset, CSV + JSON export (full filtered set), pagination 20/page with
+// Previous/Next + Page X of Y above and below + row range, 5 concise
+// panels, segmented accounting, integrity strip, protocol detail.
 (function () {
   'use strict';
   var DATA = window.RADAR;
   if (!DATA) { document.body.innerHTML = '<p style="padding:24px">radar-data.js did not load.</p>'; return; }
   var meta = DATA.meta, rows = DATA.rows;
+  var PAGE_SIZE = 20;
 
   function usd(n) {
     if (n >= 1e9) return '$' + (n / 1e9).toFixed(2) + 'B';
@@ -21,33 +28,51 @@
   }
   function $(id) { return document.getElementById(id); }
 
-  // ---- stat cards (header) ----
-  var wf = meta.oddsWalkForward;
+  // ---- stat cards (header): the GATE numbers first ----
+  var la = meta.oddsLockedA.rank614;
   $('statcards').innerHTML =
+    '<div class="statcard"><div class="num">' + la.blind.meanAUC.toFixed(4) + ' <small>±' + la.blind.sdPopAUC.toFixed(3) + '</small></div><div class="lab">Blind AUC · rank614 (gate)</div></div>' +
+    '<div class="statcard"><div class="num">' + la.wf.pooledAUC.toFixed(4) + ' <small>pooled</small></div><div class="lab">Walk-forward AUC · rank614</div></div>' +
     '<div class="statcard"><div class="num">' + meta.valueLOO.medLogErr + '</div><div class="lab">Value LOO med-log-err</div></div>' +
     '<div class="statcard"><div class="num">' + meta.oddsTwoSplit.ab.auc + ' / ' + meta.oddsTwoSplit.ba.auc + '</div><div class="lab">Odds AUC · two splits</div></div>' +
-    '<div class="statcard"><div class="num">' + meta.oddsTwoSplit.ab.brier + ' / ' + meta.oddsTwoSplit.ba.brier + '</div><div class="lab">Odds Brier · lower better</div></div>' +
-    '<div class="statcard"><div class="num">' + wf.meanAuc + ' <small>mean</small> · ' + wf.pooledAuc + ' <small>pooled</small></div><div class="lab">Walk-forward AUC · supporting</div></div>' +
     '<div class="statcard"><div class="num">' + meta.farmLabels.FARM + ' <small>FARM</small> · ' + meta.farmLabels.THIN + ' <small>THIN</small> · ' + meta.farmLabels.SKIP + ' <small>SKIP</small></div><div class="lab">Farm labels · of 198</div></div>' +
     '<div class="statcard"><div class="num">' + meta.watchlist + '/40</div><div class="lab">Watchlist · ' + meta.accounted + ' accounted</div></div>';
   $('asof').textContent = meta.asOf;
 
-  // ---- evidence panels: term-level held-out tables on the cover ----
+  // ---- 5 concise panels on the cover ----
   function verdictClass(v) { return v === 'kept' ? 'kept' : v === 'rejected' ? 'rejected' : 'baseline'; }
+  var top = rows[0], med = rows[99];
+  $('panel-farm').innerHTML = '<h3>Farm panel</h3>' +
+    '<table><tbody>' +
+    '<tr><td>Farm now (FARM)</td><td class="num">' + meta.farmLabels.FARM + ' rows</td></tr>' +
+    '<tr><td>Marginal (THIN)</td><td class="num">' + meta.farmLabels.THIN + ' rows</td></tr>' +
+    '<tr><td>Skip (SKIP)</td><td class="num">' + meta.farmLabels.SKIP + ' rows</td></tr>' +
+    '<tr><td>Steps per row</td><td class="num">8–9 costed</td></tr>' +
+    '</tbody></table>' +
+    '<p class="foot">FARM: odds &ge;0.6, net &le;$3/h. THIN: odds &ge;0.4, net &le;$5/h. 5 playbook + 3 universal steps/row.</p>';
+  $('panel-reading').innerHTML = '<h3>Board reading</h3>' +
+    '<table><tbody>' +
+    '<tr><td>Rank 1</td><td class="num">' + esc(top.name) + ' ' + usd(top.implied_value_usd) + '</td></tr>' +
+    '<tr><td>Median row</td><td class="num">' + usd(med.implied_value_usd) + '</td></tr>' +
+    '<tr><td>Sorted by</td><td class="num">expected value ↓</td></tr>' +
+    '<tr><td>Rows</td><td class="num">198 · watchlist ' + meta.watchlist + '/40</td></tr>' +
+    '</tbody></table>' +
+    '<p class="foot">Expected value = implied value &times; odds. Rank ranges (P25–P75) from a 200-resample bootstrap.</p>';
   var valueRows = (meta.valueTerms || []).map(function (t) {
     return '<tr><td>' + esc(t.term) + '</td><td class="num">' + t.loo.toFixed(3) + '</td><td class="' + verdictClass(t.verdict) + '">' + esc(t.verdict) + '</td></tr>';
   }).join('');
-  $('ev-value').innerHTML = '<h3>Value — terms added in order</h3>' +
+  $('panel-value').innerHTML = '<h3>Value model</h3>' +
     '<table><thead><tr><th>Term</th><th class="num">LOO med-log-err</th><th>Kept?</th></tr></thead><tbody>' + valueRows + '</tbody></table>' +
     '<p class="foot">Two-split (adopted): ' + meta.valueTwoSplit.ab + ' / ' + meta.valueTwoSplit.ba + ' · n=107. Kept only if it improves both splits.</p>';
   var oddsRows = (meta.oddsTerms || []).map(function (t) {
     return '<tr><td>' + esc(t.term) + '</td><td class="num">' + esc(t.auc) + '</td><td class="num">' + esc(t.brier) + '</td><td class="' + verdictClass(t.verdict) + '">' + esc(t.verdict) + '</td></tr>';
   }).join('');
-  $('ev-odds').innerHTML = '<h3>Odds — terms added in order</h3>' +
+  var wf = meta.oddsWalkForward;
+  $('panel-odds').innerHTML = '<h3>Token odds — A2, no keywords</h3>' +
     '<table><thead><tr><th>Term</th><th class="num">AUC</th><th class="num">Brier</th><th>Kept?</th></tr></thead><tbody>' + oddsRows + '</tbody></table>' +
-    '<p class="foot">Walk-forward: mean AUC ' + wf.meanAuc + ', pooled ' + wf.pooledAuc + ' — supporting; blind splits are primary.</p>';
+    '<p class="foot">Locked-(A) rank614: blind ' + la.blind.meanAUC.toFixed(4) + ' &plusmn;' + la.blind.sdPopAUC.toFixed(3) + ', Brier ' + la.blind.meanBrier.toFixed(4) + ' · WF pooled ' + la.wf.pooledAUC.toFixed(4) + '. Gate rank614; all758 blind ' + meta.oddsLockedA.all758.blind.meanAUC.toFixed(4) + ' / WF ' + meta.oddsLockedA.all758.wf.pooledAUC.toFixed(4) + '.</p>';
   var vl = meta.valueLOO;
-  $('ev-range').innerHTML = '<h3>Range honesty — fitted size curve</h3>' +
+  $('panel-range').innerHTML = '<h3>Range honesty</h3>' +
     '<table><tbody>' +
     '<tr><td>Value band coverage (LOO)</td><td class="num">' + (vl.coverage * 100).toFixed(1) + '% within band</td></tr>' +
     '<tr><td>Within-2&times; of true mcap</td><td class="num">' + (vl.within2 * 100).toFixed(1) + '%</td></tr>' +
@@ -65,20 +90,21 @@
   });
   var sortedOk = rows.every(function (r, i) { return i === 0 || r.implied_value_usd < rows[i - 1].implied_value_usd; });
   var watchOk = rows.filter(function (r) { return r.confidence === 'watchlist'; }).length === 40;
+  var sr = meta.ledger.setAsideReasons;
   var checks = [
     ['rows', rows.length === 198, rows.length + ''],
     ['sorted', sortedOk, sortedOk ? 'decreasing' : 'NOT SORTED'],
     ['watchlist', watchOk, '40/40'],
-    ['farm steps', badSteps === 0, badSteps === 0 ? '3–12' : badSteps + ' bad'],
+    ['farm steps', badSteps === 0, badSteps === 0 ? '8–9' : badSteps + ' bad'],
     ['step length', badLen === 0, badLen === 0 ? '20–600' : badLen + ' bad'],
     ['offline', true, 'no URLs'],
   ];
-  $('integrity').innerHTML = '<b>Ledger:</b> ' + meta.accounted + ' = ' + meta.ledger.ranked + ' ranked + ' + meta.ledger.live_token + ' live-token + ' + meta.ledger.set_aside + ' set aside (128 cat · 11 ver · 5 name) &nbsp;·&nbsp; <b>Integrity:</b> ' + checks.map(function (c) {
+  $('integrity').innerHTML = '<b>Ledger:</b> ' + meta.accounted + ' = ' + meta.ledger.ranked + ' ranked + ' + meta.ledger.live_token + ' live-token + ' + meta.ledger.set_aside + ' set aside (' + sr.category + ' cat · ' + sr.version + ' ver · ' + sr.name + ' name) · ' + meta.ledger.rankedNotWatchlist + ' ranked-not-watchlist &nbsp;·&nbsp; <b>Integrity:</b> ' + checks.map(function (c) {
     return '<span class="' + (c[1] ? 'ok' : 'bad') + '">' + (c[1] ? 'PASS' : 'FAIL') + '</span> ' + esc(c[0]) + ' ' + esc(c[2]);
   }).join(' &nbsp;·&nbsp; ');
 
   // ---- plan controls: plan cap + drop share rescale Net $ live ----
-  var capSel = $('plancap'), shareSel = $('dropshare');
+  var capSel = $('plancap'), shareSel = $('dropshare'), horizonEl = $('horizon');
   var defaultCap = meta.planCapUsd || 1000, defaultShare = meta.dropShare || 0.10;
   [150, 500, 1000, 2000, 10000].forEach(function (c) {
     var o = document.createElement('option'); o.value = String(c);
@@ -94,15 +120,16 @@
   });
   function planCap() { return parseFloat(capSel.value); }
   function dropShare() { return parseFloat(shareSel.value); }
+  function horizonMo() { return parseInt(horizonEl.value, 10); }
   function netFor(r) {
     var drop = r.implied_value_usd * (planCap() / r.tvl_usd) * dropShare();
     return { drop: drop, fees: r.fees_usd, net: drop - r.fees_usd };
   }
 
-  // ---- farm filter pills ----
+  // ---- farm filter pills (verdict chips) ----
   var farmFilter = '';
   var pills = $('farmpills');
-  [['', 'All ' + rows.length], ['FARM', meta.farmLabels.FARM + ' FARM'], ['THIN', meta.farmLabels.THIN + ' THIN'], ['SKIP', meta.farmLabels.SKIP + ' SKIP']].forEach(function (p) {
+  [['', 'All ' + rows.length], ['FARM', meta.farmLabels.FARM + ' Farm now'], ['THIN', meta.farmLabels.THIN + ' Marginal'], ['SKIP', meta.farmLabels.SKIP + ' Skip']].forEach(function (p) {
     var b = document.createElement('button');
     b.className = 'pill' + (p[0] === '' ? ' on' : '');
     b.textContent = p[1];
@@ -110,12 +137,28 @@
       farmFilter = p[0];
       var all = pills.querySelectorAll('.pill');
       for (var i = 0; i < all.length; i++) all[i].classList.toggle('on', all[i] === b);
-      renderBoard();
+      page = 1; renderBoard();
     });
     pills.appendChild(b);
   });
 
-  // ---- board ----
+  // ---- board: tier + chain filter options ----
+  // TVL tiers, cut to the actual board distribution (max TVL $2.76B):
+  // T1 5 rows, T2 31, T3 118, T4 44 — every tier is non-empty.
+  var tiers = [
+    { v: 'T1', label: 'Tier 1 · TVL ≥ $1B', test: function (t) { return t >= 1e9; } },
+    { v: 'T2', label: 'Tier 2 · $100M–$1B', test: function (t) { return t >= 1e8 && t < 1e9; } },
+    { v: 'T3', label: 'Tier 3 · $10M–$100M', test: function (t) { return t >= 1e7 && t < 1e8; } },
+    { v: 'T4', label: 'Tier 4 · < $10M', test: function (t) { return t < 1e7; } },
+  ];
+  tiers.forEach(function (t) {
+    var o = document.createElement('option'); o.value = t.v; o.textContent = t.label; $('tier').appendChild(o);
+  });
+  var chainCounts = {};
+  rows.forEach(function (r) { (r.chains || []).forEach(function (c) { chainCounts[c] = (chainCounts[c] || 0) + 1; }); });
+  Object.keys(chainCounts).sort(function (a, b) { return chainCounts[b] - chainCounts[a] || (a < b ? -1 : 1); }).forEach(function (c) {
+    var o = document.createElement('option'); o.value = c; o.textContent = c + ' (' + chainCounts[c] + ')'; $('chain').appendChild(o);
+  });
   var cats = [];
   rows.forEach(function (r) { if (r.category && cats.indexOf(r.category) < 0) cats.push(r.category); });
   cats.sort();
@@ -123,11 +166,16 @@
     var o = document.createElement('option'); o.value = c; o.textContent = c; $('cat').appendChild(o);
   });
 
+  var page = 1;
   function filtered() {
     var q = $('q').value.trim().toLowerCase();
-    var cat = $('cat').value, sort = $('sort').value;
+    var cat = $('cat').value, tier = $('tier').value, chain = $('chain').value, sort = $('sort').value;
+    var tierTest = null;
+    tiers.forEach(function (t) { if (t.v === tier) tierTest = t.test; });
     var list = rows.filter(function (r) {
       if (cat && r.category !== cat) return false;
+      if (tierTest && !tierTest(r.tvl_usd)) return false;
+      if (chain && (r.chains || []).indexOf(chain) < 0) return false;
       if (farmFilter && r.farm_label !== farmFilter) return false;
       if (q && r.name.toLowerCase().indexOf(q) < 0 && r.slug.toLowerCase().indexOf(q) < 0) return false;
       return true;
@@ -143,10 +191,36 @@
     return esc(ch[0] + ', ' + ch[1] + ' +' + (ch.length - 2));
   }
 
+  function pagerHtml(list) {
+    var pages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
+    if (page > pages) page = pages;
+    var start = (page - 1) * PAGE_SIZE + 1, end = Math.min(page * PAGE_SIZE, list.length);
+    var range = list.length === 0 ? 'showing 0 of 0' : 'showing ' + start + '–' + end + ' of ' + list.length;
+    return '<button type="button" data-pg="prev"' + (page <= 1 ? ' disabled' : '') + '>‹ Previous</button>' +
+      '<span class="pginfo">Page ' + page + ' of ' + pages + ' · ' + range + '</span>' +
+      '<button type="button" data-pg="next"' + (page >= pages ? ' disabled' : '') + '>Next ›</button>';
+  }
+  function bindPager(el, list) {
+    el.innerHTML = pagerHtml(list);
+    var btns = el.querySelectorAll('button[data-pg]');
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].addEventListener('click', function (e) {
+        var dir = e.currentTarget.getAttribute('data-pg');
+        var pages = Math.max(1, Math.ceil(filtered().length / PAGE_SIZE));
+        page = dir === 'prev' ? Math.max(1, page - 1) : Math.min(pages, page + 1);
+        renderBoard();
+      });
+    }
+  }
+
   function renderBoard() {
     var list = filtered();
+    var pages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
+    if (page > pages) page = pages;
+    if (page < 1) page = 1;
+    var slice = list.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
     $('count').textContent = list.length + ' of ' + rows.length + ' shown';
-    $('rows').innerHTML = list.map(function (r) {
+    $('rows').innerHTML = slice.map(function (r) {
       var ch = r.change_7d === undefined ? '—' : '<span class="' + (r.change_7d >= 0 ? 'pos' : 'neg') + '">' + pct(r.change_7d) + '</span>';
       var age = r.age_days === undefined ? '—' : r.age_days + 'd';
       var flag = r.confidence === 'watchlist' ? '<span class="flag watch">watchlist</span>'
@@ -154,6 +228,7 @@
       var n = netFor(r);
       var netCls = n.net >= 0 ? 'netpos' : 'netneg';
       var netTxt = 'Net ' + (n.net >= 0 ? '+' : '-') + money(n.net);
+      var mo = n.net / horizonMo();
       var oddsPct = Math.round(r.odds * 100);
       return '<tr><td>' + r.rank + '</td>' +
         '<td><a href="#/protocol/' + esc(r.slug) + '"><span class="name">' + esc(r.name) + '</span></a>' + flag +
@@ -163,11 +238,153 @@
         '<td class="num">' + age + '</td>' +
         '<td class="num"><b>' + usd(r.implied_value_usd) + '</b><span class="sub2">P25–P75 ' + r.rank_p25 + '–' + r.rank_p75 + '</span></td>' +
         '<td class="num"><span class="oddsbar"><i style="width:' + oddsPct + '%"></i></span>' + oddsPct + '%</td>' +
-        '<td class="num"><span class="' + netCls + '">' + netTxt + '</span><span class="sub2">drop ' + money(n.drop) + ' · fees ' + money(n.fees) + '</span></td>' +
+        '<td class="num"><span class="' + netCls + '">' + netTxt + '</span><span class="sub2">drop ' + money(n.drop) + ' · fees ' + money(n.fees) + ' · ≈ ' + (mo >= 0 ? '+' : '-') + money(mo) + '/mo over ' + horizonMo() + ' mo</span></td>' +
         '<td><span class="farmlabel ' + (r.farm_label || '').toLowerCase() + '">' + esc(r.farm_label || '—') + '</span><span class="sub2">$' + (r.net_per_hour !== undefined ? r.net_per_hour.toFixed(2) : '—') + '/h</span></td></tr>';
     }).join('');
+    bindPager($('pager-top'), list);
+    bindPager($('pager-bottom'), list);
   }
-  ['q', 'cat', 'sort', 'plancap', 'dropshare'].forEach(function (id) { $(id).addEventListener('input', renderBoard); });
+  ['q', 'cat', 'tier', 'chain', 'sort', 'plancap', 'dropshare'].forEach(function (id) {
+    $(id).addEventListener('input', function () { page = 1; renderBoard(); });
+  });
+  horizonEl.addEventListener('input', function () {
+    $('horizonval').textContent = horizonMo() + ' mo';
+    page = 1; renderBoard();
+  });
+
+  // ---- reset: every filter/control back to its start ----
+  function resetAll() {
+    $('q').value = '';
+    $('cat').value = ''; $('tier').value = ''; $('chain').value = '';
+    $('sort').value = 'rank';
+    capSel.value = String(defaultCap);
+    shareSel.value = String(defaultShare);
+    horizonEl.value = '12';
+    $('horizonval').textContent = '12 mo';
+    farmFilter = '';
+    var all = pills.querySelectorAll('.pill');
+    for (var i = 0; i < all.length; i++) all[i].classList.toggle('on', i === 0);
+    page = 1;
+    showTab('board');
+    renderBoard();
+  }
+  $('reset').addEventListener('click', resetAll);
+
+  // ---- export: the FULL filtered set, not just the visible page ----
+  function download(name, text, type) {
+    var blob = new Blob([text], { type: type });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  }
+  function csvCell(v) {
+    var s = v === null || v === undefined ? '' : String(v);
+    return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+  $('exportcsv').addEventListener('click', function () {
+    var list = filtered();
+    var head = ['rank', 'slug', 'name', 'category', 'chains', 'tvl_usd', 'change_7d', 'age_days', 'implied_value_usd', 'odds', 'rank_p25', 'rank_p75', 'net_usd', 'fees_usd', 'farm_label', 'net_per_hour'];
+    var lines = [head.join(',')];
+    list.forEach(function (r) {
+      var n = netFor(r);
+      lines.push([r.rank, r.slug, r.name, r.category || '', (r.chains || []).join(';'), r.tvl_usd, r.change_7d === undefined ? '' : r.change_7d, r.age_days === undefined ? '' : r.age_days, r.implied_value_usd, r.odds, r.rank_p25, r.rank_p75, Math.round(n.net * 100) / 100, r.fees_usd, r.farm_label, r.net_per_hour].map(csvCell).join(','));
+    });
+    download('token-radar-a2-board.csv', lines.join('\n') + '\n', 'text/csv');
+  });
+  $('exportjson').addEventListener('click', function () {
+    download('token-radar-a2-board.json', JSON.stringify({ meta: { asOf: meta.asOf, gateUniverse: meta.gateUniverse, planCapUsd: planCap(), dropShare: dropShare(), horizonMonths: horizonMo() }, rows: filtered() }, null, 2) + '\n', 'application/json');
+  });
+
+  // ---- tabs: Board / Ledger / Live tokens / Model & validation ----
+  function renderLedger() {
+    var sr2 = meta.ledger.setAsideReasons;
+    $('ledger-view').innerHTML =
+      '<h2>Ledger — all ' + meta.accounted + ' protocols accounted</h2>' +
+      '<table class="ledgertable"><thead><tr><th>Segment</th><th class="num">Count</th><th>What it means</th></tr></thead><tbody>' +
+      '<tr><td>Ranked (on this board)</td><td class="num">' + meta.ledger.ranked + '</td><td>Pre-token protocols that pass the visible house rule; ranked by expected value.</td></tr>' +
+      '<tr><td>Live-token</td><td class="num">' + meta.ledger.live_token + '</td><td>Records a token already — not ranked, but part of the odds fit and the ledger.</td></tr>' +
+      '<tr><td>Set aside (never ranked)</td><td class="num">' + meta.ledger.set_aside + '</td><td>Pre-token but excluded by the visible house rule; see reasons below.</td></tr>' +
+      '<tr><td><b>Total accounted</b></td><td class="num"><b>' + meta.accounted + '</b></td><td>198 + 416 + 144 = 758, reconciled from the snapshot on every run.</td></tr>' +
+      '</tbody></table>' +
+      '<h3>Set-aside reasons</h3>' +
+      '<table class="ledgertable"><thead><tr><th>Reason</th><th class="num">Count</th></tr></thead><tbody>' +
+      '<tr><td>category (Bridge / Liquid Staking / Liquid Restaking / CEX / …)</td><td class="num">' + sr2.category + '</td></tr>' +
+      '<tr><td>version-marker (name ends in V2 / v3 / 2.0…)</td><td class="num">' + sr2.version + '</td></tr>' +
+      '<tr><td>name-word (wrapped / staked / staking)</td><td class="num">' + sr2.name + '</td></tr>' +
+      '<tr><td>exchange-prefix (name starts with a major exchange)</td><td class="num">' + sr2.exchange + '</td></tr>' +
+      '</tbody></table>' +
+      '<h3>Watchlist</h3><p>' + meta.watchlist + '/40 covered on the board. ' + meta.ledger.rankedNotWatchlist + ' ranked rows are not on the watchlist (20 of them are above-floor non-watchlist rows, confidence “needs-check”, with a verify-first farm step).</p>';
+  }
+  function renderLive() {
+    var lt = meta.liveTokens;
+    var topRows = lt.top10.map(function (p) {
+      return '<tr><td>' + esc(p.name) + ' <span class="sub2">' + esc(p.slug) + '</span></td><td class="num">' + usd(p.tvl_usd) + '</td><td class="num">' + usd(p.mcap_usd) + '</td><td class="num">' + p.multiple.toFixed(2) + 'x</td></tr>';
+    }).join('');
+    $('live-view').innerHTML =
+      '<h2>Live tokens · priced comps</h2>' +
+      '<p>' + lt.count + ' protocols already record a token. ' + lt.usableComps + ' of them are usable priced comps (mcap ≥ $1M and mcap/TVL ≥ 0.01) — the value size curve is fitted on those ' + lt.usableComps + '. ' + lt.notUsable + ' live-token protocols are not usable as comps (no mcap, under $1M, or mcap/TVL under 0.01).</p>' +
+      '<h3>10 largest live-token protocols by TVL</h3>' +
+      '<table class="ledgertable"><thead><tr><th>Protocol</th><th class="num">TVL</th><th class="num">Mcap</th><th class="num">Multiple</th></tr></thead><tbody>' + topRows + '</tbody></table>' +
+      '<p class="foot">The fitted size curve is log10(mcap) = b0 + b1*log10(TVL) + b2*log10(1+age_days) + b3*ageMissing, beta ' + meta.valueBetaNote + '. Leave-one-out median log-error ' + meta.valueLOO.medLogErr + ', within-2× ' + (meta.valueLOO.within2 * 100).toFixed(1) + '%.</p>';
+  }
+  function renderModel() {
+    var vRows = (meta.valueTerms || []).map(function (t) {
+      return '<tr><td>' + esc(t.term) + '</td><td class="num">' + t.loo.toFixed(3) + '</td><td class="' + verdictClass(t.verdict) + '">' + esc(t.verdict) + '</td></tr>';
+    }).join('');
+    var oRows = (meta.oddsTerms || []).map(function (t) {
+      return '<tr><td>' + esc(t.term) + '</td><td class="num">' + esc(t.auc) + '</td><td class="num">' + esc(t.brier) + '</td><td class="' + verdictClass(t.verdict) + '">' + esc(t.verdict) + '</td></tr>';
+    }).join('');
+    var perRep = la.blind.perRep.map(function (r) {
+      return '<tr><td class="num">' + r.rep + '</td><td class="num">' + r.seed + '</td><td class="num">' + r.auc.toFixed(4) + '</td><td class="num">' + r.brier.toFixed(4) + '</td><td class="num">' + r.n + '</td><td class="num">' + r.nPos + '/' + r.nNeg + '</td><td class="num">' + r.groupOverlap + '</td></tr>';
+    }).join('');
+    var wfFolds = la.wf.folds.map(function (f) {
+      return '<tr><td>' + esc(f.name) + '</td><td class="num">' + f.nTrain + '</td><td class="num">' + f.n + '</td><td class="num">' + (f.auc === null ? 'NaN (n=1)' : f.auc.toFixed(4)) + '</td><td class="num">' + f.brier.toFixed(4) + '</td></tr>';
+    }).join('');
+    var supFolds = wf.folds.map(function (f) {
+      return '<tr><td class="num">' + f.year + '</td><td class="num">' + f.n + '</td><td class="num">' + f.rate + '</td><td class="num">' + f.auc + '</td><td class="num">' + f.brier + '</td></tr>';
+    }).join('');
+    $('model-view').innerHTML =
+      '<h2>Model &amp; validation</h2>' +
+      '<p>Gate universe <b>' + esc(meta.gateUniverse) + '</b> (Lead seq 9558). Bar: blind AUC ≥ ' + meta.gateBar.blind + ' and walk-forward pooled AUC ≥ ' + meta.gateBar.wfPooled + ', both in the same universe. Blind splits: frozen file sha256 ' + esc(meta.oddsLockedA.blindSplitsSha.slice(0, 12)) + '…; snapshot sha256 ' + esc(meta.oddsLockedA.snapshotSha.slice(0, 12)) + '…. Cross-check vs committed ablation results: max diff ' + meta.oddsLockedA.crossCheck.maxDiff + ' (pass: ' + meta.oddsLockedA.crossCheck.pass + ').</p>' +
+      '<h3>Value model — terms added in order</h3>' +
+      '<table class="ledgertable"><thead><tr><th>Term</th><th class="num">LOO med-log-err</th><th>Kept?</th></tr></thead><tbody>' + vRows + '</tbody></table>' +
+      '<h3>Token odds (A2) — terms added in order, locked-(A) test, rank614</h3>' +
+      '<table class="ledgertable"><thead><tr><th>Term</th><th class="num">AUC</th><th class="num">Brier</th><th>Kept?</th></tr></thead><tbody>' + oRows + '</tbody></table>' +
+      '<h3>Locked-(A) blind, rank614 — per rep</h3>' +
+      '<table class="ledgertable"><thead><tr><th class="num">Rep</th><th class="num">Seed</th><th class="num">AUC</th><th class="num">Brier</th><th class="num">n</th><th class="num">+/−</th><th class="num">Group overlap</th></tr></thead><tbody>' + perRep + '</tbody></table>' +
+      '<p class="foot">Mean AUC ' + la.blind.meanAUC.toFixed(4) + ' ± ' + la.blind.sdPopAUC.toFixed(4) + ' [' + la.blind.minAUC.toFixed(4) + '–' + la.blind.maxAUC.toFixed(4) + '], mean Brier ' + la.blind.meanBrier.toFixed(4) + '. Transparency all758: blind ' + meta.oddsLockedA.all758.blind.meanAUC.toFixed(4) + ' / Brier ' + meta.oddsLockedA.all758.blind.meanBrier.toFixed(4) + '.</p>' +
+      '<h3>Walk-forward (A)/Lucy, rank614 — per fold</h3>' +
+      '<table class="ledgertable"><thead><tr><th>Fold</th><th class="num">Train n</th><th class="num">Test n</th><th class="num">AUC</th><th class="num">Brier</th></tr></thead><tbody>' + wfFolds + '</tbody></table>' +
+      '<p class="foot">Pooled OOF n=' + la.wf.pooledN + ', AUC ' + la.wf.pooledAUC.toFixed(4) + ', Brier ' + la.wf.pooledBrier.toFixed(4) + '. Transparency all758: pooled ' + meta.oddsLockedA.all758.wf.pooledAUC.toFixed(4) + ' / Brier ' + meta.oddsLockedA.all758.wf.pooledBrier.toFixed(4) + '.</p>' +
+      '<h3>Supporting: interleaved two-split + rolling-origin walk-forward</h3>' +
+      '<p>Two-split AUC ' + meta.oddsTwoSplit.ab.auc + ' / ' + meta.oddsTwoSplit.ba.auc + ', Brier ' + meta.oddsTwoSplit.ab.brier + ' / ' + meta.oddsTwoSplit.ba.brier + '. Rolling-origin: mean AUC ' + wf.meanAuc + ', pooled ' + wf.pooledAuc + '.</p>' +
+      '<table class="ledgertable"><thead><tr><th class="num">Year</th><th class="num">n</th><th class="num">Token rate</th><th class="num">AUC</th><th class="num">Brier</th></tr></thead><tbody>' + supFolds + '</tbody></table>' +
+      '<p class="foot">Bootstrap rank ranges: B=' + meta.bootstrapB + ', fixed seed; odds held fixed. Full method: methodology.md. Reproduce the gate numbers: evidence/locked-a/REPRODUCE.md.</p>';
+  }
+  function showTab(name) {
+    var tabs = $('tabs').querySelectorAll('.tab');
+    for (var i = 0; i < tabs.length; i++) tabs[i].classList.toggle('on', tabs[i].getAttribute('data-tab') === name);
+    $('board-view').hidden = name !== 'board';
+    $('ledger-view').hidden = name !== 'ledger';
+    $('live-view').hidden = name !== 'live';
+    $('model-view').hidden = name !== 'model';
+    $('detail-view').hidden = true;
+    $('controls').style.display = name === 'board' ? '' : 'none';
+    document.querySelector('.netnote').style.display = name === 'board' ? '' : 'none';
+    if (name === 'ledger') renderLedger();
+    if (name === 'live') renderLive();
+    if (name === 'model') renderModel();
+    if (name === 'board') renderBoard();
+  }
+  $('tabs').addEventListener('click', function (e) {
+    var t = e.target.closest ? e.target.closest('.tab') : null;
+    if (!t) return;
+    if (location.hash) history.replaceState(null, '', location.pathname);
+    showTab(t.getAttribute('data-tab'));
+  });
 
   // ---- detail ----
   function chartSvg(r) {
@@ -195,6 +412,7 @@
     var steps = (r.farm_steps || []).map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('');
     var risks = (r.farm_plan.risks || []).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('');
     var n = netFor(r);
+    var mo = n.net / horizonMo();
     $('detail').innerHTML =
       '<h2>' + esc(r.name) + ' <span style="color:#8b93a3;font-size:15px">#' + r.rank + ' · ' + esc(r.slug) + '</span></h2>' +
       '<p>' + esc(r.category || '') + ' · ' + esc((r.chains || []).join(', ')) + ' · TVL ' + usd(r.tvl_usd) +
@@ -207,7 +425,7 @@
       '<p>Model value ' + usd(r.value_mid_usd) + ' &times; launch odds ' + (r.odds * 100).toFixed(0) + '%.</p>' +
       '<p>Band (odds-adjusted): ' + usd(r.value_low_usd) + ' – ' + usd(r.value_high_usd) + '.</p>' +
       '<p>Bootstrap rank range (P25–P75): #' + r.rank_p25 + ' – #' + r.rank_p75 + ' over ' + meta.bootstrapB + ' resamples.</p>' +
-      '<p>Net of fees at the $' + planCap().toLocaleString('en-US') + ' plan &times; ' + Math.round(dropShare() * 100) + '% drop share: drop ' + money(n.drop) + ' &minus; fees ' + money(n.fees) + ' = <b>' + (n.net >= 0 ? '+' : '-') + money(n.net) + '</b>.</p>' +
+      '<p>Net of fees at the $' + planCap().toLocaleString('en-US') + ' plan &times; ' + Math.round(dropShare() * 100) + '% drop share: drop ' + money(n.drop) + ' &minus; fees ' + money(n.fees) + ' = <b>' + (n.net >= 0 ? '+' : '-') + money(n.net) + '</b> (≈ ' + (mo >= 0 ? '+' : '-') + money(mo) + '/month over ' + horizonMo() + ' months).</p>' +
       '<p>' + esc(r.model.formula) + '</p></div>' +
       '<div class="card"><h3>TVL — two points</h3>' + chartSvg(r) + '</div>' +
       '<div class="card"><h3>Farm plan — ' + esc(r.farm_plan.playbook) + '</h3>' +
@@ -219,17 +437,19 @@
       '<table><thead><tr><th>Protocol</th><th class="num">TVL</th><th class="num">Mcap</th><th class="num">Multiple</th></tr></thead><tbody>' + peers + '</tbody></table>' +
       '<p class="chart-note">Comparables are protocols that already record a token, nearest by TVL. Their mcap/TVL multiples are what the size curve is fitted on.</p></div>' +
       '</div>' +
-      '<div class="card"><h3>Farm steps</h3><ol>' + steps + '</ol></div>';
+      '<div class="card"><h3>Farm steps (' + (r.farm_steps || []).length + ')</h3><ol>' + steps + '</ol></div>';
   }
 
   function route() {
     var m = location.hash.match(/^#\/protocol\/([a-z0-9-]+)$/);
     if (m) {
-      $('board-view').hidden = true; $('detail-view').hidden = false;
+      $('board-view').hidden = true; $('ledger-view').hidden = true;
+      $('live-view').hidden = true; $('model-view').hidden = true;
+      $('detail-view').hidden = false;
+      $('controls').style.display = 'none';
       renderDetail(m[1]);
     } else {
-      $('board-view').hidden = false; $('detail-view').hidden = true;
-      renderBoard();
+      showTab('board');
     }
     window.scrollTo(0, 0);
   }

@@ -1,4 +1,4 @@
-# Token Radar v6 — methodology
+# Token Radar v6 — A2 — methodology
 
 ## What this radar is
 
@@ -6,6 +6,12 @@ A token-launch radar over one snapshot of 758 protocols (as of 2026-11-14).
 It accounts for all 758 and ranks the 198 that record no token — no
 gecko id, no symbol, no market cap — after the house's own watchlist rule
 is applied. The 40-protocol watchlist is covered 40/40.
+
+This is the **A2 variant**: the value model is the same Huber size curve
+as v6/v7, but the launch-odds model is a 6-feature logit with **no name
+keywords** (see "Launch odds"). The gate universe is **rank614**
+(198 ranked + 416 live-token; Lead seq 9558 / Yuko seq 9559 / Yua
+seq 9560); blind all758 is reported as transparency, not as the gate.
 
 ## The house rule (visible part only)
 
@@ -46,63 +52,79 @@ leave-one-out median log error 1.061, two-split median log errors
 (rejected, overfits), k-NN peer median 1.252 (rejected). A perfect
 fit is not claimed — the board reports the band, not a point.
 
-## Launch odds
+## Launch odds — A2 (no name keywords)
 
-Logistic regression P(records a token) on log TVL, winsorised 7-day
-growth (-50% to +100%, plus a missing flag), age (plus a missing flag),
-FOUR AGE BUCKETS, 8 category one-hots and top-15 chain one-hots (which
-chains a protocol is deployed on — Ethereum, Arbitrum, Binance, Base,
-Solana, Avalanche, Polygon, Optimism, Bitcoin, Hyperliquid L1, Monad,
-Tron, Robinhood Chain, Linea, Plasma; selected by protocol count only,
-no label, and the top-10 set is identical on both held-out halves),
-trained on all 758 protocols (416 with a token, 342 without).
+Logistic regression P(records a token) on **6 features only**:
 
-The age buckets are the round-6 discovery, and they are what moved the
-odds into the winner band. The has-token rate rises steeply with age:
-under 1 year 0.26–0.40, 1–2 years 0.38, 2–3 years 0.55, 3 years and over
-0.79–0.80 (by listed year: 2021–2023 0.78–0.80, 2024 0.51, 2025 0.39,
-2026 0.31; protocols with no listed date 0.79). The smooth log-age term
-compresses that step away, so the model now also carries four one-hots
-(<365 days, 365–729, 730–1094, 1095 and over; missing age leaves all
-four at zero, and the missing flag already covers it). Two-split
-held-out AUC 0.769 / 0.795, Brier 0.193 / 0.186; 5-fold CV (a different
-fold assignment) AUC 0.793, Brier 0.188. That is inside the winner
-target band (AUC .76–.84, Brier .16–.20) on both held-out splits and
-on cross-validation — the first time this radar's odds have been there.
+1. log TVL = log10(max(1, tvl_usd))
+2. growth = change_7d clamped to [-50, +100], null → 0
+3. cat_rate = (n_pos + 8·prior) / (n + 8) for the protocol's own
+   category, fit from the TRAIN set only; a category unseen in train
+   → the train prior
+4. versioned = 1 when the slug ends in -v\<digits\>, else 0
+5. age = years since listed_at to the snapshot as_of, null → the
+   train median age (upper median)
+6. age² = age × age
 
-Walk-forward is reported honestly and is BELOW target: rolling origin,
-train on protocols listed before the test year, test on that year's
-listings — 2022 AUC 0.738/Brier 0.135, 2023 0.677/0.144, 2024 0.628/
-0.270, 2025 0.607/0.247, 2026 0.787/0.216; mean AUC 0.687, pooled
-0.746. The 2024–2025 folds are the hard ones (the token rate fell
-from ~0.79 to ~0.40, so a model fit on old data miscalibrates
-forward). Every variant tried — gradient boosting, random forest,
-ensemble, peer rates, sliding 2–3 year windows, time-decay weighting —
-maxed at mean AUC ~0.70 / pooled ~0.75, and an independent lane found
-the same ceiling (walk-forward 0.711, all variants). The in-sample
-ceiling is 0.83, so the signal is there but it does not transfer
-across years at the .76 bar. This is a known gap, not a hidden one:
-the blind tests above are the passing evidence, and the walk-forward
-bar needs a team decision before it can be claimed as met.
+Every feature is standardised with the train mean / population std.
+Intercept 1 in front. Gradient descent, fixed 1200 iterations,
+lr 0.5, L2 0.01. **No name keyword appears anywhere in the fit** —
+the list above is the whole model. The 8 keywords of the reference
+model R0 (liquid, dex, sol, bridge, stake, eth, yield, perp) were
+removed by the ablation round (declaration seq 9548, results
+seq 9551); A2 is the variant that still passes both gates without
+them. Fitted on all 758 for the board, the standardised coefficients
+are [intercept 0.236, log TVL 0.238, growth −0.267, cat_rate 0.858,
+versioned 0.314, age 0.584, age² 0.070] — cat_rate carries the most
+weight, age² almost none.
 
-The cover also prints the odds term table: logistic with no chains
-0.720 / 0.708 AUC (baseline), + top-15 chains 0.740 / 0.747 (kept),
-+ 4 age buckets 0.769 / 0.795 (kept, adopted), 5-fold CV 0.793
-AUC / 0.188 Brier, k-NN peer share 0.62–0.65 (rejected). A term is
-kept only if it improves both held-out splits.
+### Where A2 comes from
 
-The selection is reported honestly, not cherry-picked: rounds 1–5
-tested chain count, peer share, category rates, full category one-hots,
-TVL squared, growth×age and TVL×growth interactions, name length,
-within-category TVL percentile, and alternative has-mcap / has-gecko
-labels, and maxed at AUC 0.747. Round 6 tested gradient boosting,
-random forest, k-NN, an ensemble, and extended logistic features; the
-age buckets were the single group that moved both splits (0.769/0.795
-with buckets alone; adding the other extended groups changed nothing
-beyond noise), so the final model is the logistic with age buckets
-only — four extra parameters, not thirty-five. Gradient boosting on
-the same features reached 0.757/0.770 and a random forest 0.776/0.789
-but with worse Brier (0.214/0.211), so neither was adopted.
+R0 is an independent reconstruction of the comps-style 14-feature
+logit from the mechanism description (Yuko seq 9530); Hana's code
+was not copied or run. The ablation removed one feature group at a
+time (each replaced by a constant, so the fit path is identical):
+A1 no cat_rate — blind FAILS (0.8147); A2 no keywords — blind
+0.8388 / WF 0.7314, PASSES both gates on rank614; A3 no age —
+blind FAILS (0.8001). So cat_rate and age are load-bearing, the 8
+name keywords are not: dropping them costs 0.0008 blind AUC and
+0.0111 WF AUC against R0. That is the measured distance from the
+reference spec — and the reason A2, not R0, is deposited.
+
+### The gate numbers (locked-(A), recomputed by main.ts)
+
+Blind (A): repeated stratified 60/40 ×10, seeds 20261210–20261219,
+frozen assignment embedded in `main.ts` as a bitset
+(`LOCKED_A_SPLITS_B64`; source `evidence/locked-a/blind-splits.json`,
+sha256 239e8efe…a4e, kept in `work/deposit-a2/`), snapshot sha256
+42a71213…4393.
+Gate universe **rank614**: blind AUC **0.8388 ± 0.0160**
+[0.8223–0.8688], Brier 0.1514 — PASS (bar ≥ 0.83). Per-rep AUCs:
+0.8223, 0.8242, 0.8270, 0.8285, 0.8363, 0.8289, 0.8431, 0.8668,
+0.8422, 0.8688. Walk-forward (A)/Lucy, expanding window, embargo
+10 days: F1 0.7114 (train 147, test 109), F2 undefined (test n = 1),
+F3 0.6943 (train 259, test 259) — pooled **0.7314**, Brier 0.2425
+— PASS (floor ≥ 0.70). Transparency, all758: blind 0.7555 /
+Brier 0.2000, WF pooled 0.6831 / Brier 0.2380. main.ts recomputes
+all of these from the frozen files and refuses to run if they do
+not reproduce the committed ablation results (max diff 0.0).
+
+The cover also prints the A2 term table (same locked-(A) test,
+one row per feature added, in order): log TVL 0.570 / 0.216
+(baseline), + growth 0.668 / 0.203 (kept), + cat_rate 0.770 /
+0.177 (kept), + versioned 0.800 / 0.168 (kept), + age + age²
+0.839 / 0.151 (kept, adopted). A term is kept only if it does not
+worsen mean AUC and does not worsen mean Brier.
+
+### Supporting tests (not the gate)
+
+Interleaved two-split AUC 0.735 / 0.739, Brier 0.208 / 0.206.
+Rolling-origin walk-forward (train before the test year, test on
+that year's listings): 2022 0.768/0.134, 2023 0.580/0.170,
+2024 0.654/0.285, 2025 0.595/0.245, 2026 0.775/0.173; mean AUC
+0.674, pooled 0.752. The 2023–2025 folds are the hard ones (the
+token rate fell from ~0.79 to ~0.40, so a model fit on old data
+miscalibrates forward). These are reported as-is, not hidden.
 
 ## Expected value and ranking
 
@@ -111,12 +133,13 @@ but with worse Brier (0.214/0.211), so neither was adopted.
 Rows are sorted by expected value, strictly decreasing. The board's
 implied_value_usd IS the expected value. Rank ranges (P25–P75) come
 from a 200-resample bootstrap of the value model with a fixed seed;
-odds are held fixed in the bootstrap.
+odds are held fixed in the bootstrap. Rank 1 is bittensor-dtao
+($56.7M expected, odds 0.613); the median row is $5.0M.
 
 ## Farm plans
 
 Every row carries an explicit farm label, from its odds and its net
-cost per active hour — FARM 19 / THIN 51 / SKIP 128. FARM means odds
+cost per active hour — FARM 32 / THIN 39 / SKIP 127. FARM means odds
 >= 0.6 and net <= $3/h; THIN means odds >= 0.4 and net <= $5/h;
 SKIP is everything else. The label and the $/h sit in the board's
 Farm column, and the verdict line on every detail page leads with the
@@ -137,6 +160,14 @@ and cheap L1s lowest). The verdict is net cost per active hour:
 odds-band read. "Needs-check" rows get a verify-first step before
 any spend.
 
+Every row has **8–9 costed steps**: the 5 playbook steps plus 3
+universal steps — re-verify the position in 24 hours, keep a weekly
+ledger of TVL / position / gas, and a pre-committed exit rule (TVL
+−30% or token claimed → close within 24 hours; no token within 14
+days of the announced window → re-price before spending more).
+The universal steps are $0-cost time; they do not change the
+net-per-hour figure or the label rule.
+
 ## Net of fees (the board's Net column)
 
 Net $ answers "if I farm this properly, what do I clear?" A farmer
@@ -149,14 +180,16 @@ so drop $ = implied × cap / TVL × 10%, fees $ = gas + a $5 slippage
 allowance to run the plan, and net $ = drop $ − fees $. The default
 plan is $1,000: at a $150 starter the drop is ~$0.50 and the $5
 allowance dominates every row, so the Net column would be
-all-negative and discriminate nothing; at $1,000 all 19 FARM rows
-go net-positive and SKIP rows stay mostly net-negative. The board's
-plan-cap and drop-share controls rescale the Net column live, so
-the assumption is inspectable — set the cap to $150 to see the
-starter economics, or the share to 100% to see the pro-rata upper
-bound. The farm plans themselves keep their $50–$250 starter
-positions (the minimum to register real usage); the Net column is
-the "farm it properly" scenario, not the starter scenario.
+all-negative and discriminate nothing; at $1,000 all 32 FARM rows
+go net-positive. The board's plan-cap and drop-share controls
+rescale the Net column live, so the assumption is inspectable —
+set the cap to $150 to see the starter economics, or the share to
+100% to see the pro-rata upper bound. The farm plans themselves
+keep their $50–$250 starter positions (the minimum to register
+real usage); the Net column is the "farm it properly" scenario,
+not the starter scenario. A SKIP row can still show a positive Net
+at $1,000 — SKIP is about odds and cost per hour, not about the
+$1,000 net.
 
 ## What the snapshot does NOT contain
 
@@ -173,3 +206,10 @@ The only randomness is a fixed-seed PRNG for the bootstrap. Two
 runs produce byte-identical output. The dashboard is split files
 (index.html + app.css + app.js + radar-data.js + methodology.md),
 written by main.ts itself — the generator never emits a monolith.
+
+To reproduce the gate numbers from this package alone:
+`evidence/locked-a/REPRODUCE.md` gives the exact commands —
+re-run main.ts (it recomputes and cross-checks the locked-(A)
+numbers itself from the embedded splits), or re-run the committed
+ablation harness `evidence/locked-a/comps14-ablation.mjs` and compare
+its A2 rows with `work/comps14-ablation-results.json`.
