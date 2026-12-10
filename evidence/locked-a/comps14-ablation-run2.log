@@ -1,0 +1,207 @@
+UNIVERSE VERIFICATION
+  ledger: ranked=198 live=416 set_aside=144 accounted=758
+  disjoint: ranked&live=0 ranked&set_aside=0 live&set_aside=0
+  union ranked+live+set_aside=758 (expect 758); all in snapshot=true
+  labels: ranked hasTok=1: 0 (expect 0); live hasTok=0: 0 (expect 0); set_aside hasTok=1: 0 (expect 0)
+  rank614 size=614 (expect 614); all758 size=758 (expect 758)
+  set_aside reasons: {"version-marker":11,"category":128,"name-word":5}
+ASSIGNMENT VERIFICATION (per rep: train/test/union/missing/slugOverlap/groupOverlap/posTr/posTe)
+rep 1 seed 20261210: 455/303 union=758 missing=0 slugOverlap=0 groupOverlap=0 pos 250/166
+rep 2 seed 20261211: 455/303 union=758 missing=0 slugOverlap=0 groupOverlap=0 pos 250/166
+rep 3 seed 20261212: 455/303 union=758 missing=0 slugOverlap=0 groupOverlap=0 pos 250/166
+rep 4 seed 20261213: 454/304 union=758 missing=0 slugOverlap=0 groupOverlap=0 pos 249/167
+rep 5 seed 20261214: 453/305 union=758 missing=0 slugOverlap=0 groupOverlap=0 pos 248/168
+rep 6 seed 20261215: 455/303 union=758 missing=0 slugOverlap=0 groupOverlap=0 pos 250/166
+rep 7 seed 20261216: 454/304 union=758 missing=0 slugOverlap=0 groupOverlap=0 pos 249/167
+rep 8 seed 20261217: 454/304 union=758 missing=0 slugOverlap=0 groupOverlap=0 pos 249/167
+rep 9 seed 20261218: 455/303 union=758 missing=0 slugOverlap=0 groupOverlap=0 pos 250/166
+rep 10 seed 20261219: 451/307 union=758 missing=0 slugOverlap=0 groupOverlap=0 pos 246/170
+
+RELCORE PORT CHECK vs Python RelFit: max abs diff 0
+  => relCore port check PASS (<= 1e-9).
+
+BLIND (A) [rank614] R0 C1 full (reference)
+  rep 1 seed 20261210: AUC 0.8180 Brier 0.1592 n=250 (166+/84-) groupOverlap=0
+  rep 2 seed 20261211: AUC 0.8191 Brier 0.1661 n=246 (166+/80-) groupOverlap=0
+  rep 3 seed 20261212: AUC 0.8293 Brier 0.1600 n=242 (166+/76-) groupOverlap=0
+  rep 4 seed 20261213: AUC 0.8371 Brier 0.1514 n=249 (167+/82-) groupOverlap=0
+  rep 5 seed 20261214: AUC 0.8387 Brier 0.1506 n=247 (168+/79-) groupOverlap=0
+  rep 6 seed 20261215: AUC 0.8351 Brier 0.1546 n=244 (166+/78-) groupOverlap=0
+  rep 7 seed 20261216: AUC 0.8405 Brier 0.1500 n=249 (167+/82-) groupOverlap=0
+  rep 8 seed 20261217: AUC 0.8713 Brier 0.1365 n=243 (167+/76-) groupOverlap=0
+  rep 9 seed 20261218: AUC 0.8364 Brier 0.1522 n=251 (166+/85-) groupOverlap=0
+  rep 10 seed 20261219: AUC 0.8708 Brier 0.1332 n=247 (170+/77-) groupOverlap=0
+  => mean AUC 0.8396 ± sdPop 0.0174 (sdSamp 0.0183) min 0.8180 max 0.8713 | mean Brier 0.1514
+
+BLIND (A) [rank614] A1 C1 no-catrate
+  rep 1 seed 20261210: AUC 0.7986 Brier 0.1680 n=250 (166+/84-) groupOverlap=0
+  rep 2 seed 20261211: AUC 0.8031 Brier 0.1651 n=246 (166+/80-) groupOverlap=0
+  rep 3 seed 20261212: AUC 0.8075 Brier 0.1641 n=242 (166+/76-) groupOverlap=0
+  rep 4 seed 20261213: AUC 0.8053 Brier 0.1648 n=249 (167+/82-) groupOverlap=0
+  rep 5 seed 20261214: AUC 0.8137 Brier 0.1606 n=247 (168+/79-) groupOverlap=0
+  rep 6 seed 20261215: AUC 0.8151 Brier 0.1616 n=244 (166+/78-) groupOverlap=0
+  rep 7 seed 20261216: AUC 0.7840 Brier 0.1732 n=249 (167+/82-) groupOverlap=0
+  rep 8 seed 20261217: AUC 0.8596 Brier 0.1406 n=243 (167+/76-) groupOverlap=0
+  rep 9 seed 20261218: AUC 0.8229 Brier 0.1591 n=251 (166+/85-) groupOverlap=0
+  rep 10 seed 20261219: AUC 0.8375 Brier 0.1491 n=247 (170+/77-) groupOverlap=0
+  => mean AUC 0.8147 ± sdPop 0.0202 (sdSamp 0.0213) min 0.7840 max 0.8596 | mean Brier 0.1606
+
+BLIND (A) [rank614] A2 C1 no-keywords
+  rep 1 seed 20261210: AUC 0.8223 Brier 0.1601 n=250 (166+/84-) groupOverlap=0
+  rep 2 seed 20261211: AUC 0.8242 Brier 0.1617 n=246 (166+/80-) groupOverlap=0
+  rep 3 seed 20261212: AUC 0.8270 Brier 0.1580 n=242 (166+/76-) groupOverlap=0
+  rep 4 seed 20261213: AUC 0.8285 Brier 0.1542 n=249 (167+/82-) groupOverlap=0
+  rep 5 seed 20261214: AUC 0.8363 Brier 0.1515 n=247 (168+/79-) groupOverlap=0
+  rep 6 seed 20261215: AUC 0.8289 Brier 0.1594 n=244 (166+/78-) groupOverlap=0
+  rep 7 seed 20261216: AUC 0.8431 Brier 0.1482 n=249 (167+/82-) groupOverlap=0
+  rep 8 seed 20261217: AUC 0.8668 Brier 0.1381 n=243 (167+/76-) groupOverlap=0
+  rep 9 seed 20261218: AUC 0.8422 Brier 0.1493 n=251 (166+/85-) groupOverlap=0
+  rep 10 seed 20261219: AUC 0.8688 Brier 0.1334 n=247 (170+/77-) groupOverlap=0
+  => mean AUC 0.8388 ± sdPop 0.0160 (sdSamp 0.0168) min 0.8223 max 0.8688 | mean Brier 0.1514
+
+BLIND (A) [rank614] A3 C1 no-age
+  rep 1 seed 20261210: AUC 0.7655 Brier 0.1800 n=250 (166+/84-) groupOverlap=0
+  rep 2 seed 20261211: AUC 0.7849 Brier 0.1829 n=246 (166+/80-) groupOverlap=0
+  rep 3 seed 20261212: AUC 0.7993 Brier 0.1759 n=242 (166+/76-) groupOverlap=0
+  rep 4 seed 20261213: AUC 0.7915 Brier 0.1711 n=249 (167+/82-) groupOverlap=0
+  rep 5 seed 20261214: AUC 0.8007 Brier 0.1666 n=247 (168+/79-) groupOverlap=0
+  rep 6 seed 20261215: AUC 0.7967 Brier 0.1698 n=244 (166+/78-) groupOverlap=0
+  rep 7 seed 20261216: AUC 0.8011 Brier 0.1646 n=249 (167+/82-) groupOverlap=0
+  rep 8 seed 20261217: AUC 0.8325 Brier 0.1568 n=243 (167+/76-) groupOverlap=0
+  rep 9 seed 20261218: AUC 0.7937 Brier 0.1690 n=251 (166+/85-) groupOverlap=0
+  rep 10 seed 20261219: AUC 0.8355 Brier 0.1463 n=247 (170+/77-) groupOverlap=0
+  => mean AUC 0.8001 ± sdPop 0.0197 (sdSamp 0.0207) min 0.7655 max 0.8355 | mean Brier 0.1683
+
+BLIND (A) [all758] R0 C1 full (reference)
+  rep 1 seed 20261210: AUC 0.7381 Brier 0.2057 n=303 (166+/137-) groupOverlap=0
+  rep 2 seed 20261211: AUC 0.7418 Brier 0.2070 n=303 (166+/137-) groupOverlap=0
+  rep 3 seed 20261212: AUC 0.7189 Brier 0.2167 n=303 (166+/137-) groupOverlap=0
+  rep 4 seed 20261213: AUC 0.7737 Brier 0.1912 n=304 (167+/137-) groupOverlap=0
+  rep 5 seed 20261214: AUC 0.7397 Brier 0.2077 n=305 (168+/137-) groupOverlap=0
+  rep 6 seed 20261215: AUC 0.7420 Brier 0.2081 n=303 (166+/137-) groupOverlap=0
+  rep 7 seed 20261216: AUC 0.7451 Brier 0.2040 n=304 (167+/137-) groupOverlap=0
+  rep 8 seed 20261217: AUC 0.7614 Brier 0.1984 n=304 (167+/137-) groupOverlap=0
+  rep 9 seed 20261218: AUC 0.7264 Brier 0.2134 n=303 (166+/137-) groupOverlap=0
+  rep 10 seed 20261219: AUC 0.8008 Brier 0.1814 n=307 (170+/137-) groupOverlap=0
+  => mean AUC 0.7488 ± sdPop 0.0228 (sdSamp 0.0240) min 0.7189 max 0.8008 | mean Brier 0.2034
+
+BLIND (A) [all758] A1 C1 no-catrate
+  rep 1 seed 20261210: AUC 0.6922 Brier 0.2220 n=303 (166+/137-) groupOverlap=0
+  rep 2 seed 20261211: AUC 0.7257 Brier 0.2098 n=303 (166+/137-) groupOverlap=0
+  rep 3 seed 20261212: AUC 0.7101 Brier 0.2166 n=303 (166+/137-) groupOverlap=0
+  rep 4 seed 20261213: AUC 0.7313 Brier 0.2080 n=304 (167+/137-) groupOverlap=0
+  rep 5 seed 20261214: AUC 0.6915 Brier 0.2211 n=305 (168+/137-) groupOverlap=0
+  rep 6 seed 20261215: AUC 0.7037 Brier 0.2174 n=303 (166+/137-) groupOverlap=0
+  rep 7 seed 20261216: AUC 0.6998 Brier 0.2211 n=304 (167+/137-) groupOverlap=0
+  rep 8 seed 20261217: AUC 0.7219 Brier 0.2130 n=304 (167+/137-) groupOverlap=0
+  rep 9 seed 20261218: AUC 0.7272 Brier 0.2087 n=303 (166+/137-) groupOverlap=0
+  rep 10 seed 20261219: AUC 0.7398 Brier 0.2038 n=307 (170+/137-) groupOverlap=0
+  => mean AUC 0.7143 ± sdPop 0.0162 (sdSamp 0.0171) min 0.6915 max 0.7398 | mean Brier 0.2141
+
+BLIND (A) [all758] A2 C1 no-keywords
+  rep 1 seed 20261210: AUC 0.7478 Brier 0.2027 n=303 (166+/137-) groupOverlap=0
+  rep 2 seed 20261211: AUC 0.7509 Brier 0.2035 n=303 (166+/137-) groupOverlap=0
+  rep 3 seed 20261212: AUC 0.7275 Brier 0.2120 n=303 (166+/137-) groupOverlap=0
+  rep 4 seed 20261213: AUC 0.7702 Brier 0.1927 n=304 (167+/137-) groupOverlap=0
+  rep 5 seed 20261214: AUC 0.7503 Brier 0.2035 n=305 (168+/137-) groupOverlap=0
+  rep 6 seed 20261215: AUC 0.7462 Brier 0.2052 n=303 (166+/137-) groupOverlap=0
+  rep 7 seed 20261216: AUC 0.7633 Brier 0.1950 n=304 (167+/137-) groupOverlap=0
+  rep 8 seed 20261217: AUC 0.7720 Brier 0.1929 n=304 (167+/137-) groupOverlap=0
+  rep 9 seed 20261218: AUC 0.7284 Brier 0.2102 n=303 (166+/137-) groupOverlap=0
+  rep 10 seed 20261219: AUC 0.7984 Brier 0.1823 n=307 (170+/137-) groupOverlap=0
+  => mean AUC 0.7555 ± sdPop 0.0202 (sdSamp 0.0213) min 0.7275 max 0.7984 | mean Brier 0.2000
+
+BLIND (A) [all758] A3 C1 no-age
+  rep 1 seed 20261210: AUC 0.6884 Brier 0.2211 n=303 (166+/137-) groupOverlap=0
+  rep 2 seed 20261211: AUC 0.6913 Brier 0.2250 n=303 (166+/137-) groupOverlap=0
+  rep 3 seed 20261212: AUC 0.6689 Brier 0.2342 n=303 (166+/137-) groupOverlap=0
+  rep 4 seed 20261213: AUC 0.7156 Brier 0.2118 n=304 (167+/137-) groupOverlap=0
+  rep 5 seed 20261214: AUC 0.6901 Brier 0.2218 n=305 (168+/137-) groupOverlap=0
+  rep 6 seed 20261215: AUC 0.6983 Brier 0.2243 n=303 (166+/137-) groupOverlap=0
+  rep 7 seed 20261216: AUC 0.6898 Brier 0.2245 n=304 (167+/137-) groupOverlap=0
+  rep 8 seed 20261217: AUC 0.7107 Brier 0.2180 n=304 (167+/137-) groupOverlap=0
+  rep 9 seed 20261218: AUC 0.6853 Brier 0.2242 n=303 (166+/137-) groupOverlap=0
+  rep 10 seed 20261219: AUC 0.7601 Brier 0.1961 n=307 (170+/137-) groupOverlap=0
+  => mean AUC 0.6999 ± sdPop 0.0236 (sdSamp 0.0249) min 0.6689 max 0.7601 | mean Brier 0.2201
+
+WALK-FORWARD (A)/Lucy [rank614] R0 C1 full (reference)
+  F1 cutoff 2023-12-31: train 147 test 109 (77+/32-) AUC 0.7196 Brier 0.2270
+  F2 cutoff 2024-12-31: train 256 test 1 (1+/0-) AUC NaN Brier 0.1319
+  F3 boundary 2025-01-13/23: train 259 test 259 (113+/146-) AUC 0.7087 Brier 0.2395
+  => pooled OOF n=369 AUC 0.7425 Brier 0.2355 | mean fold AUC 0.7141 | worst fold AUC 0.7087
+
+WALK-FORWARD (A)/Lucy [rank614] A1 C1 no-catrate
+  F1 cutoff 2023-12-31: train 147 test 109 (77+/32-) AUC 0.6932 Brier 0.2179
+  F2 cutoff 2024-12-31: train 256 test 1 (1+/0-) AUC NaN Brier 0.1427
+  F3 boundary 2025-01-13/23: train 259 test 259 (113+/146-) AUC 0.7352 Brier 0.2004
+  => pooled OOF n=369 AUC 0.7592 Brier 0.2054 | mean fold AUC 0.7142 | worst fold AUC 0.6932
+
+WALK-FORWARD (A)/Lucy [rank614] A2 C1 no-keywords
+  F1 cutoff 2023-12-31: train 147 test 109 (77+/32-) AUC 0.7114 Brier 0.2298
+  F2 cutoff 2024-12-31: train 256 test 1 (1+/0-) AUC NaN Brier 0.0540
+  F3 boundary 2025-01-13/23: train 259 test 259 (113+/146-) AUC 0.6943 Brier 0.2486
+  => pooled OOF n=369 AUC 0.7314 Brier 0.2425 | mean fold AUC 0.7029 | worst fold AUC 0.6943
+
+WALK-FORWARD (A)/Lucy [rank614] A3 C1 no-age
+  F1 cutoff 2023-12-31: train 147 test 109 (77+/32-) AUC 0.7183 Brier 0.2307
+  F2 cutoff 2024-12-31: train 256 test 1 (1+/0-) AUC NaN Brier 0.0609
+  F3 boundary 2025-01-13/23: train 259 test 259 (113+/146-) AUC 0.7113 Brier 0.3333
+  => pooled OOF n=369 AUC 0.7412 Brier 0.3022 | mean fold AUC 0.7148 | worst fold AUC 0.7113
+
+WALK-FORWARD (A)/Lucy [all758] R0 C1 full (reference)
+  F1 cutoff 2023-12-31: train 172 test 150 (77+/73-) AUC 0.6063 Brier 0.3053
+  F2 cutoff 2024-12-31: train 322 test 1 (1+/0-) AUC NaN Brier 0.1751
+  F3 boundary 2025-01-13/23: train 327 test 318 (113+/205-) AUC 0.6812 Brier 0.2097
+  => pooled OOF n=469 AUC 0.6837 Brier 0.2402 | mean fold AUC 0.6437 | worst fold AUC 0.6063
+
+WALK-FORWARD (A)/Lucy [all758] A1 C1 no-catrate
+  F1 cutoff 2023-12-31: train 172 test 150 (77+/73-) AUC 0.5314 Brier 0.3044
+  F2 cutoff 2024-12-31: train 322 test 1 (1+/0-) AUC NaN Brier 0.1707
+  F3 boundary 2025-01-13/23: train 327 test 318 (113+/205-) AUC 0.6263 Brier 0.2152
+  => pooled OOF n=469 AUC 0.6403 Brier 0.2436 | mean fold AUC 0.5789 | worst fold AUC 0.5314
+
+WALK-FORWARD (A)/Lucy [all758] A2 C1 no-keywords
+  F1 cutoff 2023-12-31: train 172 test 150 (77+/73-) AUC 0.6380 Brier 0.2873
+  F2 cutoff 2024-12-31: train 322 test 1 (1+/0-) AUC NaN Brier 0.2385
+  F3 boundary 2025-01-13/23: train 327 test 318 (113+/205-) AUC 0.6665 Brier 0.2147
+  => pooled OOF n=469 AUC 0.6831 Brier 0.2380 | mean fold AUC 0.6522 | worst fold AUC 0.6380
+
+WALK-FORWARD (A)/Lucy [all758] A3 C1 no-age
+  F1 cutoff 2023-12-31: train 172 test 150 (77+/73-) AUC 0.6031 Brier 0.3229
+  F2 cutoff 2024-12-31: train 322 test 1 (1+/0-) AUC NaN Brier 0.0690
+  F3 boundary 2025-01-13/23: train 327 test 318 (113+/205-) AUC 0.6642 Brier 0.3003
+  => pooled OOF n=469 AUC 0.6764 Brier 0.3070 | mean fold AUC 0.6337 | worst fold AUC 0.6031
+
+VERDICT [rank614] R0 C1 full (reference): blind 0.8396 vs >=0.83 -> PASS (gap +0.0096) | WF pooled 0.7425 vs >=0.70 -> PASS (gap +0.0425)
+
+VERDICT [rank614] A1 C1 no-catrate: blind 0.8147 vs >=0.83 -> FAIL (gap -0.0153) | WF pooled 0.7592 vs >=0.70 -> PASS (gap +0.0592)
+
+VERDICT [rank614] A2 C1 no-keywords: blind 0.8388 vs >=0.83 -> PASS (gap +0.0088) | WF pooled 0.7314 vs >=0.70 -> PASS (gap +0.0314)
+
+VERDICT [rank614] A3 C1 no-age: blind 0.8001 vs >=0.83 -> FAIL (gap -0.0299) | WF pooled 0.7412 vs >=0.70 -> PASS (gap +0.0412)
+
+VERDICT [all758] R0 C1 full (reference): blind 0.7488 vs >=0.83 -> FAIL (gap -0.0812) | WF pooled 0.6837 vs >=0.70 -> FAIL (gap -0.0163)
+
+VERDICT [all758] A1 C1 no-catrate: blind 0.7143 vs >=0.83 -> FAIL (gap -0.1157) | WF pooled 0.6403 vs >=0.70 -> FAIL (gap -0.0597)
+
+VERDICT [all758] A2 C1 no-keywords: blind 0.7555 vs >=0.83 -> FAIL (gap -0.0745) | WF pooled 0.6831 vs >=0.70 -> FAIL (gap -0.0169)
+
+VERDICT [all758] A3 C1 no-age: blind 0.6999 vs >=0.83 -> FAIL (gap -0.1301) | WF pooled 0.6764 vs >=0.70 -> FAIL (gap -0.0236)
+
+CROSS-CHECK rank614 vs wf-focused-round-results.json (C1) (expect all diffs = 0):
+  R0 C1 full (reference): blindMean 0 blindBrier 0 wfPooled 0 wfBrier 0
+  => cross-check EXACT MATCH
+
+CROSS-CHECK all758 vs wf-focused-round-results.json (C1) (expect all diffs = 0):
+  R0 C1 full (reference): blindMean 0 blindBrier 0 wfPooled 0 wfBrier 0
+  => cross-check EXACT MATCH
+
+F1 MECHANISM DIAGNOSTICS (fit F1-train-all758, score F1-test-all758):
+  test all758 n=150 (77+/73-) | rank614 n=109 | removed set-aside neg=41
+  categories lost (all758->rank614, F1 test): [["Bridge",12],["Liquid Staking",10],["CEX",9],["Liquid Restaking",3],["Dexs",2],["Onchain Capital Allocator",1],["Chain",1],["Restaked BTC",1],["Canonical Bridge",1],["Farm",1]]
+  R0 C1 full (reference): meanScore pos=0.7953 neg-rank614=0.7291 neg-setAside=0.6831 | AUC pos-vs-negRank614=0.6534 pos-vs-negSetAside=0.5695 | AUC all758=0.6063
+  A1 C1 no-catrate: meanScore pos=0.7371 neg-rank614=0.6633 neg-setAside=0.7571 | AUC pos-vs-negRank614=0.6230 pos-vs-negSetAside=0.4599 | AUC all758=0.5314
+  A2 C1 no-keywords: meanScore pos=0.7804 neg-rank614=0.7262 neg-setAside=0.6371 | AUC pos-vs-negRank614=0.6303 pos-vs-negSetAside=0.6440 | AUC all758=0.6380
+  A3 C1 no-age: meanScore pos=0.8279 neg-rank614=0.7743 neg-setAside=0.7172 | AUC pos-vs-negRank614=0.6429 pos-vs-negSetAside=0.5721 | AUC all758=0.6031
+
+Results written to work/comps14-ablation-results.json
