@@ -30,7 +30,8 @@
 // dashboard had been split. v6 writes the SPLIT dashboard itself.
 //
 // A2 variant (deposit preparation, 10 Dec 2026): the odds model is the
-// comps-style logit WITHOUT the 8 name keywords (see fitA2 / A2_FEATURES).
+// comps-style logit, F3 revision (see fitA2 / F3_FEATURES): A2 base +
+// family-identity target encoding (LOO) + 8 name keywords + era/missing.
 // Gate universe is rank614 (Lead seq 9558 / Yuko seq 9559 / Yua seq 9560);
 // blind all758 is reported as transparency. The locked-(A) blind +
 // walk-forward numbers are recomputed by this program from the frozen
@@ -102,8 +103,9 @@ const VALUE_TERMS: { term: string; loo: number; verdict: string }[] = [
   { term: 'Size + cat + growth + age', loo: 1.188, verdict: 'rejected' },
   { term: 'k-NN peer median (v4)', loo: 1.252, verdict: 'rejected' },
 ];
-// Odds term table (A2): built at runtime by a2PrefixTerms() in main()
-// from the frozen locked-(A) splits — one row per feature added, in
+
+// Odds term table (F3): built at runtime by a2PrefixTerms() in main()
+// from the frozen locked-(A) splits — one row per feature group added, in
 // order, mean AUC/Brier over the 10 locked-(A) test reps (rank614).
 // No static numbers: the table is recomputed on every run, so the
 // cover can never show a number the program did not just measure.
@@ -257,57 +259,84 @@ function valueTwoSplit(comps: Protocol[], asOf: Date): { ab: number; ba: number 
   return { ab: run(halfA, halfB), ba: run(halfB, halfA) };
 }
 
-// ---------- odds model: A2 logit (comps-style, NO name keywords) ----------
+// ---------- odds model: F3 logit (A2 base + family identity + keywords) ----------
 // House label: y = 1 when gecko_id OR symbol is present (416), y = 0 when
-// both are null (342). A2 is the comps14 logit (ablation round seq 9551)
-// with the 8 name-keyword features REMOVED — the model has 6 features
-// only, listed explicitly below; no keyword and no name-derived feature
-// anywhere in the fit. R0 (C1 full, 14 features incl. 8 keywords) is
-// kept as the ablation reference in evidence/locked-a/; A2 is the
-// deposit candidate. Gate universe is rank614 (Lead seq 9558 / Yuko
-// seq 9559); blind all758 is reported as transparency. Condition (e)
-// of Yua seq 9556 (prove A2 is truly without the 8 keywords) is met by
-// A2_FEATURES below: the list IS the whole model, and the locked-(A)
-// numbers are reproduced from this file alone.
-//   1. log TVL = log10(max(1, tvl_usd))
-//   2. growth = change_7d clamped to [-50, +100], null -> 0
-//   3. cat_rate = (n_pos + 8*prior) / (n + 8) for the protocol's own
-//      category, fit from the TRAIN set only; a category unseen in
-//      train -> the train prior
-//   4. versioned = 1 when the slug ends in -v<digits>, else 0
-//   5. age = years since listed_at to the snapshot as_of, null ->
-//      the train median age (upper median)
-//   6. age^2 = age * age
-// Every feature is standardised with the train mean / population std
-// (std 0 -> 0). Intercept 1 in front. fitLogit: gradient descent, fixed
-// 1200 iterations, lr 0.5, L2 0.01 — the same optimiser as the ablation
-// harness (work/comps14-ablation.mjs), so the locked-(A) numbers below
-// reproduce evidence/locked-a/comps14-ablation-results.json exactly.
+// both are null (342). F3 is the coverfix-v3 revision adopted after the
+// Yua verdict seq 10498 (H3 ceiling: WF 0.7314 / Brier 0.2425): the A2
+// 6-feature base (cat_rate smoothing 8 -> 50) plus family-identity
+// target encoding, the 8 R0 name keywords, era and missing flags —
+// 21 features, listed explicitly in F3_FEATURES below. This RETIRES the
+// A2 claim "no name-derived feature": the gain comes from first-token
+// family identity (leave-one-out target encoding, train-only), stated
+// openly here and in methodology.md. It is not test-label leakage (TE
+// is train-only, LOO on train rows, siblings strictly earlier in WF,
+// sibling token status is observable in the snapshot), but it does
+// memorise family identity: ~1/6 of test rows have a known family and
+// gain from it; unknown families get the prior. ~80 variants were
+// screened on locked-(A)+WF, so the F3 numbers carry selection bias
+// and are reported as a screened result, not a blind estimate
+// (evidence/model-exp/REPORT.md). Gate universe rank614; all758
+// transparency. Locked-(A) numbers reproduce from this file alone and
+// are cross-checked against LOCKED_A_COMMITTED (F3 values).
+//   1-6. A2 base: log TVL, growth clamp, cat_rate (smooth 50), versioned,
+//        age, age^2 (age null -> train upper-median age)
+//   7. stem_te_loo: stem = slug minus -v<digits> minus suffix
+//      -(protocol|finance|network|labs|dao|defi|app|io|fi); TE smooth 4,
+//      train rows leave-one-out, scored rows full-train TE, unseen -> prior
+//   8. log1p(stem train count)
+//   9. first_te_loo: first slug token, TE smooth 6, LOO as above
+//  10. log1p(first-token train count)
+//  11-18. kw8: liquid/dex/sol/bridge/stake/eth/yield/perp substring of
+//        the lowercased name (the R0 keywords, re-admitted in F3)
+//  19. era = fractional listed year - 2023.5, null -> 0
+//  20. listed_missing, 21. change_missing
+// Standardised train mean / population std (std 0 -> 0), intercept,
+// GD 1200 iters, lr 0.5, L2 0.01 — same optimiser as before.
 
 const hasToken = (p: Protocol): number => (p.gecko_id || p.symbol ? 1 : 0);
 
-// A2 feature list (explicit — this is the proof the model has no name
-// keywords: the list below is the WHOLE model; the 8 keywords of R0 —
-// liquid/dex/sol/bridge/stake/eth/yield/perp — appear nowhere here).
-const A2_FEATURES: readonly string[] = ['log TVL', 'growth 7d clamp', 'cat_rate', 'versioned', 'age', 'age^2'];
+// F3 feature list (explicit — the list IS the whole model; identity and
+// keyword features are named, not hidden).
+const F3_FEATURES: readonly string[] = [
+  'log TVL', 'growth 7d clamp', 'cat_rate (smooth 50)', 'versioned', 'age', 'age^2',
+  'stem_te_loo', 'log stem_n', 'first_te_loo', 'log first_n',
+  'kw liquid', 'kw dex', 'kw sol', 'kw bridge', 'kw stake', 'kw eth', 'kw yield', 'kw perp',
+  'era', 'listed_missing', 'change_missing',
+];
+const KW8: readonly string[] = ['liquid', 'dex', 'sol', 'bridge', 'stake', 'eth', 'yield', 'perp'];
+const stemOf = (slug: string): string => slug.replace(/-v\d+$/, '').replace(/-(protocol|finance|network|labs|dao|defi|app|io|fi)$/, '');
+const firstOf = (slug: string): string => slug.split('-')[0]!;
 
-interface A2Context { prior: number; catTe: Record<string, number>; medAge: number; ageOf: (p: Protocol) => number; }
+interface A2Context {
+  prior: number; catTe: Record<string, number>; medAge: number; ageOf: (p: Protocol) => number;
+  trainSet: Set<Protocol>;
+  stemAgg: Record<string, { y: number; n: number }>; firstAgg: Record<string, { y: number; n: number }>;
+  labelOf: (p: Protocol) => number;
+}
 
-function a2Context(train: Protocol[], asOf: Date): A2Context {
-  const prior = mean(train.map(hasToken));
+// labelOf defaults to the true labels; the STRICT placebo passes shuffled
+// labels so the context (prior, cat_rate, identity TE) is built from noise.
+function a2Context(train: Protocol[], asOf: Date, labelOf: (p: Protocol) => number = hasToken): A2Context {
+  const prior = mean(train.map(labelOf));
   const catAgg: Record<string, { n: number; y: number }> = {};
+  const stemAgg: Record<string, { y: number; n: number }> = {};
+  const firstAgg: Record<string, { y: number; n: number }> = {};
+  const bump = (agg: Record<string, { y: number; n: number }>, k: string, p: Protocol) => {
+    agg[k] = agg[k] ?? { y: 0, n: 0 };
+    agg[k]!.n++;
+    if (labelOf(p)) agg[k]!.y++;
+  };
   for (const p of train) {
-    const c = p.category ?? 'Other';
-    catAgg[c] = catAgg[c] ?? { n: 0, y: 0 };
-    catAgg[c]!.n++;
-    if (hasToken(p)) catAgg[c]!.y++;
+    bump(catAgg, p.category ?? 'Other', p);
+    bump(stemAgg, stemOf(p.slug), p);
+    bump(firstAgg, firstOf(p.slug), p);
   }
   const catTe: Record<string, number> = {};
-  for (const [c, v] of Object.entries(catAgg)) catTe[c] = (v.y + 8 * prior) / (v.n + 8);
+  for (const [c, v] of Object.entries(catAgg)) catTe[c] = (v.y + 50 * prior) / (v.n + 50);
   const ages = train.filter((p) => p.listed_at).map((p) => Math.max(0, ageDays(p, asOf)! / 365.25)).sort((a, b) => a - b);
   const medAge = ages.length ? ages[Math.floor(ages.length / 2)]! : 0;
   const ageOf = (p: Protocol): number => (p.listed_at ? Math.max(0, ageDays(p, asOf)! / 365.25) : medAge);
-  return { prior, catTe, medAge, ageOf };
+  return { prior, catTe, medAge, ageOf, trainSet: new Set(train), stemAgg, firstAgg, labelOf };
 }
 
 function a2Raw(p: Protocol, ctx: A2Context): number[] {
@@ -317,7 +346,28 @@ function a2Raw(p: Protocol, ctx: A2Context): number[] {
   const cr = ctx.catTe[cat] ?? ctx.prior;
   const ver = /-v\d+$/.test(p.slug) ? 1 : 0;
   const age = ctx.ageOf(p);
-  return [lt, ch, cr, ver, age, age * age];
+  // Identity TE, leave-one-out on train rows so a row never encodes its
+  // own label; scored rows use the full-train aggregate.
+  const loo = (agg: Record<string, { y: number; n: number }>, k: string, smooth: number): number => {
+    const a = agg[k] ?? { y: 0, n: 0 };
+    let y = a.y, n = a.n;
+    if (ctx.trainSet.has(p)) { y -= ctx.labelOf(p); n -= 1; }
+    return n + smooth > 0 ? (y + smooth * ctx.prior) / (n + smooth) : ctx.prior;
+  };
+  const stem = stemOf(p.slug), first = firstOf(p.slug);
+  const nm = p.name.toLowerCase();
+  let era = 0;
+  if (p.listed_at) {
+    const [yy, mm, dd] = p.listed_at.split('-').map((x) => parseInt(x, 10));
+    era = yy! + (mm! - 1) / 12 + (dd! - 1) / 365 - 2023.5;
+  }
+  return [
+    lt, ch, cr, ver, age, age * age,
+    loo(ctx.stemAgg, stem, 4), Math.log1p(ctx.stemAgg[stem]?.n ?? 0),
+    loo(ctx.firstAgg, first, 6), Math.log1p(ctx.firstAgg[first]?.n ?? 0),
+    ...KW8.map((kw) => (nm.includes(kw) ? 1 : 0)),
+    era, p.listed_at ? 0 : 1, p.change_7d === null || p.change_7d === undefined ? 1 : 0,
+  ];
 }
 
 function sdPop(a: number[]): number {
@@ -346,8 +396,8 @@ function fitLogit(X: number[][], y: number[], iters = 1200, lr = 0.5, lambda = 0
 
 interface A2Model { ctx: A2Context; featMean: number[]; featSd: number[]; beta: number[]; k: number; }
 
-function fitA2(train: Protocol[], asOf: Date, k = 6, y?: number[]): A2Model {
-  const ctx = a2Context(train, asOf);
+function fitA2(train: Protocol[], asOf: Date, k = 21, y?: number[], ctxLabelOf?: (p: Protocol) => number): A2Model {
+  const ctx = a2Context(train, asOf, ctxLabelOf);
   const raw = train.map((p) => a2Raw(p, ctx).slice(0, k));
   const featMean: number[] = [], featSd: number[] = [];
   for (let j = 0; j < k; j++) {
@@ -368,8 +418,8 @@ function fitA2(train: Protocol[], asOf: Date, k = 6, y?: number[]): A2Model {
 }
 
 function predictA2(model: A2Model, p: Protocol): number {
-  // Slice to the fitted prefix length k: a prefix model (k < 6) has
-  // only k standardised features, and scoring with all 6 would read
+  // Slice to the fitted prefix length k: a prefix model (k < 21) has
+  // only k standardised features, and scoring with all 21 would read
   // past featMean/featSd and return NaN.
   const r = a2Raw(p, model.ctx).slice(0, model.k);
   const row = [1, ...r.map((v, j) => (model.featSd[j] === 0 ? 0 : (v - model.featMean[j]!) / model.featSd[j]!))];
@@ -490,16 +540,16 @@ interface OddsLockedA {
 // Embedded locked-(A) data (see comment above). LOCKED_A_SPLITS_SHA is
 // the sha256 of the source blind-splits.json; LOCKED_A_BLOB_SHA is the
 // sha256 of the 950 decoded bitset bytes — the runtime integrity check.
-// LOCKED_A_COMMITTED holds the 'A2 C1 no-keywords' values from
-// comps14-ablation-results.json (blind meanAUC/meanBrier, WF pooledAUC/
-// pooledBrier per universe), used for the 1e-3 cross-check.
+// LOCKED_A_COMMITTED holds the F3 values from the model-exp harness
+// (evidence/model-exp/results3.json; blind meanAUC/meanBrier, WF
+// pooledAUC/pooledBrier per universe), used for the 1e-3 cross-check.
 const LOCKED_A_SPLITS_SHA = '239e8efe44042fd6ffa59a32aa68d010060f8dad48e6dbfeda8f4772f7b35a4e';
 const LOCKED_A_SNAPSHOT_SHA = '42a71213519479f3a180cc5010cbbf6bd18a2447fa0ad29e4c5122b6c9184393';
 const LOCKED_A_BLOB_SHA = '21f848b6bbb54d667127f8b1cf8401ff29b067591d60a18b4374cc09eb9fc35d';
 const LOCKED_A_SEEDS = [20261210, 20261211, 20261212, 20261213, 20261214, 20261215, 20261216, 20261217, 20261218, 20261219];
 const LOCKED_A_COMMITTED: Record<string, { meanAUC: number; meanBrier: number; pooledAUC: number; pooledBrier: number }> = {
-  rank614: { meanAUC: 0.8388158728461473, meanBrier: 0.1513815436979765, pooledAUC: 0.7314253779634096, pooledBrier: 0.24251061757858908 },
-  all758: { meanAUC: 0.7554878576209243, meanBrier: 0.199997056960618, pooledAUC: 0.6830765753889035, pooledBrier: 0.23798828461882612 },
+  rank614: { meanAUC: 0.8773176337595453, meanBrier: 0.14463309466652907, pooledAUC: 0.7873110182951938, pooledBrier: 0.19550208735143731 },
+  all758: { meanAUC: 0.8048335058023278, meanBrier: 0.21472892604992677, pooledAUC: 0.7121925496252213, pooledBrier: 0.24436632221376678 },
 };
 const LOCKED_A_SPLITS_B64 = '8dETiPoEuLB5cApoBADwAWQ36EQiUJkXaAgok24gISMRQETCu4J5yhcqEKpo5QYo4OP7M1RIVebgQZcoQRMuAE3YkFFbO6KEVOxUD/YJnBnQEFpdLQIEiQ9lVRxtpQMAJbRDoKVygXuKIcsqbWCcC8CCKKA5iHa4AAIlxN9DAPZBEC4eB9jS4H9DEMQGGwYjnK4wCHDTwAQotNMGklSlyTjm5CPpfhy4RW+GCLiCICAgpqqe+uCEeZTNqygKAQQYgJARNGMHWey5FYKhUAoOMR34DcyqdegQBgIRjCpzQmKFEIgDJHKfGD01hBaEg00jwiVZMaWHsAo3VSXE5gARG7fDXE9jbB6mZZQuMdUGX2FcmRBO4UgMhbNMiAUgASkJL0lgGpqYIhkkApZGUEWDlPdWon6CBkiVJFY4L0IqLjmhoSBkLJ8veQnSkpVhI3cQ8mdeg06w7l0mHibMJQfI6QQ3H4skjH5gB2AyAgFAUByAsBYATDd1EwDZwiABBCpjpwBDAYJzXipFianTKZXJDwNAEQ0gUIQW0XQ3FWAkmp0SKCKN20Vh+GA5H1AYdgQAnYY1GYYrRQpAjqHnAZBF9K6AelAF2WKbgXk4ko9HVfwcUhkPWvhVamEFIvHSh1ESAsgpejgzyFRDXoumgIGEMWzDCX2NsDgMQTgK89hCgoxxQhrOPkgC/ZhhjCEDngDhKMmw4JFDWQGziALwawBIC8OyY5jc3y9oBljAQMhaLxNdAgJoiBk8e6AOBAm2IFHMcm8ExgKhPBiozWTZk3gIwst5RQzbAAxqLMuqgUvuYGcFW2IQA4XA1HjkBrGc2pSGIixBBBiEgth5cEkc8EUjELlvcMRAMIWAwcYPd1McGCAZWHCNtG0E+iYHxCKhQcgdQqEjipdCBgdCgdXws8iJgJ2DOtBeFAWQIUUlgEKDk3k9pOCB+0IJDEQMhaIWwWFB0cYeEdE6bgJgS0t86MgECSsZOkzpiAuzMkDOT/MMjhwBzX9y8CmkAwIhkJ2lSJ7QxHDEgB4GIRhiFwsIKtBsFiFGf7dBKkwcAiA1iFzY2IJIRQGsQQRnB07YbuawIREbU6dRutkSFIAvA6Ac6aB5SLCIhbk2BcODwAFE8xBH5Qz1au86FJs1BRDCuJQQzpI8AWtHiwS5nCQMxBgktqT0T1y9H4UExyGiVAE6Od0Ygwi0sQg4+Q8cQxCG0jgQCTIuchASuZolEQJD9oQdvirjJUnaAIPwpiLPeUBbjoAATtPpH4SLsAE=';
 
@@ -584,11 +634,11 @@ function oddsLockedA(all: Protocol[], rank614Set: Set<string>, asOf: Date, snapT
     const ref = LOCKED_A_COMMITTED[uname]!;
     for (const d of [Math.abs(blind.meanAUC - ref.meanAUC), Math.abs(blind.meanBrier - ref.meanBrier), Math.abs(wf.pooledAUC - ref.pooledAUC), Math.abs(wf.pooledBrier - ref.pooledBrier)]) maxDiff = Math.max(maxDiff, d);
   }
-  if (maxDiff > 1e-3) throw new Error(`locked-(A): A2 numbers do not reproduce committed ablation results (max diff ${maxDiff}) — refusing`);
+  if (maxDiff > 1e-3) throw new Error(`locked-(A): F3 numbers do not reproduce committed model-exp results (max diff ${maxDiff}) — refusing`);
   return { rank614: out.rank614!, all758: out.all758!, crossCheck: { maxDiff, pass: maxDiff <= 1e-3 }, blindSplitsSha: splitsSha, snapshotSha: snapSha, splits };
 }
 
-// ---- placebo (H7): does the A2 fit learn anything from noise? ----
+// ---- placebo (H7): does the F3 fit learn anything from noise? ----
 // For each of the 10 locked-(A) reps (gate universe rank614), shuffle
 // the TRAIN labels deterministically (Fisher-Yates with the fixed-seed
 // mulberry32, seed 20261210 + rep, rep 1-10), fit A2 on the shuffled
@@ -598,7 +648,10 @@ function oddsLockedA(all: Protocol[], rank614Set: Set<string>, asOf: Date, snapT
 // learning launch propensity. Verdict 'rejected' when meanAUC < 0.83
 // (the gate bar): the placebo is rejected as an explanation of the
 // real result. The fit path is identical to oddsLockedA — same splits,
-// same k = 6, same fitA2 — only the labels are shuffled.
+// same k = 21, same fitA2 — only the labels are shuffled. The STRICT
+// placebo (oddsPlaceboStrict) shuffles BEFORE the context is built, so
+// prior/cat_rate/identity-TE are also noise — the honest test for a
+// model whose features encode family identity.
 function oddsPlacebo(all: Protocol[], rank614Set: Set<string>, asOf: Date, splits: OddsLockedA['splits']): { meanAUC: number; meanBrier: number; perRep: { rep: number; auc: number; brier: number }[]; verdict: string } {
   const bySlug = new Map(all.map((p) => [p.slug, p]));
   const perRep = splits.repetitions.map((r) => {
@@ -610,7 +663,7 @@ function oddsPlacebo(all: Protocol[], rank614Set: Set<string>, asOf: Date, split
       const j = Math.floor(rng() * (i + 1));
       [y[i], y[j]] = [y[j]!, y[i]!];
     }
-    const model = fitA2(train, asOf, 6, y);
+    const model = fitA2(train, asOf, 21, y);
     const scores = test.map((p) => predictA2(model, p));
     const labels = test.map(hasToken);
     return { rep: r.rep, auc: auc(scores, labels), brier: brier(scores, labels) };
@@ -620,20 +673,41 @@ function oddsPlacebo(all: Protocol[], rank614Set: Set<string>, asOf: Date, split
   return { meanAUC, meanBrier, perRep, verdict: meanAUC < 0.83 ? 'rejected' : 'not-rejected' };
 }
 
-// Odds term table (A2): one row per feature added, in A2_FEATURES order,
+
+function oddsPlaceboStrict(all: Protocol[], rank614Set: Set<string>, asOf: Date, splits: OddsLockedA['splits']): { meanAUC: number; meanBrier: number; perRep: { rep: number; auc: number; brier: number }[]; verdict: string } {
+  const bySlug = new Map(all.map((p) => [p.slug, p]));
+  const perRep = splits.repetitions.map((r) => {
+    const train = r.train.filter((s) => rank614Set.has(s)).map((s) => bySlug.get(s)!);
+    const test = r.test.filter((s) => rank614Set.has(s)).map((s) => bySlug.get(s)!);
+    const rng = mulberry32(20261210 + r.rep);
+    const y = train.map(hasToken);
+    for (let i = y.length - 1; i > 0; i--) {
+      const j = Math.floor(rng() * (i + 1));
+      [y[i], y[j]] = [y[j]!, y[i]!];
+    }
+    const shuffled = new Map(train.map((p, i) => [p, y[i]!] as const));
+    const model = fitA2(train, asOf, 21, y, (p) => shuffled.get(p) ?? hasToken(p));
+    const scores = test.map((p) => predictA2(model, p));
+    const labels = test.map(hasToken);
+    return { rep: r.rep, auc: auc(scores, labels), brier: brier(scores, labels) };
+  });
+  const meanAUC = mean(perRep.map((x) => x.auc));
+  const meanBrier = mean(perRep.map((x) => x.brier));
+  return { meanAUC, meanBrier, perRep, verdict: meanAUC < 0.83 ? 'rejected' : 'not-rejected' };
+}
+
+// Odds term table (F3): one row per feature GROUP added, in F3 order,
 // mean AUC/Brier over the 10 locked-(A) test reps (gate universe
 // rank614). Verdict: first row is the baseline; a row is kept when it
 // does not worsen mean AUC and does not worsen mean Brier vs the
 // previous prefix, rejected otherwise. Computed on every run.
 function a2PrefixTerms(all: Protocol[], rank614Set: Set<string>, asOf: Date, splits: OddsLockedA['splits']): { term: string; auc: string; brier: string; verdict: string }[] {
   const bySlug = new Map(all.map((p) => [p.slug, p]));
-  // age + age^2 are added as ONE group (the quadratic age shape; the
-  // ablation A3 removes them together). The age-only prefix (k=5) is not
-  // a modelling step on its own — adding age^2 alone, after age, moves
-  // the blind means only in the 4th decimal, so a separate row would
-  // read as a rejected term inside the adopted model.
-  const names = ['log TVL', '+ growth 7d (clamp)', '+ cat_rate (train-only)', '+ versioned', '+ age + age\u00b2 (adopted)'];
-  const ks = [1, 2, 3, 4, 6];
+  // Groups in adoption order: A2 base (6), family-identity TE (4),
+  // name keywords (8), era + missing flags (3). Each row is the prefix
+  // model up to that group on the same locked-(A) reps.
+  const names = ['A2 base (6)', '+ family identity TE (LOO)', '+ name keywords (8)', '+ era + missing (adopted F3)'];
+  const ks = [6, 10, 18, 21];
   const rows: { term: string; auc: string; brier: string; verdict: string }[] = [];
   let prevAuc = -1, prevBrier = Infinity;
   for (let i = 0; i < ks.length; i++) {
@@ -980,6 +1054,7 @@ interface Validation {
   oddsLockedA: { rank614: LockedAResult; all758: LockedAResult; crossCheck: { maxDiff: number; pass: boolean } };
   farmSensitivity: FarmSensitivity;
   placebo: PlaceboResult;
+  placeboStrict: PlaceboResult;
   bootstrapB: number;
 }
 
@@ -1065,6 +1140,7 @@ function main(): void {
   const walkForwardO = oddsWalkForward(snap.protocols, asOf);
   const lockedA = oddsLockedA(snap.protocols, rank614Set, asOf, snapText);
   const placebo = oddsPlacebo(snap.protocols, rank614Set, asOf, lockedA.splits);
+  const placeboStrict = oddsPlaceboStrict(snap.protocols, rank614Set, asOf, lockedA.splits);
   const oddsTermsA2 = a2PrefixTerms(snap.protocols, rank614Set, asOf, lockedA.splits);
 
   // 4. Score every kept row.
@@ -1165,7 +1241,7 @@ function main(): void {
       active_hours: activeHours,
       carry_usd: Math.round(carryUsd * 100) / 100,
       model: {
-        formula: `log10(mcap) = ${valueFit.beta[0]!.toFixed(3)} + ${valueFit.beta[1]!.toFixed(3)}*log10(TVL) + ${valueFit.beta[2]!.toFixed(3)}*log10(1+age_days); odds = A2 logit (log TVL, growth, cat_rate, versioned, age + age^2; no name keywords); expected = implied x odds`,
+        formula: `log10(mcap) = ${valueFit.beta[0]!.toFixed(3)} + ${valueFit.beta[1]!.toFixed(3)}*log10(TVL) + ${valueFit.beta[2]!.toFixed(3)}*log10(1+age_days); odds = F3 logit (A2 base + family-identity TE LOO + 8 name keywords + era/missing; 21 features); expected = implied x odds`,
       },
     };
     rows.push(row);
@@ -1262,7 +1338,7 @@ function main(): void {
     valueLOO: { medLogErr: Math.round(loo.medLogErr * 1000) / 1000, medAPE: Math.round(loo.medAPE * 1000) / 1000, within2: Math.round(loo.within2 * 1000) / 1000, coverage: Math.round(coverage * 1000) / 1000, bandA: Math.round(bandA * 1000) / 1000 },
     valueTwoSplit: { ab: Math.round(twoSplitV.ab * 1000) / 1000, ba: Math.round(twoSplitV.ba * 1000) / 1000 },
     valueBetaNote: '[' + valueFit.beta.map((b) => b.toFixed(3)).join(', ') + ']',
-    oddsModel: 'A2 logit P(records a token): 6 features — log TVL, 7d growth clamp, cat_rate shrunk train-only, versioned, age + age^2; NO name keywords; standardised train mean/pop-std; lambda=0.01, 1200 iters (board fit on 758; gate universe rank614, all758 transparency)',
+    oddsModel: 'F3 logit P(records a token): 21 features — A2 base (log TVL, 7d growth clamp, cat_rate smooth-50 train-only, versioned, age + age^2) + family-identity target encoding LOO (stem smooth 4, first-token smooth 6, log counts) + 8 name keywords + era + missing flags; identity features disclosed (retires A2 no-name-derived claim); standardised train mean/pop-std; lambda=0.01, 1200 iters (board fit on 758; gate universe rank614, all758 transparency)',
     gateUniverse: 'rank614',
     gateBar: { blind: 0.83, wfPooled: 0.70 },
     oddsLockedA: { rank614: lockedA.rank614, all758: lockedA.all758, crossCheck: lockedA.crossCheck, blindSplitsSha: lockedA.blindSplitsSha, snapshotSha: lockedA.snapshotSha },
@@ -1279,6 +1355,7 @@ function main(): void {
     carryUsd: CARRY_USD,
     farmSensitivity,
     placebo,
+    placeboStrict,
     valueTerms: VALUE_TERMS,
     oddsTerms: oddsTermsA2,
     bootstrapB: B,
@@ -1339,6 +1416,7 @@ function main(): void {
     oddsLockedA: { rank614: lockedA.rank614, all758: lockedA.all758, crossCheck: lockedA.crossCheck },
     farmSensitivity,
     placebo,
+    placeboStrict,
     valueBeta: valueFit.beta,
     oddsBeta,
     bootstrapB: B,
@@ -1356,6 +1434,7 @@ function main(): void {
     `  odds locked-(A) rank614: blind AUC ${lockedA.rank614.blind.meanAUC.toFixed(4)} ± ${lockedA.rank614.blind.sdPopAUC.toFixed(4)} [${lockedA.rank614.blind.minAUC.toFixed(4)}–${lockedA.rank614.blind.maxAUC.toFixed(4)}] Brier ${lockedA.rank614.blind.meanBrier.toFixed(4)} | WF pooled ${lockedA.rank614.wf.pooledAUC.toFixed(4)} Brier ${lockedA.rank614.wf.pooledBrier.toFixed(4)} (cross-check max diff ${lockedA.crossCheck.maxDiff.toExponential(1)})\n` +
     `  odds locked-(A) all758 (transparency): blind AUC ${lockedA.all758.blind.meanAUC.toFixed(4)} Brier ${lockedA.all758.blind.meanBrier.toFixed(4)} | WF pooled ${lockedA.all758.wf.pooledAUC.toFixed(4)} Brier ${lockedA.all758.wf.pooledBrier.toFixed(4)}\n` +
     `  placebo (H7, shuffled train labels, rank614): mean AUC ${placebo.meanAUC.toFixed(4)} Brier ${placebo.meanBrier.toFixed(4)} — ${placebo.verdict} (per-rep AUC ${placebo.perRep.map((x) => x.auc.toFixed(3)).join(', ')})\n` +
+    `  placebo strict (labels shuffled before context): mean AUC ${placeboStrict.meanAUC.toFixed(4)} Brier ${placeboStrict.meanBrier.toFixed(4)} — ${placeboStrict.verdict}\n` +
     `  farm v1.6.1 ($10,000 / 12 wks / carry $${CARRY_USD.toFixed(2)}): FARM ${farmLabelCounts.FARM} / MARGINAL ${farmLabelCounts.MARGINAL} / SKIP ${farmLabelCounts.SKIP}\n` +
     `  farm sensitivity: old $5,000 basis FARM ${farmSensitivity.oldBasis5000.counts.FARM} / THIN ${farmSensitivity.oldBasis5000.counts.THIN} / SKIP ${farmSensitivity.oldBasis5000.counts.SKIP} | re-base $8/h bar FARM ${farmSensitivity.rebaseBar8.counts.FARM} / MARGINAL ${farmSensitivity.rebaseBar8.counts.MARGINAL} / SKIP ${farmSensitivity.rebaseBar8.counts.SKIP} | re-base $25/h bar FARM ${farmSensitivity.rebaseBar25.counts.FARM} / MARGINAL ${farmSensitivity.rebaseBar25.counts.MARGINAL} / SKIP ${farmSensitivity.rebaseBar25.counts.SKIP}\n` +
     `  value beta: [${valueFit.beta.map((b) => b.toFixed(3)).join(', ')}]\n` +

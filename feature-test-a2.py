@@ -15,7 +15,7 @@ CHROME = Path.home() / ".cache/ms-playwright/chromium-1255/chrome-linux64/chrome
 # dashboard has no radar-data.js by design (main.ts regenerates it into
 # /output), so the test runs against the GENERATED dashboard + board in
 # the run output dir, and writes its report outside the package.
-BASE = Path(os.environ.get("TR_BASE", str(Path.home() / "workspace/makefun/token-radar-v6/work/rebuild-a2-v161")))
+BASE = Path(os.environ.get("TR_BASE", str(Path.home() / "workspace/makefun/token-radar-v6/work/rebuild-a2-coverfix-v3")))
 DASH = Path(os.environ.get("TR_DASH", str(BASE / "dashboard" / "index.html")))
 EV = Path(os.environ.get("TR_EV", str(BASE / "evidence" / "feature-test")))
 EV.mkdir(parents=True, exist_ok=True)
@@ -53,7 +53,7 @@ def main() -> int:
         # 1. Tabs — all four openable, each shows its own content
         tab_ok = True
         tab_detail = []
-        for tab, probe in [("ledger", "758"), ("live", "416"), ("model", "0.8388"), ("board", "Bittensor dTAO")]:
+        for tab, probe in [("ledger", "758"), ("live", "416"), ("model", "0.8773"), ("board", "Bittensor dTAO")]:
             pg.click(f'.tab[data-tab="{tab}"]')
             pg.wait_for_timeout(200)
             body = pg.text_content("main") or ""
@@ -67,11 +67,11 @@ def main() -> int:
 
         # 2. Verdict chips — All / Farm now / Marginal / Skip, correct counts
         pills = [t.strip() for t in pg.locator("#farmpills .pill").all_text_contents()]
-        exp = ["All 198", "96 Farm now", "42 Marginal", "60 Skip"]
+        exp = ["All 198", "74 Farm now", "46 Marginal", "78 Skip"]
         check("2 verdict chips", pills == exp, f"pills={pills}")
         pg.click("#farmpills .pill:nth-child(2)")
         pg.wait_for_timeout(200)
-        check("2b chip filters", count_label(pg) == "96 of 198 shown" and row_count(pg) == 20,
+        check("2b chip filters", count_label(pg) == "74 of 198 shown" and row_count(pg) == 20,
               f"count={count_label(pg)} rows_on_page={row_count(pg)}")
         pg.click("#farmpills .pill:nth-child(1)")
         pg.wait_for_timeout(200)
@@ -193,7 +193,7 @@ def main() -> int:
 
         # 13. Five concise panels above the board; board visible in frame 1
         heads = [t.strip() for t in pg.locator(".evpanel h3").all_text_contents()]
-        exp_heads = ["Farm panel", "Board reading", "Value model", "Token odds — A2, no keywords", "Range honesty"]
+        exp_heads = ["Farm panel", "Board reading", "Value model", "Token odds — F3 (identity + keywords)", "Range honesty"]
         board_box = pg.locator("#board").bounding_box()
         board_visible = board_box is not None and board_box["y"] < 900
         check("13 five panels", heads == exp_heads and board_visible,

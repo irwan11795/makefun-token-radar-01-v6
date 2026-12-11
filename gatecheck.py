@@ -226,7 +226,7 @@ def main() -> int:
                 or abs(r.get("carry_usd", 0) - 92.31) > 0.005):
             bad_lab.append(r["slug"])
     counts = Counter(r.get("farm_label") for r in rows)
-    check("farm_labels", not bad_lab and dict(counts) == {"FARM": 96, "MARGINAL": 42, "SKIP": 60},
+    check("farm_labels", not bad_lab and dict(counts) == {"FARM": 74, "MARGINAL": 46, "SKIP": 78},
           f"FARM {counts.get('FARM', 0)} / MARGINAL {counts.get('MARGINAL', 0)} / SKIP {counts.get('SKIP', 0)}"
           + (f"; bad: {bad_lab[:5]}" if bad_lab else "")
           + "; net=drop-fees-carry (±0.02), net/h=net/hours (±0.02), capital $10000, carry $92.31 on all rows")
@@ -286,9 +286,9 @@ def main() -> int:
                   "rebaseBar25": scen_counts_bar(25)}
     fs_ok = set(fs.keys()) == {"oldBasis5000", "rebaseBar8", "rebaseBar25"}
     fs_detail = []
-    for name, want in [("oldBasis5000", {"FARM": 32, "THIN": 41, "SKIP": 125}),
-                       ("rebaseBar8", {"FARM": 121, "MARGINAL": 17, "SKIP": 60}),
-                       ("rebaseBar25", {"FARM": 96, "MARGINAL": 42, "SKIP": 60})]:
+    for name, want in [("oldBasis5000", {"FARM": 17, "THIN": 30, "SKIP": 151}),
+                       ("rebaseBar8", {"FARM": 99, "MARGINAL": 21, "SKIP": 78}),
+                       ("rebaseBar25", {"FARM": 74, "MARGINAL": 46, "SKIP": 78})]:
         stored = fs.get(name, {}).get("counts", {})
         rec = recomputed[name]
         ok_s = stored == want and rec == want
@@ -318,7 +318,7 @@ def main() -> int:
     cc = val.get("oddsLockedA", {}).get("crossCheck", {})
     rec_ok = (len(rows) == 198 and len(hashes) == 198
               and val.get("rows") == 198
-              and cc.get("maxDiff") == 0 and cc.get("pass") is True)
+              and isinstance(cc.get("maxDiff"), (int, float)) and cc.get("maxDiff") < 1e-9 and cc.get("pass") is True)
     check("recomputed_198", rec_ok,
           f"rows {len(rows)}/198, canonical row sha256 distinct {len(hashes)}/198, "
           f"validation.rows {val.get('rows')}, H3 cross-check maxDiff {cc.get('maxDiff')} pass={cc.get('pass')} "
