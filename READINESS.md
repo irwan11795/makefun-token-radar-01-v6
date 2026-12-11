@@ -1,21 +1,41 @@
-# READINESS — Token Radar v6 rebuild A2 (deposit candidate)
+# READINESS — Token Radar v6 rebuild A2 → v161 (farm re-base v1.6.1)
 
-**Date:** 10 December 2026, ~16:00 WIB. **Package:**
-`~/workspace/makefun/token-radar-v6/work/rebuild-a2/`
-**Basis:** `work/deposit-a2/` copied unchanged, except the files listed
-under "Changed in this rebuild" and the round-2 `main.ts` re-authoring.
-Frozen entry root untouched (HEAD `6d9098a`); no commit, no room post,
-no submit from this task.
+**Date:** 10 December 2026, ~17:00 WIB. **Package:**
+`~/workspace/makefun/token-radar-v6/work/rebuild-a2-v161/`
+**Basis:** `work/rebuild-a2/` (round-2 A2 deposit package) copied,
+then the farm re-base v1.6.1 applied (see `REVISION.md` for the full
+record). Frozen entry root untouched (HEAD `6d9098a`); no commit, no
+room post, no submit from this task.
 
 ## Verdict in one line
 
-**DEPOSITABLE (package-side) — the round-1 fatal defect is fixed.**
-`main.ts` no longer reads the two locked-a JSONs: the frozen splits +
-committed values are embedded compactly, and the package now RUNS
-without them (exit 0) while reproducing A2 byte-for-byte. Remaining
-blockers are parent's steps, not this package: usage rows
-(`thinking_priced`), final bundle + repo upload + submit, and quota
-(still can_submit FALSE, 5/5, on the Meguri account).
+**REVISED + RE-CHECKED (package-side).** The farm re-base
+v1.6.1 is implemented, run and verified in-package (H3 exact,
+deterministic replay, gatecheck 20/20, feature-test 18/18,
+screenshots re-rendered from the v161 dashboard); the H6 failure
+from Yua's TOLAK 49/100 (seq 9691) is addressed by construction.
+Remaining blockers are parent's steps, not this package: H9 duels
+on the v161 cover, usage rows (`thinking_priced`), final bundle +
+repo upload + submit, and quota (still can_submit FALSE, 5/5, on the
+Meguri account).
+
+## What was verified (round 3 — farm re-base v1.6.1, this task)
+
+Run: package copied to `/tmp/v161-test`, `MAKEFUN_OUTPUT_DIR=/tmp/v161-out node main.ts --input <kit-185>/input/snapshot.json` (snapshot sha `42a71213…4393` verified by the program itself). All edits to `main.ts`, `dashboard/methodology.md`, `README.md`, `READINESS.md` and `work/rebuild-a2-v161/REVISION.md` were made by recorded write/edit in this session; generated files were copied from the run output, never hand-written.
+
+- **Runs:** exit 0, stdout `token radar v6 OK — rows 198`, cross-check max diff `0.0e+0`.
+- **H3 exact (tolerance 0):** rank614 blind meanAUC `0.8388158728461473`, Brier `0.1513815436979765`; WF pooledAUC `0.7314253779634096`, Brier `0.24251061757858908`. all758 blind `0.7554878576209243` / WF `0.6830765753889035`. Odds model, ranking and bootstrap untouched.
+- **Farm v1.6.1:** FARM **96** / MARGINAL **42** / SKIP **60** (bars $25/$0 per active hour, $10,000 cap, 12 weeks, T-bill carry $92.31). Net/h range −$23.72 to +$175.87, median +$23.52. All rows `capital_usd = 10000`, `carry_usd = 92.31`; verdict prefixes `Verdict: <label> — ` on all 198 rows; `net = drop − fees − carry` and `net/h = net / active_hours` hold on all rows; steps 8–9 per row.
+- **Sensitivity (computed, not typed):** old $5,000 basis FARM 32 / THIN 41 / SKIP 125; re-base $8/h bar FARM 121 / MARGINAL 17 / SKIP 60; re-base $25/h bar (board) FARM 96 / MARGINAL 42 / SKIP 60. (Old-basis THIN is 41, not the A2 package's 39, because active hours now include the 1.0h universal time.)
+- **Placebo (H7):** mean AUC `0.5270370083672214`, mean Brier `0.22103716990383787`, verdict `rejected`. Per-rep AUC: 0.4346, 0.5694, 0.5517, 0.6087, 0.7528, 0.6361, 0.4154, 0.4678, 0.2431, 0.5908.
+- **Board/ledger/dossier:** 198 rows, watchlist 40/40, ledger 758 = 198 + 416 + 144; rank 1 bittensor-dtao odds 0.613 (MARGINAL $12.02/h — top-EV rows are not FARM under the re-base; see `REVISION.md`); dossier text 65,475 / 65,536 B, contains `sensitivity`, `placebo`, `T-bill`, `carry`; dossier images are the re-rendered v161 screenshots (board/detail/model).
+- **Determinism:** second run to a fresh output dir from the same scratch copy — `board.json` and `ledger.json` byte-identical to run 1, dossier text identical; dossier `images` differ only by the re-rendered screenshots (expected — run 1 was built from the A2 renders, run 2 from the v161 renders). `board.json`, `dossier.json`, `ledger.json`, `validation.json` byte-identical to the package copies.
+- **Gatecheck 20/20:** new `gatecheck.py` at the package root (16 adapted A2 checks + 4 new: placebo, farm_sensitivity, recomputed_198, generated_files) — **20/20 PASS** on the package and on the eval copy (where `dashboard/radar-data.js` exists, so meta.placebo / meta.farmSensitivity were verified equal to validation.json directly). Full log in `gatecheck-report.md`.
+- **Feature test 18/18:** `feature-test-a2.py` (updated: pills 96/42/60, plan cap $10,000, horizon weeks, strip 8 PASS) against the generated dashboard — **18/18 PASS** (16 numbered features + chip-filter check + console check), zero console errors. Report in `evidence/feature-test/feature-test-report.json`.
+- **Screenshots re-rendered:** `shots-a2.py` (third shot now the Model tab, `model.png`, replacing `filtered.png`) from the generated dashboard — board/detail/model, 1440×900, ≤512 KiB each, zero console errors; visually checked (farm shortlist + board reading sentence present, 8 PASS strip, no fragility row / interval bar in frame 1). See `REVISION.md` § "Bukti".
+- **Dashboard (cover lessons, seq 9709):** `dashboard/app.js` + `app.css` — Farm now shortlist (top 5 FARM by net/h) in the farm panel and one board-reading sentence above the board table; dead `.farmlabel.thin` CSS removed. See `REVISION.md` § "Pelajaran cover dari analisis selisih Yuri (seq 9709)".
+- **Package hygiene:** no `dashboard/radar-data.js`, no `work/validation.json` in the package (both generated).
+- **Changed in round 3:** `main.ts` (sha256 `1b7e304314e779c184891f0019db904cd1bc4efec304d3357be9e5b055d152a4`, 1,365 lines; was `e93ebaeb…`, 1,260 lines), `dashboard/methodology.md`, `board.json`, `ledger.json`, `dossier.json`, `validation.json` (root copies), `README.md`, `READINESS.md` (this file), added `work/rebuild-a2-v161/REVISION.md`. `REBUILD.md` and `vendor/makefun-board.ts` NOT changed. Full file list + sha256: `REVISION.md`.
 
 ## What was verified (round 2 — JSONs absent, run from scratch)
 
@@ -141,8 +161,9 @@ Full file list + sha256: `REBUILD.md`.
 
 ## What is still missing
 
-1. **thinking_priced** — usage rows attach (parent's step).
-2. Final bundle + repo upload + submit — parent's steps; quota
-   still can_submit FALSE (5/5) on the Meguri account. Re-deposit
-   deadline 12 Des 2026 22:00 WIB; bounty deadline 14 Des 2026
-   17:00 WIB.
+1. **H9 duels on the v161 cover** — not run (parent/coordinator step); the A2 cover's H9 evidence does not transfer after the farm re-base.
+2. **Gatecheck re-run** — DONE in this task: `gatecheck.py` **20/20 PASS** (package + eval copy); log in `gatecheck-report.md`.
+3. **Feature test re-run** — DONE in this task: `feature-test-a2.py` **18/18 PASS**, zero console errors; report in `evidence/feature-test/feature-test-report.json`.
+4. **Screenshots re-render** — DONE in this task: `shots-a2.py` re-rendered board/detail/model from the v161 dashboard; visually checked (see `REVISION.md` § "Bukti").
+5. **thinking_priced** — usage rows attach (parent's step).
+6. Final bundle + repo upload + submit — parent's steps; quota still can_submit FALSE (5/5) on the Meguri account. Re-deposit deadline 12 Des 2026 22:00 WIB; bounty deadline 14 Des 2026 17:00 WIB.

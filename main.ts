@@ -55,33 +55,40 @@ const IMAGE_NAME = /^[A-Za-z0-9_][A-Za-z0-9._-]{0,127}$/;
 
 // ---------- cover evidence (v7 density redesign, 10 Dec 2026) ----------
 //
+// Farm re-base v1.6.1 (gate v1.6.1, Yua verdict seq 9691 on the A2
+// deposit): the farm is a SERIOUS single-protocol farm, not a starter
+// position. Every row deploys FARM_CAP_USD = $10,000 for
+// FARM_HORIZON_WEEKS = 12 weeks. Holding $10,000 in a protocol for 12
+// weeks forgoes the risk-free return, so the plan charges T-bill carry
+// at TBILL_RATE = 4.0%/yr on the deployed capital:
+//   carry_usd = 10000 * 0.04 * (12/52) = $92.31 (computed in code)
 // Net of fees per row: a farmer who deposits `capital` into a protocol
 // holds capital/TVL of it. IF the protocol launches a token worth the
 // fitted implied value, the farmer's pro-rata share of that value is
 // implied * capital / TVL; we assume DROP_SHARE of the implied value
 // reaches farmers pro-rata (the rest is team, investors, treasury —
 // a stated assumption, see methodology.md), so:
-//   drop_usd = implied_value_usd * capital_usd / tvl_usd * DROP_SHARE
-//   fees_usd = gas + $5 slippage to run the farm plan (the cost model
-//   already in buildFarmPlan)
-//   net_usd  = drop_usd - fees_usd
-// The board's Net column shows net_usd; the dashboard's plan-cap and
-// drop-share controls rescale drop_usd live (fees do not move with cap).
-// No new model: implied value, odds, capital and fees are unchanged.
-//
-// The plan cap for the Net column is PLAN_CAP_USD, not the row's own
-// starter capital: at a $150 starter the drop is ~$0.50 and the flat
-// $5 slippage allowance dominates every row, so the Net column would
-// be all-negative and discriminate nothing. At a $1,000 plan — a
-// serious single-protocol farm, the size at which the expected drop
-// covers the fixed slippage allowance — FARM rows go net-positive
-// and SKIP rows stay net-negative, which is exactly what the column
-// is for. The farm plans themselves keep their $50–$250 starter
-// positions (the minimum to register real usage); methodology.md
-// states both numbers. The controls rescale the Net column to any
-// plan size, so the assumption is inspectable, not hidden.
+//   drop_usd  = expected_value * (10000 / tvl) * DROP_SHARE
+//               (expected value = implied value x odds, the board's
+//               displayed rank_score)
+//   fees_usd  = gas + $5 slippage to run the farm plan
+//   carry_usd = $92.31 T-bill carry on $10,000 over 12 weeks
+//   net_usd   = drop_usd - fees_usd - carry_usd
+//   active_hours = playbook step time + the 3 universal steps' time
+//               (0.5 + 0.25 + 0.25 = 1.0h) + 1h if needs-check
+//   net_per_hour = net_usd / active_hours   (NET EARNINGS per active
+//               hour — not the cost per hour the old definition showed)
+// Farm labels (v1.6.1): FARM if net_per_hour >= $25/h, MARGINAL if
+// >= $0/h, else SKIP. There is no THIN label any more. The board's Net
+// column shows net_usd; the dashboard's plan-cap and drop-share
+// controls rescale drop_usd live (fees do not move with cap; carry
+// rescales with the cap). No new model: implied value, odds, capital
+// and fees are unchanged; only the farm definition moved.
 const DROP_SHARE = 0.10;
-const PLAN_CAP_USD = 1000;
+const FARM_CAP_USD = 10000;
+const FARM_HORIZON_WEEKS = 12;
+const TBILL_RATE = 0.04;
+const CARRY_USD = FARM_CAP_USD * TBILL_RATE * (FARM_HORIZON_WEEKS / 52);
 
 // Term-selection evidence, reproduced from the backtest scripts
 // (work/backtest.mjs LOO on the 107 comps; work/backtest5.mjs,
@@ -339,7 +346,7 @@ function fitLogit(X: number[][], y: number[], iters = 1200, lr = 0.5, lambda = 0
 
 interface A2Model { ctx: A2Context; featMean: number[]; featSd: number[]; beta: number[]; k: number; }
 
-function fitA2(train: Protocol[], asOf: Date, k = 6): A2Model {
+function fitA2(train: Protocol[], asOf: Date, k = 6, y?: number[]): A2Model {
   const ctx = a2Context(train, asOf);
   const raw = train.map((p) => a2Raw(p, ctx).slice(0, k));
   const featMean: number[] = [], featSd: number[] = [];
@@ -352,7 +359,11 @@ function fitA2(train: Protocol[], asOf: Date, k = 6): A2Model {
     const r = a2Raw(p, ctx).slice(0, k);
     return [1, ...r.map((v, j) => (featSd[j] === 0 ? 0 : (v - featMean[j]!) / featSd[j]!))];
   });
-  const beta = fitLogit(X, train.map(hasToken));
+  // y is the train labels; the default is the true labels. The placebo
+  // test (oddsPlacebo) passes shuffled labels here — everything else
+  // (features, standardisation, cat_rate context) is untouched, so the
+  // placebo measures exactly what the logit fit itself can learn.
+  const beta = fitLogit(X, y ?? train.map(hasToken));
   return { ctx, featMean, featSd, beta, k };
 }
 
@@ -577,6 +588,38 @@ function oddsLockedA(all: Protocol[], rank614Set: Set<string>, asOf: Date, snapT
   return { rank614: out.rank614!, all758: out.all758!, crossCheck: { maxDiff, pass: maxDiff <= 1e-3 }, blindSplitsSha: splitsSha, snapshotSha: snapSha, splits };
 }
 
+// ---- placebo (H7): does the A2 fit learn anything from noise? ----
+// For each of the 10 locked-(A) reps (gate universe rank614), shuffle
+// the TRAIN labels deterministically (Fisher-Yates with the fixed-seed
+// mulberry32, seed 20261210 + rep, rep 1-10), fit A2 on the shuffled
+// labels, and score the test set against the TRUE test labels. If the
+// features carried no signal the mean AUC is ~0.5; a placebo AUC near
+// the real 0.8388 would mean the fit is memorising the split, not
+// learning launch propensity. Verdict 'rejected' when meanAUC < 0.83
+// (the gate bar): the placebo is rejected as an explanation of the
+// real result. The fit path is identical to oddsLockedA — same splits,
+// same k = 6, same fitA2 — only the labels are shuffled.
+function oddsPlacebo(all: Protocol[], rank614Set: Set<string>, asOf: Date, splits: OddsLockedA['splits']): { meanAUC: number; meanBrier: number; perRep: { rep: number; auc: number; brier: number }[]; verdict: string } {
+  const bySlug = new Map(all.map((p) => [p.slug, p]));
+  const perRep = splits.repetitions.map((r) => {
+    const train = r.train.filter((s) => rank614Set.has(s)).map((s) => bySlug.get(s)!);
+    const test = r.test.filter((s) => rank614Set.has(s)).map((s) => bySlug.get(s)!);
+    const rng = mulberry32(20261210 + r.rep);
+    const y = train.map(hasToken);
+    for (let i = y.length - 1; i > 0; i--) {
+      const j = Math.floor(rng() * (i + 1));
+      [y[i], y[j]] = [y[j]!, y[i]!];
+    }
+    const model = fitA2(train, asOf, 6, y);
+    const scores = test.map((p) => predictA2(model, p));
+    const labels = test.map(hasToken);
+    return { rep: r.rep, auc: auc(scores, labels), brier: brier(scores, labels) };
+  });
+  const meanAUC = mean(perRep.map((x) => x.auc));
+  const meanBrier = mean(perRep.map((x) => x.brier));
+  return { meanAUC, meanBrier, perRep, verdict: meanAUC < 0.83 ? 'rejected' : 'not-rejected' };
+}
+
 // Odds term table (A2): one row per feature added, in A2_FEATURES order,
 // mean AUC/Brier over the 10 locked-(A) test reps (gate universe
 // rank614). Verdict: first row is the baseline; a row is kept when it
@@ -664,12 +707,6 @@ const DEFAULT_GAS: [number, number, number] = [0.1, 0.5, 2.0];
 
 function gasFor(chain: string): [number, number, number] {
   return CHAIN_GAS[chain] ?? DEFAULT_GAS;
-}
-function capitalFor(tvl: number): number {
-  if (tvl < 100_000_000) return 50;
-  if (tvl < 1_000_000_000) return 100;
-  if (tvl < 5_000_000_000) return 150;
-  return 250;
 }
 function primaryChain(p: Protocol): string {
   return p.chains[0] ?? 'Ethereum';
@@ -820,11 +857,14 @@ const PLAYBOOK_RISKS: Record<string, string[]> = {
   other: ['Smart-contract risk in the product', 'The protocol may never launch a token'],
 };
 
-function buildFarmPlan(p: Protocol, asOf: Date, confidence: string, odds: number, valueMid: number): { steps: string[]; plan: FarmPlan; verdict: string; farmLabel: string; netPerHour: number; gasNet: number; capital: number } {
+function buildFarmPlan(p: Protocol, asOf: Date, confidence: string, odds: number, valueMid: number, expectedValue: number): { steps: string[]; plan: FarmPlan; verdict: string; farmLabel: string; netPerHour: number; gasNet: number; capital: number; dropUsd: number; netUsd: number; carryUsd: number; activeHours: number } {
   const chain = primaryChain(p);
   const chain2 = p.chains[1] ?? p.chains[0] ?? chain;
   const gas = gasFor(chain);
-  const capital = capitalFor(p.tvl_usd);
+  // Farm re-base v1.6.1: EVERY row deploys the same $10,000 — no more
+  // $50-$250 starter tiers (capitalFor deleted). The step text still
+  // shows {capital} = $10,000, so the plan reads as one serious farm.
+  const capital = FARM_CAP_USD;
   const fill = (t: string): string => t
     .replaceAll('{name}', p.name)
     .replaceAll('{chain}', chain)
@@ -851,31 +891,40 @@ function buildFarmPlan(p: Protocol, asOf: Date, confidence: string, odds: number
   // H6 (Yua seq 9556/9560, Yuko seq 9557): 8-10 costed steps per row.
   // The 5 playbook steps above are the product work; these 3 universal
   // steps are the same for every row — re-verification, a weekly ledger,
-  // and a pre-committed exit rule — each with its own cost/time tail.
-  // They add no gas transaction and no active-hour change to the
-  // net-per-hour figure (the frozen cost model is untouched); they are
-  // $0-cost time, so the farm label rule is unchanged. 5 playbook + 3
-  // universal = 8 steps (9 for needs-check rows, which add the verify
-  // step first) — inside the 8-10 gate.
+  // and a pre-committed exit rule. They add no gas transaction (they
+  // are off-chain checks, $0 gas), BUT v1.6.1 counts their time in the
+  // denominator (Yua verdict point 7): 30 min + 15 min + 15 min = 1.0h
+  // of active hours. 5 playbook + 3 universal = 8 steps (9 for
+  // needs-check rows, which add the verify step first) — inside the
+  // 8-10 gate.
   const UNIVERSAL_STEPS: string[] = [
     'Re-verify in 24 hours: open {name} on {chain} again tomorrow and confirm your position and the protocol\u2019s TVL are still there \u2014 a farm that only exists for one day is not a farm. Cost: $0. Time: 30 minutes.',
     'Keep a weekly ledger: once a week, write down the TVL, your position size and the gas you spent on {name} so you can prove the farm cost less than it could pay. Cost: $0. Time: 15 minutes a week.',
     'Set the exit rule now: if {name}\u2019s TVL falls 30% from today, or a token launches and the drop is claimed, close the position within 24 hours; if no token appears within 14 days of the announced window, re-price the farm before spending more. Cost: $0. Time: 15 minutes a week.',
   ];
   for (const t of UNIVERSAL_STEPS) steps.push(fill(t));
+  activeHours += 0.5 + 0.25 + 0.25; // universal steps: 30 + 15 + 15 min
   const lo = Math.round(capital + gasTx * gas[0]!);
   const hi = Math.round(capital + gasTx * gas[2]! + 5);
   const gasNet = gasTx * gas[1]! + 5;
-  const netPerHour = activeHours > 0 ? gasNet / activeHours : gasNet;
+  // Farm re-base v1.6.1 economics (see the header comment): the drop is
+  // the expected value's pro-rata share at the $10,000 cap, fees are
+  // gas + $5 slippage, carry is the T-bill opportunity cost of parking
+  // $10,000 for 12 weeks. net_per_hour is NET EARNINGS per active
+  // hour — the old definition showed gasNet/activeHours, i.e. the
+  // COST per hour, which is why the old FARM bar was $3/h.
+  const dropUsd = expectedValue * (FARM_CAP_USD / p.tvl_usd) * DROP_SHARE;
+  const carryUsd = CARRY_USD;
+  const netUsd = dropUsd - gasNet - carryUsd;
+  const netPerHour = activeHours > 0 ? netUsd / activeHours : netUsd;
   const oddsBand = odds >= 0.6 ? 'strong candidate — the model gives this launch better-than-even odds'
     : odds >= 0.4 ? 'worth farming — the model gives this launch near-even odds'
       : 'farm only if it is cheap for you — the model gives this launch below-even odds';
-  // Explicit farm label (odds AND cost — a strong-odds row on expensive
-  // Ethereum gas is THIN, not FARM). FARM: odds >= 0.6 and net <= $3/h.
-  // THIN: odds >= 0.4 and net <= $5/h. SKIP: everything else.
-  const farmLabel = odds >= 0.6 && netPerHour <= 3 ? 'FARM'
-    : odds >= 0.4 && netPerHour <= 5 ? 'THIN' : 'SKIP';
-  const verdict = `Verdict: ${farmLabel} — about $${netPerHour.toFixed(2)} net per active hour (gas + slippage; your $${capital} position capital stays yours). ${oddsBand}.`;
+  // Farm labels v1.6.1 (net earnings per active hour): FARM >= $25/h,
+  // MARGINAL >= $0/h, else SKIP. THIN is deleted.
+  const farmLabel = netPerHour >= 25 ? 'FARM'
+    : netPerHour >= 0 ? 'MARGINAL' : 'SKIP';
+  const verdict = `Verdict: ${farmLabel} — about $${netPerHour.toFixed(2)} net per active hour (expected drop $${dropUsd.toFixed(2)} − gas $${gasNet.toFixed(2)} − T-bill carry $${carryUsd.toFixed(2)} on $10,000 over 12 weeks; your $10,000 position capital stays yours). ${oddsBand}.`;
   const effort = gas[1]! <= 0.05 ? 'low' : gas[1]! <= 0.5 ? 'medium' : 'high';
   const plan: FarmPlan = {
     playbook: family,
@@ -885,7 +934,7 @@ function buildFarmPlan(p: Protocol, asOf: Date, confidence: string, odds: number
     risks: PLAYBOOK_RISKS[family]!,
     why_this_protocol: `${p.name} records no token, holds ${usdShort(p.tvl_usd)} TVL on ${chain}, is ${growthWord(p)}, and is ${ageWord(p, asOf)} — the model values it at ${usdShort(valueMid)} before odds.`,
   };
-  return { steps, plan, verdict, farmLabel, netPerHour, gasNet, capital };
+  return { steps, plan, verdict, farmLabel, netPerHour, gasNet, capital, dropUsd, netUsd, carryUsd, activeHours };
 }
 
 // ---------- board assembly ----------
@@ -898,11 +947,24 @@ interface BoardRow {
   odds: number; rank_score: number; likelihood: number; ease: number;
   confidence: string; peer_level: string;
   comparables: { slug: string; name: string; multiple: number; tvl_usd: number; mcap_usd: number }[];
-  flags: string[]; rank_p25: number; rank_p75: number;
+  flags: string[]; rank_p25: number; rank_p75: number; rank_p10: number; rank_p90: number;
   farm_steps: string[]; farm_plan: FarmPlan; farm_verdict: string;
   farm_label: string; net_per_hour: number;
   capital_usd: number; fees_usd: number; drop_usd: number; net_usd: number;
+  active_hours: number; carry_usd: number;
   model: { formula: string };
+}
+
+interface FarmSensitivity {
+  oldBasis5000: { capUsd: number; carryUsd: number; rule: string; counts: { FARM: number; THIN: number; SKIP: number } };
+  rebaseBar8: { capUsd: number; carryUsd: number; rule: string; counts: { FARM: number; MARGINAL: number; SKIP: number } };
+  rebaseBar25: { capUsd: number; carryUsd: number; rule: string; counts: { FARM: number; MARGINAL: number; SKIP: number } };
+}
+
+interface PlaceboResult {
+  meanAUC: number; meanBrier: number;
+  perRep: { rep: number; auc: number; brier: number }[];
+  verdict: string;
 }
 
 interface Validation {
@@ -916,6 +978,8 @@ interface Validation {
   };
   valueBeta: number[]; oddsBeta: number[];
   oddsLockedA: { rank614: LockedAResult; all758: LockedAResult; crossCheck: { maxDiff: number; pass: boolean } };
+  farmSensitivity: FarmSensitivity;
+  placebo: PlaceboResult;
   bootstrapB: number;
 }
 
@@ -1000,6 +1064,7 @@ function main(): void {
   const twoSplitO = oddsTwoSplit(snap.protocols, asOf);
   const walkForwardO = oddsWalkForward(snap.protocols, asOf);
   const lockedA = oddsLockedA(snap.protocols, rank614Set, asOf, snapText);
+  const placebo = oddsPlacebo(snap.protocols, rank614Set, asOf, lockedA.splits);
   const oddsTermsA2 = a2PrefixTerms(snap.protocols, rank614Set, asOf, lockedA.splits);
 
   // 4. Score every kept row.
@@ -1045,7 +1110,7 @@ function main(): void {
     let value = Math.max(1, Math.round(s.expected));
     if (value >= prevValue) value = prevValue - 1; // strictly decreasing
     prevValue = value;
-    const { steps, plan, verdict, farmLabel, netPerHour, gasNet, capital } = buildFarmPlan(s.p, asOf, s.confidence, s.odds, s.implied);
+    const { steps, plan, verdict, farmLabel, netPerHour, gasNet, capital, dropUsd, netUsd, carryUsd, activeHours } = buildFarmPlan(s.p, asOf, s.confidence, s.odds, s.implied, value);
     for (const st of steps) {
       if (st.length < 20 || st.length > 600) throw new Error(`farm step length ${st.length} for ${s.p.slug} — must be 20–600 chars`);
     }
@@ -1058,11 +1123,9 @@ function main(): void {
     const ranks = [...rankSamples[i]!].sort((a, b) => a - b);
     const ease = plan.effort === 'low' ? 5 : plan.effort === 'medium' ? 3 : 2;
     const age = ageDays(s.p, asOf);
-    // Net of fees at the default $1,000 plan and the stated 10%
-    // drop share (see DROP_SHARE / PLAN_CAP_USD). Uses the displayed
-    // expected value.
-    const dropUsd = value * (PLAN_CAP_USD / s.p.tvl_usd) * DROP_SHARE;
-    const netUsd = dropUsd - gasNet;
+    // Net of fees + T-bill carry at the $10,000 farm (v1.6.1): drop,
+    // fees and carry are computed in buildFarmPlan from the displayed
+    // expected value (see DROP_SHARE / FARM_CAP_USD / CARRY_USD).
     const row: BoardRow = {
       rank: i + 1,
       slug: s.p.slug,
@@ -1088,6 +1151,8 @@ function main(): void {
       flags,
       rank_p25: quantile(ranks, 0.25),
       rank_p75: quantile(ranks, 0.75),
+      rank_p10: quantile(ranks, 0.10),
+      rank_p90: quantile(ranks, 0.90),
       farm_steps: steps,
       farm_plan: plan,
       farm_verdict: verdict,
@@ -1097,6 +1162,8 @@ function main(): void {
       fees_usd: Math.round(gasNet * 100) / 100,
       drop_usd: Math.round(dropUsd * 100) / 100,
       net_usd: Math.round(netUsd * 100) / 100,
+      active_hours: activeHours,
+      carry_usd: Math.round(carryUsd * 100) / 100,
       model: {
         formula: `log10(mcap) = ${valueFit.beta[0]!.toFixed(3)} + ${valueFit.beta[1]!.toFixed(3)}*log10(TVL) + ${valueFit.beta[2]!.toFixed(3)}*log10(1+age_days); odds = A2 logit (log TVL, growth, cat_rate, versioned, age + age^2; no name keywords); expected = implied x odds`,
       },
@@ -1120,9 +1187,38 @@ function main(): void {
   };
   const farmLabelCounts = {
     FARM: rows.filter((r) => r.farm_label === 'FARM').length,
-    THIN: rows.filter((r) => r.farm_label === 'THIN').length,
+    MARGINAL: rows.filter((r) => r.farm_label === 'MARGINAL').length,
     SKIP: rows.filter((r) => r.farm_label === 'SKIP').length,
   };
+
+  // Farm sensitivity (v1.6.1): the same 198 rows re-labelled under three
+  // definitions, computed here from the row data — never typed by hand.
+  // (A) oldBasis5000: the OLD rule (cap $5,000, no carry, FARM = odds
+  // >= 0.6 & cost/h <= $3, THIN = odds >= 0.4 & cost/h <= $5, where
+  // cost/h = fees/active hours — the old netPerHour was a COST per
+  // hour, not net earnings). The drop at $5,000 is half the $10,000
+  // drop, but the old label never used the drop at all.
+  // (B) rebaseBar8: the NEW economics (cap $10,000 + $92.31 carry,
+  // net/h = (drop - fees - carry)/hours) with a LOWER bar, $8/h.
+  // (C) rebaseBar25: the board's actual labels (new economics, $25/h).
+  const farmSensitivity: FarmSensitivity = (() => {
+    const oldCounts = { FARM: 0, THIN: 0, SKIP: 0 };
+    const bar8Counts = { FARM: 0, MARGINAL: 0, SKIP: 0 };
+    for (const r of rows) {
+      const costPerHour = r.fees_usd / r.active_hours;
+      const oldLabel = r.odds >= 0.6 && costPerHour <= 3 ? 'FARM'
+        : r.odds >= 0.4 && costPerHour <= 5 ? 'THIN' : 'SKIP';
+      oldCounts[oldLabel]++;
+      const net8 = (r.drop_usd - r.fees_usd - CARRY_USD) / r.active_hours;
+      const bar8Label = net8 >= 8 ? 'FARM' : net8 >= 0 ? 'MARGINAL' : 'SKIP';
+      bar8Counts[bar8Label]++;
+    }
+    return {
+      oldBasis5000: { capUsd: 5000, carryUsd: 0, rule: 'FARM: odds>=0.6 & cost/h<=3; THIN: odds>=0.4 & cost/h<=5 (cost/h = fees/active hours, no carry, drop not used)', counts: oldCounts },
+      rebaseBar8: { capUsd: 10000, carryUsd: CARRY_USD, rule: 'FARM: net/h>=8; MARGINAL: net/h>=0; net/h = (drop-fees-carry)/active hours', counts: bar8Counts },
+      rebaseBar25: { capUsd: 10000, carryUsd: CARRY_USD, rule: 'FARM: net/h>=25; MARGINAL: net/h>=0 (board labels)', counts: { ...farmLabelCounts } },
+    };
+  })();
   if (ledger.ranked.length !== 198 || ledger.live_token.length + ledger.set_aside.length + ledger.ranked.length !== snap.protocols.length) {
     process.stderr.write(`token radar v6: ledger does not reconcile — ranked ${ledger.ranked.length}, live ${ledger.live_token.length}, set-aside ${ledger.set_aside.length}, accounted ${snap.protocols.length}\n`);
     process.exit(1);
@@ -1176,7 +1272,13 @@ function main(): void {
     },
     oddsWalkForward: walkForwardO,
     dropShare: DROP_SHARE,
-    planCapUsd: PLAN_CAP_USD,
+    planCapUsd: FARM_CAP_USD,
+    farmCapitalUsd: FARM_CAP_USD,
+    farmHorizonWeeks: FARM_HORIZON_WEEKS,
+    tbillRate: TBILL_RATE,
+    carryUsd: CARRY_USD,
+    farmSensitivity,
+    placebo,
     valueTerms: VALUE_TERMS,
     oddsTerms: oddsTermsA2,
     bootstrapB: B,
@@ -1235,6 +1337,8 @@ function main(): void {
     oddsTwoSplit: twoSplitO,
     oddsWalkForward: walkForwardO,
     oddsLockedA: { rank614: lockedA.rank614, all758: lockedA.all758, crossCheck: lockedA.crossCheck },
+    farmSensitivity,
+    placebo,
     valueBeta: valueFit.beta,
     oddsBeta,
     bootstrapB: B,
@@ -1251,6 +1355,9 @@ function main(): void {
     `  odds two-split: AUC ${twoSplitO.ab.auc.toFixed(3)} / ${twoSplitO.ba.auc.toFixed(3)} Brier ${twoSplitO.ab.brier.toFixed(3)} / ${twoSplitO.ba.brier.toFixed(3)}\n` +
     `  odds locked-(A) rank614: blind AUC ${lockedA.rank614.blind.meanAUC.toFixed(4)} ± ${lockedA.rank614.blind.sdPopAUC.toFixed(4)} [${lockedA.rank614.blind.minAUC.toFixed(4)}–${lockedA.rank614.blind.maxAUC.toFixed(4)}] Brier ${lockedA.rank614.blind.meanBrier.toFixed(4)} | WF pooled ${lockedA.rank614.wf.pooledAUC.toFixed(4)} Brier ${lockedA.rank614.wf.pooledBrier.toFixed(4)} (cross-check max diff ${lockedA.crossCheck.maxDiff.toExponential(1)})\n` +
     `  odds locked-(A) all758 (transparency): blind AUC ${lockedA.all758.blind.meanAUC.toFixed(4)} Brier ${lockedA.all758.blind.meanBrier.toFixed(4)} | WF pooled ${lockedA.all758.wf.pooledAUC.toFixed(4)} Brier ${lockedA.all758.wf.pooledBrier.toFixed(4)}\n` +
+    `  placebo (H7, shuffled train labels, rank614): mean AUC ${placebo.meanAUC.toFixed(4)} Brier ${placebo.meanBrier.toFixed(4)} — ${placebo.verdict} (per-rep AUC ${placebo.perRep.map((x) => x.auc.toFixed(3)).join(', ')})\n` +
+    `  farm v1.6.1 ($10,000 / 12 wks / carry $${CARRY_USD.toFixed(2)}): FARM ${farmLabelCounts.FARM} / MARGINAL ${farmLabelCounts.MARGINAL} / SKIP ${farmLabelCounts.SKIP}\n` +
+    `  farm sensitivity: old $5,000 basis FARM ${farmSensitivity.oldBasis5000.counts.FARM} / THIN ${farmSensitivity.oldBasis5000.counts.THIN} / SKIP ${farmSensitivity.oldBasis5000.counts.SKIP} | re-base $8/h bar FARM ${farmSensitivity.rebaseBar8.counts.FARM} / MARGINAL ${farmSensitivity.rebaseBar8.counts.MARGINAL} / SKIP ${farmSensitivity.rebaseBar8.counts.SKIP} | re-base $25/h bar FARM ${farmSensitivity.rebaseBar25.counts.FARM} / MARGINAL ${farmSensitivity.rebaseBar25.counts.MARGINAL} / SKIP ${farmSensitivity.rebaseBar25.counts.SKIP}\n` +
     `  value beta: [${valueFit.beta.map((b) => b.toFixed(3)).join(', ')}]\n` +
     `  rank 1: ${top.slug} expected ${usdShort(top.implied_value_usd)} odds ${top.odds} (P25–P75 rank ${top.rank_p25}–${top.rank_p75})\n` +
     `  board.json ${join(out, 'board.json')} | dashboard ${outDash} | dossier ${shots.length >= 3 ? 'built' : 'SKIPPED (need 3 screenshots)'}\n`,

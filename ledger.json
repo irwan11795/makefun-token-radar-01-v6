@@ -1,0 +1,1200 @@
+{
+  "as_of": "2026-11-14",
+  "accounted": 758,
+  "ranked": [
+    "bittensor-dtao",
+    "usdd",
+    "veda",
+    "defi-saver-asset-management",
+    "lightning-network",
+    "polymarket-international",
+    "figure-markets-prime",
+    "cian-yield-layer",
+    "b14g",
+    "bitfi-basis",
+    "curvance",
+    "steakhouse-financial",
+    "symbiotic",
+    "tydro",
+    "onre",
+    "opentrade",
+    "sentora-curator",
+    "plume-vaults",
+    "hive-protocol",
+    "loopscale-lending",
+    "circle-gateway",
+    "lofty",
+    "r25",
+    "upshift",
+    "current",
+    "theo-network-thusd",
+    "project-0",
+    "gauntlet",
+    "nado-spot",
+    "noble",
+    "flux-finance",
+    "axis",
+    "doppler-finance",
+    "tori-finance",
+    "valos",
+    "extended-perps",
+    "infinifi",
+    "figure-markets-exchange",
+    "ember",
+    "mystic-finance-lending",
+    "yuzu-money",
+    "project-x",
+    "arrakis-modular",
+    "mellow-core",
+    "marginfi-lending",
+    "templar-lending",
+    "xrpl-dex",
+    "saturn",
+    "bisonfi",
+    "reti-pooling",
+    "nonce-capital",
+    "mezo-earn",
+    "origami-finance",
+    "firelight",
+    "anemoy-capital",
+    "stellar-defi-hub",
+    "lagoon",
+    "exponent-yield-exchange",
+    "plasma-one",
+    "arcus-perps",
+    "communityv3",
+    "3f",
+    "native-credit-pool",
+    "vfat.io",
+    "vishwa",
+    "drakewell",
+    "noon",
+    "aegis-yusd",
+    "fira",
+    "manta-cedefi",
+    "avant-avusd",
+    "azverse-perps",
+    "set-protocol",
+    "zoo-finance",
+    "tempo-stablecoin-dex",
+    "agni-finance",
+    "lulo",
+    "ipor-fusion",
+    "tessera-v",
+    "hylo-protocol",
+    "bitlayer-ybtc-family",
+    "stellar-dex",
+    "fstswap",
+    "apex-omni",
+    "vena-finance",
+    "usdcx",
+    "steer-protocol",
+    "rocksolid-network",
+    "vesu",
+    "chain-fusion",
+    "bend",
+    "rif-on-chain",
+    "hyperbeat-earn",
+    "icarus-cl",
+    "k3-capital",
+    "defindex",
+    "valantis-sthype-restaking",
+    "byreal",
+    "adrastea-validator",
+    "hyperithm",
+    "katana-dex",
+    "stellar-amm",
+    "temple",
+    "syncswap",
+    "bucket-cdp",
+    "rockawayx",
+    "decibel",
+    "liminal-basis",
+    "felix-cdp",
+    "metalx-swap",
+    "kava-mint",
+    "solv-strategies",
+    "clearstar",
+    "strata-markets",
+    "gmx-solana",
+    "granite",
+    "goonfi",
+    "exponent-risk-tranching",
+    "swan-dao",
+    "phoenix-perp",
+    "syntropia",
+    "risex",
+    "fluxion-network",
+    "yieldfi",
+    "growihf",
+    "abstract",
+    "strato-cdp",
+    "sygnum-fiusd-liquidity-fund",
+    "estate-protocol",
+    "bouncebit-prime",
+    "xion-finance",
+    "katana-pre-launch",
+    "snuggle",
+    "binaryx-platform",
+    "nucleus",
+    "goose",
+    "d2-finance",
+    "paimon",
+    "reya-perps",
+    "qearn",
+    "makina",
+    "superearn",
+    "bima-cdp",
+    "avant-aveth",
+    "btcfi-cdp",
+    "neutral-trade",
+    "plasma-saving-vaults",
+    "felix-vaults",
+    "stablehodl",
+    "mezzanine",
+    "predict-fun",
+    "aftermath-aflp",
+    "flying-tulip-ftusd",
+    "antarctic",
+    "subfrost",
+    "ultrayield-vaults",
+    "keyrock",
+    "re7-labs",
+    "boros",
+    "agua",
+    "hertzflow",
+    "tulipa-capital",
+    "vault-street",
+    "galaxy-curation",
+    "manifest-trade",
+    "defa-by-invoicemate",
+    "bulk",
+    "armitage-by-wintermute",
+    "turboflow-perps",
+    "exponent-strategy-vaults",
+    "flowdesk",
+    "3jane-lending",
+    "perena-vaults",
+    "ultrayield-curator",
+    "shift-defi",
+    "gami-labs",
+    "t3tris-finance",
+    "y10k-capital",
+    "9summits",
+    "nemo-trading",
+    "syntetika",
+    "waterline",
+    "hakutora",
+    "mev-capital",
+    "sharpbyte-capital",
+    "tau-labs",
+    "nuva",
+    "block-analitica",
+    "gamma-research",
+    "monarq",
+    "pangolins",
+    "anthias-labs",
+    "damm-capital",
+    "theo-network-thbill",
+    "loopscale-curation",
+    "alphagrowth",
+    "monolith-market",
+    "august-digital"
+  ],
+  "live_token": [
+    "aave-horizon-rwa",
+    "aave-v1",
+    "aave-v2",
+    "aave-v3",
+    "aave-v4",
+    "across",
+    "acryptos",
+    "adi-bridge",
+    "aero-basic",
+    "aero-slipstream",
+    "aerodrome-ignition",
+    "aerodrome-slipstream",
+    "aerodrome-v1",
+    "aevo-perps",
+    "ailayer-farm",
+    "alchemix-v3",
+    "alpaca-finance-2.0",
+    "alpaca-leveraged-yield-farming",
+    "ankr",
+    "anvil",
+    "ao-bridge",
+    "apeswap-amm",
+    "api3",
+    "aquarius-stellar",
+    "arbitrum-bridge",
+    "arbitrum-nova-bridge",
+    "arcadia-v2",
+    "astar-dapps-staking",
+    "aster-asbnb",
+    "aster-usdf",
+    "aura",
+    "autofarm",
+    "autofinance",
+    "avalanche-core-bridge",
+    "avalon-cedefi",
+    "avalon-superearn",
+    "axelar",
+    "b2-buzz",
+    "babylon-protocol",
+    "backpack",
+    "badger-dao",
+    "balancer-v2",
+    "balancer-v3",
+    "bancor-v2.1",
+    "bancor-v3",
+    "bedrock-unibtc",
+    "bedrock-unieth",
+    "beefy",
+    "belt-finance",
+    "benqi-lending",
+    "benqi-staked-avax",
+    "biconomy.com",
+    "bifi",
+    "bifrost-liquid-staking",
+    "binance-cex",
+    "bitkan",
+    "bitkub",
+    "bitway-earn",
+    "blazestake",
+    "blend-pools-v2",
+    "bluefin-spot",
+    "blur-bids",
+    "bonk-staked-sol",
+    "brickken",
+    "buzz-farming",
+    "cap",
+    "cbridge",
+    "cetus-clmm",
+    "chainflip-amm",
+    "chamber-vaults",
+    "chutes",
+    "clearpool-tpool",
+    "compound-v2",
+    "compound-v3",
+    "concentrator",
+    "concrete",
+    "connext",
+    "contango-v2",
+    "convex-finance",
+    "cooler-loans",
+    "cronos-zkevm-bridge",
+    "crvusd",
+    "curve-dex",
+    "curve-llamalend",
+    "curve-llamalend-v2",
+    "cvault-finance",
+    "deepbook-v3",
+    "deri-v4",
+    "derive-v3-options",
+    "dexalot-portfolio",
+    "dodo-amm",
+    "dolomite",
+    "drift-staked-sol",
+    "dxsale",
+    "dydx-v3",
+    "dydx-v4",
+    "edgex-bridge",
+    "eigencloud",
+    "ekubo",
+    "enzyme-finance",
+    "equilibria",
+    "ethena-usde",
+    "ethena-usdtb",
+    "ether.fi-liquid",
+    "ether.fi-stake",
+    "etherfi-borrowing-market",
+    "etherfi-cash-liquid",
+    "euler-v2",
+    "evaa-protocol",
+    "exactly",
+    "extra-finance-leverage-farming",
+    "fables",
+    "falcon-finance",
+    "flokifi-locker",
+    "fluid-dex",
+    "fluid-lending",
+    "fluid-lite",
+    "flying-tulip-lend",
+    "folks-finance-lending",
+    "frankencoin",
+    "frax",
+    "frax-ether",
+    "frax-swap",
+    "frax-usd",
+    "fraxlend",
+    "fraxtal",
+    "fuel-bridge",
+    "futarchy-amm",
+    "fx-protocol",
+    "gain",
+    "gains-network",
+    "gate",
+    "gate-us",
+    "gearbox",
+    "geth",
+    "glif",
+    "gmx-evm",
+    "goldfinger",
+    "goplus-locker-v3",
+    "gravity-bridge",
+    "grove-finance",
+    "grvt-bridge",
+    "haedal-lending-vault",
+    "haedal-protocol",
+    "harmonix-finance",
+    "harvest-finance",
+    "hatom-lending",
+    "hegic",
+    "hipo",
+    "huma",
+    "hydration-dex",
+    "hydration-lending",
+    "hydro-lending",
+    "hydro-lst",
+    "hyperlane",
+    "hyperlend-pooled",
+    "hyperliquid-bridge",
+    "hyperliquid-earn",
+    "hyperliquid-hlp",
+    "hyperliquid-spot-orderbook",
+    "hyperswap-v2",
+    "hyperswap-v3",
+    "ichi",
+    "idex-v1",
+    "immutable-zkevm",
+    "index-coop",
+    "infrared-finance",
+    "inverse-finance-firm",
+    "jito-liquid-staking",
+    "jito-restaking",
+    "joe-dex",
+    "juicebox-v1",
+    "jupiter-lend",
+    "jupiter-lend-dex",
+    "jupiter-perpetual-exchange",
+    "jupiter-staked-sol",
+    "jupusd",
+    "justcryptos",
+    "justlend-strx",
+    "justlend-v1",
+    "kaio",
+    "kamino-lend",
+    "kamino-liquidity",
+    "kava-lend",
+    "kelp",
+    "kinetic",
+    "kinetiq-earn",
+    "kinetiq-elysium-bridge",
+    "kinetiq-khype",
+    "kinetiq-kmhype",
+    "kodiak-islands",
+    "kodiak-v3",
+    "kpk",
+    "kyros",
+    "layerbank",
+    "layerzero-v2",
+    "lido",
+    "lighter-bridge",
+    "lighter-llp",
+    "lighter-robinhood-perps",
+    "linear-protocol",
+    "liquity-v1",
+    "liquity-v2",
+    "liqwid",
+    "lista-cdp",
+    "lista-dex",
+    "lista-lending",
+    "lista-liquid-staking",
+    "lombard-btc.b",
+    "lombard-lbtc",
+    "lombard-vaults",
+    "looped-hype",
+    "lorenzo-enzobtc",
+    "lorenzo-susd1+",
+    "m0",
+    "mansory",
+    "manta-pacific",
+    "mantle-bridge",
+    "maple",
+    "marinade-liquid-staking",
+    "marinade-native",
+    "marinade-select",
+    "mento-v2",
+    "merchant-moe-liquidity-book",
+    "merlins-seal",
+    "merlinswap",
+    "meta-pool-eth",
+    "meta-pool-near",
+    "metalx-lending",
+    "meteora-damm-v1",
+    "meteora-damm-v2",
+    "meteora-dlmm",
+    "meteora-vaults",
+    "meth-protocol",
+    "metis-bridge",
+    "metronome-synth",
+    "mexc",
+    "mezo-bridge",
+    "minswap-dex",
+    "moneyonchain",
+    "moonwell-lending",
+    "moonwell-vaults",
+    "morpheusai",
+    "morpho-blue",
+    "morpho-midnight",
+    "mstable-v2",
+    "multichain",
+    "mux-perps",
+    "navi-curator",
+    "navi-lending",
+    "near-bridge",
+    "near-intents",
+    "neopin-staking",
+    "nest-cl",
+    "nexo",
+    "nexus-mutual-insurance",
+    "obol",
+    "okx",
+    "optimism-bridge",
+    "orbit-bridge",
+    "orca-dex",
+    "orderly-bridge",
+    "origin-arm",
+    "origin-dollar",
+    "origin-ether",
+    "osmosis-dex",
+    "pancakeswap-amm",
+    "pancakeswap-amm-v3",
+    "pancakeswap-infinity",
+    "papertrade",
+    "paradex-bridge",
+    "pendle-loop",
+    "pendle-v2",
+    "pharaoh-dlmm",
+    "pharaoh-v3",
+    "phemex",
+    "piku-finance",
+    "pinksale",
+    "polygon-bridge",
+    "portal",
+    "probit-global",
+    "proxy",
+    "puffer-stake",
+    "pulsex-v1",
+    "pulsex-v2",
+    "pumpbtc",
+    "pumpswap",
+    "quickswap-dex",
+    "quickswap-v3",
+    "radpie",
+    "railgun",
+    "rain",
+    "ramses-cl-v2",
+    "raydium-amm",
+    "re",
+    "realms",
+    "realt-rmm-marketplace-v2",
+    "realt-tokens",
+    "renzo",
+    "reserve-protocol",
+    "reservoir-protocol",
+    "resolv-usr",
+    "resupply",
+    "rhea-dex",
+    "rhea-lend",
+    "river-omni-cdp",
+    "rnt-lend",
+    "rocket-pool",
+    "sanctum-infinity",
+    "sanctum-reserve",
+    "sanctum-validator-lsts",
+    "saphyre-v3",
+    "saucerswap-v1",
+    "saucerswap-v2",
+    "save",
+    "save-sol",
+    "scallop-lend",
+    "sdai",
+    "seamless-v2",
+    "serum",
+    "sierra-protocol",
+    "sky-lending",
+    "sky-money",
+    "sky-rwa",
+    "sodex-bridge",
+    "solayer-restaking",
+    "solomon-usdv",
+    "solstice",
+    "solv-basis-trading",
+    "solv-rwa",
+    "solvbtc",
+    "sosovalue-indexes",
+    "sovryn-dex",
+    "sovryn-zero",
+    "spark-liquidity-layer",
+    "spark-savings",
+    "sparkdex-v3.1",
+    "sparkdex-v4",
+    "sparklend",
+    "spectra-metavaults",
+    "spectra-v2",
+    "ssv-network",
+    "stader",
+    "stake-dao-yield",
+    "stake.link-liquid",
+    "stakestone-stone",
+    "stakewise-v3",
+    "stargate-v1",
+    "stargate-v2",
+    "starknet-bridge",
+    "ston.fi",
+    "streamflow",
+    "stusdt",
+    "suilend",
+    "summer.fi-pro",
+    "sunswap-v1",
+    "sunswap-v2",
+    "sunswap-v3",
+    "sunswap-v4",
+    "sunx-bridge",
+    "superfluid",
+    "superform",
+    "sushi-stellar",
+    "sushiswap",
+    "sushiswap-v3",
+    "swell-liquid-restaking",
+    "swell-liquid-staking",
+    "swissborg",
+    "symbiosis",
+    "synapse-cross-chain-bridge",
+    "taiko-bridge",
+    "tangible-rwa",
+    "tbtc",
+    "team-finance",
+    "tectonic",
+    "the-idols",
+    "the-vault-liquid-staking",
+    "thorchain-dex",
+    "tornado-cash",
+    "treehouse-protocol",
+    "uncx-network-v2",
+    "uncx-network-v3",
+    "uniswap-v2",
+    "uniswap-v3",
+    "uniswap-v4",
+    "unitas-usdu",
+    "unitus",
+    "uranium.io",
+    "usd-ai",
+    "usual-usd0",
+    "vaulta-rex",
+    "veno-finance",
+    "venus-core-pool",
+    "veranta",
+    "vesper-v1",
+    "vesper-v2",
+    "vires-finance",
+    "volo-lst",
+    "vvs-standard",
+    "waterneuron",
+    "weex",
+    "wise-token",
+    "xalgo-liquid-staking",
+    "xdai-stake-bridge",
+    "xsy",
+    "yearn-curating",
+    "yearn-finance",
+    "yield-basis",
+    "yield-yak-aggregator",
+    "yieldnest",
+    "yo-protocol",
+    "youves",
+    "zama",
+    "zerobase-cedefi",
+    "zest-v2",
+    "zyfai"
+  ],
+  "set_aside": [
+    {
+      "slug": "aera-v2",
+      "reason": "version-marker"
+    },
+    {
+      "slug": "aera-v3",
+      "reason": "version-marker"
+    },
+    {
+      "slug": "aster-bridge",
+      "reason": "category:Bridge"
+    },
+    {
+      "slug": "base-bridge",
+      "reason": "category:Canonical Bridge"
+    },
+    {
+      "slug": "bdex-v3",
+      "reason": "version-marker"
+    },
+    {
+      "slug": "bigone",
+      "reason": "category:CEX"
+    },
+    {
+      "slug": "binance-bitcoin",
+      "reason": "category:Bridge"
+    },
+    {
+      "slug": "binance-staked-eth",
+      "reason": "category:Liquid Staking"
+    },
+    {
+      "slug": "binance-staked-sol",
+      "reason": "category:Liquid Staking"
+    },
+    {
+      "slug": "bingx",
+      "reason": "category:CEX"
+    },
+    {
+      "slug": "biquid",
+      "reason": "category:Liquid Staking"
+    },
+    {
+      "slug": "bitfinex",
+      "reason": "category:CEX"
+    },
+    {
+      "slug": "bitget",
+      "reason": "category:CEX"
+    },
+    {
+      "slug": "bitget-bgbtc",
+      "reason": "category:Bridge"
+    },
+    {
+      "slug": "bitget-sol",
+      "reason": "category:Liquid Staking"
+    },
+    {
+      "slug": "bitlo",
+      "reason": "category:CEX"
+    },
+    {
+      "slug": "bitrue",
+      "reason": "category:CEX"
+    },
+    {
+      "slug": "bitstamp",
+      "reason": "category:CEX"
+    },
+    {
+      "slug": "bitunix",
+      "reason": "category:CEX"
+    },
+    {
+      "slug": "bitvavo",
+      "reason": "category:CEX"
+    },
+    {
+      "slug": "bitvenus",
+      "reason": "category:CEX"
+    },
+    {
+      "slug": "blofin",
+      "reason": "category:CEX"
+    },
+    {
+      "slug": "bucket-protocol-v2",
+      "reason": "version-marker"
+    },
+    {
+      "slug": "bulbaswap-v3",
+      "reason": "version-marker"
+    },
+    {
+      "slug": "bybit",
+      "reason": "category:CEX"
+    },
+    {
+      "slug": "bybit-staked-sol",
+      "reason": "category:Liquid Staking"
+    },
+    {
+      "slug": "bydfi",
+      "reason": "category:CEX"
+    },
+    {
+      "slug": "byte-exchange",
+      "reason": "category:CEX"
+    },
+    {
+      "slug": "catfee-staking-vault",
+      "reason": "name-word"
+    },
+    {
+      "slug": "ccip",
+      "reason": "category:Bridge"
+    },
+    {
+      "slug": "chiliz-governance-staking",
+      "reason": "name-word"
+    },
+    {
+      "slug": "circle-bitcoin",
+      "reason": "category:Bridge"
+    },
+    {
+      "slug": "citrea-bridge",
+      "reason": "category:Bridge"
+    },
+    {
+      "slug": "coin8",
+      "reason": "category:CEX"
+    },
+    {
+      "slug": "coinbase-bridge",
+      "reason": "category:Bridge"
+    },
+    {
+      "slug": "coinbase-wrapped-staked-eth",
+      "reason": "category:Liquid Staking"
+    },
+    {
+      "slug": "coindcx",
+      "reason": "category:CEX"
+    },
+    {
+      "slug": "coinstore",
+      "reason": "category:CEX"
+    },
+    {
+      "slug": "crypto-com",
+      "reason": "category:CEX"
+    },
+    {
+      "slug": "crypto.com-liquid-staking",
+      "reason": "category:Liquid Staking"
+    },
+    {
+      "slug": "definity-staked-sol",
+      "reason": "category:Liquid Staking"
+    },
+    {
+      "slug": "deribit",
+      "reason": "category:CEX"
+    },
+    {
+      "slug": "dfdv-staked-sol",
+      "reason": "category:Liquid Staking"
+    },
+    {
+      "slug": "echo-bridge",
+      "reason": "category:Bridge"
+    },
+    {
+      "slug": "endur",
+      "reason": "category:Liquid Staking"
+    },
+    {
+      "slug": "endurance-bridge",
+      "reason": "category:Bridge"
+    },
+    {
+      "slug": "exinpool",
+      "reason": "category:Liquid Staking"
+    },
+    {
+      "slug": "exsat-staking-btc",
+      "reason": "category:Bridge"
+    },
+    {
+      "slug": "fassets",
+      "reason": "category:Bridge"
+    },
+    {
+      "slug": "forward-industries-sol",
+      "reason": "category:Liquid Staking"
+    },
+    {
+      "slug": "function-fbtc",
+      "reason": "category:Bridge"
+    },
+    {
+      "slug": "gate-sol",
+      "reason": "category:Liquid Staking"
+    },
+    {
+      "slug": "gemini",
+      "reason": "category:CEX"
+    },
+    {
+      "slug": "gtbtc",
+      "reason": "category:Restaked BTC"
+    },
+    {
+      "slug": "hashkey-exchange",
+      "reason": "category:CEX"
+    },
+    {
+      "slug": "hashkey-global",
+      "reason": "category:CEX"
+    },
+    {
+      "slug": "helius-staked-sol",
+      "reason": "category:Liquid Staking"
+    },
+    {
+      "slug": "hibt",
+      "reason": "category:CEX"
+    },
+    {
+      "slug": "hotcoin",
+      "reason": "category:CEX"
+    },
+    {
+      "slug": "htx",
+      "reason": "category:CEX"
+    },
+    {
+      "slug": "hubra-staked-sol",
+      "reason": "category:Liquid Staking"
+    },
+    {
+      "slug": "hylo-lsts",
+      "reason": "category:Liquid Staking"
+    },
+    {
+      "slug": "hyperbeat-lst",
+      "reason": "category:Liquid Staking"
+    },
+    {
+      "slug": "inceptionlrt-(isolated-restaking)",
+      "reason": "category:Liquid Restaking"
+    },
+    {
+      "slug": "indodax",
+      "reason": "category:CEX"
+    },
+    {
+      "slug": "ink-bridge",
+      "reason": "category:Canonical Bridge"
+    },
+    {
+      "slug": "jagpool-staked-sol",
+      "reason": "category:Liquid Staking"
+    },
+    {
+      "slug": "japan-staked-sol",
+      "reason": "category:Liquid Staking"
+    },
+    {
+      "slug": "jpool",
+      "reason": "category:Liquid Staking"
+    },
+    {
+      "slug": "korbit",
+      "reason": "category:CEX"
+    },
+    {
+      "slug": "kraken-bitcoin",
+      "reason": "category:Bridge"
+    },
+    {
+      "slug": "kton",
+      "reason": "category:Liquid Staking"
+    },
+    {
+      "slug": "kucoin",
+      "reason": "category:CEX"
+    },
+    {
+      "slug": "lbank",
+      "reason": "category:CEX"
+    },
+    {
+      "slug": "levex",
+      "reason": "category:CEX"
+    },
+    {
+      "slug": "linea-bridge",
+      "reason": "category:Canonical Bridge"
+    },
+    {
+      "slug": "liquid-collective",
+      "reason": "category:Liquid Staking"
+    },
+    {
+      "slug": "mantle-restaking",
+      "reason": "category:Liquid Restaking"
+    },
+    {
+      "slug": "marginfi-lst",
+      "reason": "category:Liquid Staking"
+    },
+    {
+      "slug": "mellow-restaking",
+      "reason": "category:Liquid Restaking"
+    },
+    {
+      "slug": "metric-v1",
+      "reason": "version-marker"
+    },
+    {
+      "slug": "morph-bridge",
+      "reason": "category:Bridge"
+    },
+    {
+      "slug": "nbx",
+      "reason": "category:CEX"
+    },
+    {
+      "slug": "nexus-btc",
+      "reason": "category:Bridge"
+    },
+    {
+      "slug": "niza",
+      "reason": "category:CEX"
+    },
+    {
+      "slug": "nodedao",
+      "reason": "category:Liquid Staking"
+    },
+    {
+      "slug": "obeliskbtc",
+      "reason": "category:Bridge"
+    },
+    {
+      "slug": "okcoin",
+      "reason": "category:CEX"
+    },
+    {
+      "slug": "okx-xbtc",
+      "reason": "category:Bridge"
+    },
+    {
+      "slug": "orangex",
+      "reason": "category:CEX"
+    },
+    {
+      "slug": "osl-exchange",
+      "reason": "category:CEX"
+    },
+    {
+      "slug": "ourbit",
+      "reason": "category:CEX"
+    },
+    {
+      "slug": "pacifica-bridge",
+      "reason": "category:Bridge"
+    },
+    {
+      "slug": "phantom-sol",
+      "reason": "category:Liquid Staking"
+    },
+    {
+      "slug": "phase-delegation",
+      "reason": "category:Liquid Staking"
+    },
+    {
+      "slug": "pionex",
+      "reason": "category:CEX"
+    },
+    {
+      "slug": "poloniex",
+      "reason": "category:CEX"
+    },
+    {
+      "slug": "polygon-zkevm-bridge",
+      "reason": "category:Canonical Bridge"
+    },
+    {
+      "slug": "popdex-bridge",
+      "reason": "category:Canonical Bridge"
+    },
+    {
+      "slug": "potatoswap-v2",
+      "reason": "version-marker"
+    },
+    {
+      "slug": "prime-staking",
+      "reason": "category:Liquid Staking"
+    },
+    {
+      "slug": "privacy-pools-v1",
+      "reason": "version-marker"
+    },
+    {
+      "slug": "pulsechain-bridge",
+      "reason": "category:Canonical Bridge"
+    },
+    {
+      "slug": "raiku-staked-sol",
+      "reason": "category:Liquid Staking"
+    },
+    {
+      "slug": "rhea-lst",
+      "reason": "category:Liquid Staking"
+    },
+    {
+      "slug": "ring-few",
+      "reason": "category:Bridge"
+    },
+    {
+      "slug": "robinhood",
+      "reason": "category:CEX"
+    },
+    {
+      "slug": "robinhood-chain-bridge",
+      "reason": "category:Canonical Bridge"
+    },
+    {
+      "slug": "rocketswap-anubis-v2",
+      "reason": "version-marker"
+    },
+    {
+      "slug": "royco-v2",
+      "reason": "version-marker"
+    },
+    {
+      "slug": "rsk-bridge",
+      "reason": "category:Canonical Bridge"
+    },
+    {
+      "slug": "rysk-v12",
+      "reason": "version-marker"
+    },
+    {
+      "slug": "sceptre-liquid",
+      "reason": "category:Liquid Staking"
+    },
+    {
+      "slug": "scroll-bridge",
+      "reason": "category:Canonical Bridge"
+    },
+    {
+      "slug": "shmonad",
+      "reason": "category:Liquid Staking"
+    },
+    {
+      "slug": "solvbtc-lsts",
+      "reason": "category:Restaked BTC"
+    },
+    {
+      "slug": "sonic-gateway",
+      "reason": "category:Canonical Bridge"
+    },
+    {
+      "slug": "sophon-bridge",
+      "reason": "category:Canonical Bridge"
+    },
+    {
+      "slug": "springsui",
+      "reason": "category:Liquid Staking"
+    },
+    {
+      "slug": "stackingdao",
+      "reason": "category:Liquid Staking"
+    },
+    {
+      "slug": "stacks-sbtc",
+      "reason": "category:Bridge"
+    },
+    {
+      "slug": "stakee",
+      "reason": "category:Liquid Staking"
+    },
+    {
+      "slug": "starknet-btc-staking",
+      "reason": "name-word"
+    },
+    {
+      "slug": "sthype",
+      "reason": "category:Liquid Staking"
+    },
+    {
+      "slug": "stkesol-by-sol-strategies",
+      "reason": "category:Liquid Staking"
+    },
+    {
+      "slug": "suibridge",
+      "reason": "category:Canonical Bridge"
+    },
+    {
+      "slug": "sx-rollup-bridge",
+      "reason": "category:Canonical Bridge"
+    },
+    {
+      "slug": "tonstakers-lsd",
+      "reason": "category:Liquid Staking"
+    },
+    {
+      "slug": "toobit",
+      "reason": "category:CEX"
+    },
+    {
+      "slug": "txflow-bridge",
+      "reason": "category:Bridge"
+    },
+    {
+      "slug": "tzbtc",
+      "reason": "category:Bridge"
+    },
+    {
+      "slug": "unit",
+      "reason": "category:Bridge"
+    },
+    {
+      "slug": "usdt0",
+      "reason": "category:Bridge"
+    },
+    {
+      "slug": "valdora-finance",
+      "reason": "category:Liquid Staking"
+    },
+    {
+      "slug": "valr",
+      "reason": "category:CEX"
+    },
+    {
+      "slug": "wan-bridge",
+      "reason": "category:Bridge"
+    },
+    {
+      "slug": "wbtc",
+      "reason": "category:Bridge"
+    },
+    {
+      "slug": "wemix.fi-staking",
+      "reason": "name-word"
+    },
+    {
+      "slug": "world-chain-bridge",
+      "reason": "category:Canonical Bridge"
+    },
+    {
+      "slug": "wrapped",
+      "reason": "category:Bridge"
+    },
+    {
+      "slug": "wtao",
+      "reason": "category:Bridge"
+    },
+    {
+      "slug": "zircuit-staking",
+      "reason": "name-word"
+    },
+    {
+      "slug": "zksync-era-txbridge",
+      "reason": "category:Canonical Bridge"
+    },
+    {
+      "slug": "zoomex",
+      "reason": "category:CEX"
+    }
+  ]
+}

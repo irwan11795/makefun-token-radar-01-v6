@@ -15,11 +15,11 @@ CHROME = Path.home() / ".cache/ms-playwright/chromium-1255/chrome-linux64/chrome
 # dashboard has no radar-data.js by design (main.ts regenerates it into
 # /output), so the test runs against the GENERATED dashboard + board in
 # the run output dir, and writes its report outside the package.
-BASE = Path(os.environ.get("TR_BASE", str(Path.home() / "workspace/makefun/token-radar-v6/work/rebuild-a2")))
+BASE = Path(os.environ.get("TR_BASE", str(Path.home() / "workspace/makefun/token-radar-v6/work/rebuild-a2-v161")))
 DASH = Path(os.environ.get("TR_DASH", str(BASE / "dashboard" / "index.html")))
 EV = Path(os.environ.get("TR_EV", str(BASE / "evidence" / "feature-test")))
 EV.mkdir(parents=True, exist_ok=True)
-BOARD = json.loads(Path(os.environ.get("TR_BOARD", str(BASE / "out1" / "board.json"))).read_text())
+BOARD = json.loads(Path(os.environ.get("TR_BOARD", str(BASE / "board.json"))).read_text())
 ROWS = BOARD["rows"]
 
 results = []
@@ -67,11 +67,11 @@ def main() -> int:
 
         # 2. Verdict chips — All / Farm now / Marginal / Skip, correct counts
         pills = [t.strip() for t in pg.locator("#farmpills .pill").all_text_contents()]
-        exp = ["All 198", "32 Farm now", "39 Marginal", "127 Skip"]
+        exp = ["All 198", "96 Farm now", "42 Marginal", "60 Skip"]
         check("2 verdict chips", pills == exp, f"pills={pills}")
         pg.click("#farmpills .pill:nth-child(2)")
         pg.wait_for_timeout(200)
-        check("2b chip filters", count_label(pg) == "32 of 198 shown" and row_count(pg) == 20,
+        check("2b chip filters", count_label(pg) == "96 of 198 shown" and row_count(pg) == 20,
               f"count={count_label(pg)} rows_on_page={row_count(pg)}")
         pg.click("#farmpills .pill:nth-child(1)")
         pg.wait_for_timeout(200)
@@ -88,8 +88,8 @@ def main() -> int:
         pg.select_option("#plancap", "150")
         pg.wait_for_timeout(200)
         net_after = pg.locator("#rows tr").first.locator("td").nth(7).text_content()
-        check("4 plan cap", net_before != net_after, f"net $1000={net_before.strip()!r} -> $150={net_after.strip()!r}")
-        pg.select_option("#plancap", "1000")
+        check("4 plan cap", net_before != net_after, f"net $10000={net_before.strip()!r} -> $150={net_after.strip()!r}")
+        pg.select_option("#plancap", "10000")
 
         # 5. Drop-share + horizon slider recompute live
         net_before = pg.locator("#rows tr").first.locator("td").nth(7).text_content()
@@ -103,7 +103,7 @@ def main() -> int:
         pg.wait_for_timeout(200)
         mo_after = pg.locator("#rows tr").first.locator("td").nth(7).text_content()
         check("5 drop-share + horizon", share_ok and mo_before != mo_after,
-              f"share 10%->{net_before.strip()!r} 25%->{net_after.strip()!r}; horizon 12mo->{mo_before.strip()!r} 6mo->{mo_after.strip()!r}")
+              f"share 10%->{net_before.strip()!r} 25%->{net_after.strip()!r}; horizon 12wk->{mo_before.strip()!r} 6wk->{mo_after.strip()!r}")
         pg.select_option("#dropshare", "0.1")
         pg.fill("#horizon", "12")
         pg.dispatch_event("#horizon", "input")
@@ -211,7 +211,7 @@ def main() -> int:
         pg.click('.tab[data-tab="board"]')
 
         # 15. Integrity strip — all checks PASS
-        strip_ok15 = strip.count("PASS") == 6 and "FAIL" not in strip
+        strip_ok15 = strip.count("PASS") == 8 and "FAIL" not in strip
         check("15 integrity strip", strip_ok15, f"PASS count={strip.count('PASS')} FAIL present={'FAIL' in strip}")
 
         # 16. Protocol detail openable, with scenario/why-this-rank + farm steps
