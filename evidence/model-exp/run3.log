@@ -1,0 +1,26 @@
+F1 clone_loo+era+missing                   blind 0.8769/0.1475  WF 0.7703/0.2016 (F1 0.7147 F3 0.7368)  placebo 0.4872  all758 blind 0.8101 WF 0.7157/0.2270
+F2 smooth50+clone_loo+era+missing          blind 0.8770/0.1464  WF 0.7755/0.2025 (F1 0.7167 F3 0.7463)  placebo 0.4822  all758 blind 0.8145 WF 0.7189/0.2343
+F3 smooth50+clone_loo+kw8+era+missing      blind 0.8773/0.1446  WF 0.7873/0.1955 (F1 0.7147 F3 0.7689)  placebo 0.4917  all758 blind 0.8048 WF 0.7122/0.2444
+F4 clone_loo+kw8+era+missing               blind 0.8760/0.1462  WF 0.7799/0.1957 (F1 0.7196 F3 0.7556)  placebo 0.4940  all758 blind 0.8005 WF 0.7082/0.2372
+F5 first_loo+era+missing                   blind 0.8767/0.1732  WF 0.7692/0.2236 (F1 0.7175 F3 0.7367)  placebo 0.4969  all758 blind 0.8104 WF 0.7125/0.2288
+F6 smooth50+first_loo+era+missing          blind 0.8770/0.1731  WF 0.7726/0.2260 (F1 0.7224 F3 0.7458)  placebo 0.4934  all758 blind 0.8147 WF 0.7171/0.2320
+F7 F2+version_num                          blind 0.8776/0.1431  WF 0.7782/0.2009 (F1 0.7216 F3 0.7471)  placebo 0.4840  all758 blind 0.8137 WF 0.7181/0.2357
+F8 F2 lam0.03                              blind 0.8759/0.1485  WF 0.7730/0.1973 (F1 0.7005 F3 0.7456)  placebo 0.4799  all758 blind 0.8148 WF 0.7188/0.2202
+F9 F2 lam0.003                             blind 0.8769/0.1520  WF 0.7789/0.2186 (F1 0.7285 F3 0.7485)  placebo 0.4858  all758 blind 0.8140 WF 0.7128/0.2575
+F10 F3 lam0.03                             blind 0.8771/0.1474  WF 0.7793/0.1938 (F1 0.6985 F3 0.7644)  placebo 0.4909  all758 blind 0.8062 WF 0.7142/0.2264
+STRICT placebo F2 smooth50+clone_loo+era+missing: meanAUC 0.5158 meanBrier 0.2713 perRep [0.466, 0.463, 0.547, 0.608, 0.597, 0.547, 0.525, 0.495, 0.398, 0.511]
+STRICT placebo F3 smooth50+clone_loo+kw8+era+missing: meanAUC 0.5213 meanBrier 0.2745 perRep [0.497, 0.462, 0.538, 0.624, 0.591, 0.54, 0.49, 0.529, 0.403, 0.538]
+blind rep1 rank614: test n=250 first-token-in-train 49 (19.6%) sibling-majority agree 0.980 posRate cov 0.796 noncov 0.632
+   top covered first-tokens: [('aave', 4), ('exponent', 2), ('fluid', 2), ('hyperliquid', 2), ('jupiter', 2), ('kinetiq', 2), ('marinade', 2), ('origin', 2)]
+WF F1 rank614: test n=109 first-token-in-train 12 (11.0%) sibling-majority agree 1.000 posRate cov 1.000 noncov 0.670
+   top covered first-tokens: [('sanctum', 2), ('aerodrome', 1), ('bedrock', 1), ('ether.fi', 1), ('meteora', 1), ('origin', 1), ('realt', 1), ('stargate', 1)]
+WF F2 rank614: test n=1 first-token-in-train 0 (0.0%) sibling-majority agree nan posRate cov 0.000 noncov 1.000
+   top covered first-tokens: []
+WF F3 rank614: test n=259 first-token-in-train 34 (13.1%) sibling-majority agree 0.912 posRate cov 0.882 noncov 0.369
+   top covered first-tokens: [('aave', 2), ('hyperliquid', 2), ('jupiter', 2), ('lista', 2), ('aerodrome', 1), ('avalon', 1), ('curve', 1), ('frax', 1)]
+F2 smooth50+clone_loo+era+missing nfeat 13 beta [1.3047, 0.2855, -0.4056, 0.8233, 0.6402, 0.2673, 0.1684, -0.0803, -0.0833, 0.9004, 0.4928, -0.3989, 0.3548, -0.0592]
+  mu [7.6576, -5.8918, 0.6825, 0.1042, 2.0375, 5.7685, 0.6828, 0.727, 0.6903, 0.8771, 1.0925, 0.1564, 0.0065]
+  sd [0.7544, 12.7481, 0.0908, 0.3056, 1.2717, 6.3491, 0.0216, 0.1401, 0.0433, 0.2862, 1.3529, 0.3632, 0.0805]
+F3 smooth50+clone_loo+kw8+era+missing nfeat 21 beta [1.3585, 0.2786, -0.393, 0.7415, 0.66, 0.2517, 0.205, -0.0769, -0.0802, 0.8996, 0.4618, 0.0767, -0.0379, 0.0881, 0.4191, 0.1691, 0.0984, -0.0163, -0.0764, -0.382, 0.3502, -0.0706]
+  mu [7.6576, -5.8918, 0.6825, 0.1042, 2.0375, 5.7685, 0.6828, 0.727, 0.6903, 0.8771, 0.0309, 0.0423, 0.0228, 0.0472, 0.0195, 0.0212, 0.0163, 0.0163, 1.0925, 0.1564, 0.0065]
+  sd [0.7544, 12.7481, 0.0908, 0.3056, 1.2717, 6.3491, 0.0216, 0.1401, 0.0433, 0.2862, 0.1732, 0.2014, 0.1493, 0.2121, 0.1384, 0.144, 0.1266, 0.1266, 1.3529, 0.3632, 0.0805]
