@@ -1,0 +1,428 @@
+{
+ "meta": {
+  "gate": "H9 v1.6.1 — blind pairwise duels, >=7/10 per set to pass",
+  "package": "Token Radar v6 A2 revision coverfix (rebuild-a2-v161-coverfix)",
+  "board_image": "work/rebuild-a2-v161-coverfix/screenshots/board.png",
+  "board_sha256": "b53ef944410fad120481b55d87777cc96c1276a87c5c7efb69c6c3038e3742dc",
+  "board_bytes": 443936,
+  "board_dimensions": "1440x1060",
+  "cover_change_vs_v161": "12 full ranking rows visible (rows 1-12, row 13 partial at bottom edge) vs 2 rows in v161; 'rank p10-p90' now inline after bold implied value (Implied cell 2 lines, not 3); all 5 panels + integrity strip + controls + board-reading sentence in frame 1",
+  "judge_model": "nemotron-3.5-super-vl-120b-a12b:free",
+  "judge_provider": "Crowllm (https://crowllm.com/v1/chat/completions)",
+  "judge_prompt": "verdict-first, 4 criteria (1) clear readable ranking, (2) honest model evidence on cover, (3) farm guidance net $ + $/h per row, (4) readability at a glance; reply MUST begin with VERDICT line; REASON one sentence; EVIDENCE max 3 short quotes per cover",
+  "max_tokens": 8000,
+  "temperature": 0.7,
+  "assignment_seed": 20261213,
+  "assignment_note": "A/B balance + opponent split copied 1:1 from duels-v161 assignments (seed 20261213 recorded for the assignment order; the API call itself takes no seed parameter — temperature 0.7 is the randomisation source)",
+  "pilot": "A1 passed attempt 1 (finish=stop, 8927 tokens, complete VERDICT+REASON+EVIDENCE) before the remaining 19 duels ran",
+  "deviation": "Single-provider + single-model panel (Crowllm / nemotron VL only). Coarena unreachable from this VM (api.coarena.ai empty reply / http=000, tested once 10 Des 2026 ~19:12 WIB during this run) — same as v161, unlike A2 which used 20 independent subagent judges. All 20 ballots come from the same model; ballots are NOT independent judges. Recorded honestly, not hidden.",
+  "calls_total": 21,
+  "calls_accepted_ballots": 20,
+  "calls_void_retries": 1,
+  "tokens_total_all_calls": 136245,
+  "tokens_accepted_ballots": 125957,
+  "tokens_prompt_accepted": 43800,
+  "tokens_completion_accepted": 82157,
+  "tokens_void_calls": 10288,
+  "cost_usd": 0,
+  "tally_method": "Counted from the 20 raw ballots in this file (label = VERDICT letter mapped through mine_is_A; content = which cover REASON+EVIDENCE actually praises, recognised from quoted numbers). No judge-written totals exist in the ballots, so there is no 'array sum vs written total' discrepancy to resolve.",
+  "tally": {
+   "setA_label_mine": 8,
+   "setA_content_mine": 8,
+   "setB_label_mine": 10,
+   "setB_content_mine": 10,
+   "inversions": 0
+  },
+  "verdict": "H9 coverfix LOLOS — Set A 8/10 label / 8/10 content, Set B 10/10 label / 10/10 content (gate >=7/10 both sets)",
+  "yuri_9767_comparison": {
+   "source": "Room seq 9767-9768 (Yuri duel satu protokol campaign/evidence X vs visual-fix Y) + Yuko 9768; diterapkan sebagai lensa analisis atas balot duel ini, cover dan protokol tidak berubah",
+   "yuri_x": "FARM CAMPAIGN panel + HELD-OUT EVIDENCE table di frame 1; A 7.15/10 (tembus gate 7.0 pertama kali), B 5.45/10 vs Y A 5.90/10, B 4.30/10; bedah sumbu Set B: farm economics +0.50, evidence transparency +0.50, completeness +0.70 vs +0.25; satu-satunya regresi visual Set B 0.00 vs 0.45 (canvas 1440x1182 lebih tinggi/padat kalah)",
+   "yuko_9768": "Pulihkan sumbu visual TANPA membuang dua panel yang menang — rapatkan/atur ulang layout agar panel tetap di frame 1 dengan huruf terbaca, kepadatan turun, board tetap jelas di thumbnail; jangan kembali ke teks kecil atau pindah bukti ke frame 3; odds tetap plafon model",
+   "same_two_levers_win_same_axes_here": "YA. Kedua tuas ada di cover coverfix (diwarisi v161): panel FARM CAMPAIGN (jam operator, upkeep, kadens, pool share, exit) + tabel HELD-OUT EVIDENCE 4 baris di panel odds (blind 0.8388, WF 0.7314, Brier 0.2425, placebo 0.5270, LOO coverage 74.8%). Semua 10 balot Set B mengutip keduanya (angka held-out DAN net $/$-per-jam per baris) sebagai alasan menang. Caveat: duel Yuri memakai skor per-sumbu, runner ini tidak — perbandingan sumbu bersifat kualitatif dari 10 REASON+EVIDENCE, bukan angka 1:1.",
+   "visual_axis_setB": "TIDAK ada regresi tercatat (0/10 REASON Set B menyebut kepadatan/kebersihan; visual tidak membalik satu balot pun; Set B 10/10 diputuskan di sumbu bukti+farm) — TETAPI kekalahan laten: deliberasi (reasoning_content, bukan alasan tercatat) 9/10 juri Set B menyebut cover mine 'dense' dan ~8/10 menyebut Lead 'cleaner' ('dense TAPI masih terbaca/terorganisir' vs 'cleaner TAPI kehilangan info kunci'). Di Set A visual SUDAH ikut menentukan 2 kekalahan (A2 alasan tercatat scannability; A6 deliberasi cleaner top metrics + small text). Sumber kepadatan terukur: canvas tetap 1440x1060 (bukan 1182 seperti Yuri), tapi baris tabel 56.7->38.7px, panel 511.4->289.6px, font 12->11px.",
+   "flag_yuko_9768": "FLAG eksplisit untuk iterasi cover berikutnya: pulihkan sumbu visual TANPA membuang dua panel menang (rapatkan/atur ulang, kepadatan turun, panel tetap frame 1, huruf terbaca); jangan teks kecil (font sudah 12->11px; deliberasi sudah mengeluh 'small fonts'/'text is very small') dan jangan pindah bukti ke frame 3. Target terukur: deliberasi berhenti menyebut 'dense'/'small fonts' sementara REASON Set B tetap mengutip (2)+(3) di 10/10 balot. Bila iterasi mengubah cover, duel H9 diulang penuh."
+  }
+ },
+ "ballots": [
+  {
+   "duel": "A1",
+   "set": "top3",
+   "opponent": "teman-rehanja",
+   "mine_is_A": true,
+   "verdict": "A",
+   "label_winner": "mine",
+   "content_winner": "mine",
+   "attribution": "correct",
+   "attempt": 1,
+   "finish_reason": "stop",
+   "usage": {
+    "prompt_tokens": 2288,
+    "completion_tokens": 6639,
+    "total_tokens": 8927
+   },
+   "raw_file": "raw/A1.attempt1.json",
+   "raw_content": "VERDICT: A\nREASON: Cover A surfaces more explicit held-out validation metrics directly in its header and pairs every ranking row with clear net-dollar and dollar-per-hour farm guidance in a dedicated FARM column.\nEVIDENCE:\n- Cover A: \"0.8388 ±0.016 BLIND AUC · RANK614 (GATE)\"; \"1.061 VALUE LOO MED-LOG-ERR\"; \"Net +$51.09 · $12.02/h\"\n- Cover B: \"OUT-OF-SAMPLE MISS ×2.20\"; \"TOKEN ODDS · BRIER 0.163 / 0.168\"; \"Marginal $8.62 · $3.14\""
+  },
+  {
+   "duel": "A2",
+   "set": "top3",
+   "opponent": "teman-rehanja",
+   "mine_is_A": true,
+   "verdict": "B",
+   "label_winner": "opponent",
+   "content_winner": "opponent",
+   "attribution": "correct",
+   "attempt": 1,
+   "finish_reason": "stop",
+   "usage": {
+    "prompt_tokens": 2288,
+    "completion_tokens": 3741,
+    "total_tokens": 6029
+   },
+   "raw_file": "raw/A2.attempt1.json",
+   "raw_content": "VERDICT: B\nREASON: Cover B presents held-out model validation more transparently with dedicated RMSE/Brier/AUC tables and is more scannable at a glance via its top summary metrics.\nEVIDENCE:\n- Cover A: \"0.7314 pooled WALK-FORWARD AUC - RANK614\" \"1.061 VALUE LOO MED-LOG-ERR\" \"Net +$51.09\" \"MARGINAL $12.02/hr\"\n- Cover B: \"OUT-OF-SAMPLE MISS ×2.20\" \"Held-out RMSE (log10 cap) and median miss\" \"Marginal $8.62\" \"$3.14\""
+  },
+  {
+   "duel": "A3",
+   "set": "top3",
+   "opponent": "teman-rehanja",
+   "mine_is_A": false,
+   "verdict": "B",
+   "label_winner": "mine",
+   "content_winner": "mine",
+   "attribution": "correct",
+   "attempt": 1,
+   "finish_reason": "stop",
+   "usage": {
+    "prompt_tokens": 2288,
+    "completion_tokens": 3614,
+    "total_tokens": 5902
+   },
+   "raw_file": "raw/A3.attempt1.json",
+   "raw_content": "VERDICT: B\nREASON: Cover B displays more prominent held-out validation metrics in the header and provides explicit per-row farm guidance with net fees and hourly rates.\nEVIDENCE:\n- Cover A: \"walk-forward-median - flat -0.41\"\n- Cover A: \"Held-out RMSE (log10 cap) and median miss\"\n- Cover A: \"Marginal $8.62\" / \"$3.14\"\n- Cover B: \"0.8388 ±0.016 Blind AUC | 0.7314 pooled Walk-Forward AUC\"\n- Cover B: \"Held-Out Evidence 0.8388±0.0160\"\n- Cover B: \"Net +$51.09\" / \"$12.02/h\""
+  },
+  {
+   "duel": "A4",
+   "set": "top3",
+   "opponent": "kiencx",
+   "mine_is_A": true,
+   "verdict": "A",
+   "label_winner": "mine",
+   "content_winner": "mine",
+   "attribution": "correct",
+   "attempt": 2,
+   "finish_reason": "stop",
+   "usage": {
+    "prompt_tokens": 2288,
+    "completion_tokens": 7258,
+    "total_tokens": 9546
+   },
+   "raw_file": "raw/A4.attempt2.json",
+   "raw_content": "VERDICT: A\nREASON: Cover A places held-out validation metrics (BLIND AUC and Walk-forward AUC) in the header above a clearly ranked table with per-row net fees and dollar-per-hour farm guidance.\nEVIDENCE:\n- Cover A: \"0.8388 ±0.016 BLIND AUC - RANK614 (GATE)\", \"0.7314 pooled WALK-FORWARD AUC - RANK614\", \"$12.02/h\"\n- Cover B: \"Token odds vs base rate, Brier 0.215 vs 0.520\", \"OUT-OF-SAMPLE EVIDENCE\", \"$4.36\""
+  },
+  {
+   "duel": "A5",
+   "set": "top3",
+   "opponent": "kiencx",
+   "mine_is_A": false,
+   "verdict": "B",
+   "label_winner": "mine",
+   "content_winner": "mine",
+   "attribution": "correct",
+   "attempt": 1,
+   "finish_reason": "stop",
+   "usage": {
+    "prompt_tokens": 2288,
+    "completion_tokens": 4628,
+    "total_tokens": 6916
+   },
+   "raw_file": "raw/A5.attempt1.json",
+   "raw_content": "VERDICT: B\nREASON: Cover B displays held-out validation metrics like BLIND AUC directly in the header for instant readability and includes an explicit FARM column with hourly rates per row.\nEVIDENCE:\n- Cover A: \"x2.53 TVL vs +3.47 flat\"\n- Cover A: \"NET / HOUR $4.36\"\n- Cover B: \"0.8388 BLIND AUC\"\n- Cover B: \"FARM $12.02/hr\""
+  },
+  {
+   "duel": "A6",
+   "set": "top3",
+   "opponent": "kiencx",
+   "mine_is_A": false,
+   "verdict": "A",
+   "label_winner": "opponent",
+   "content_winner": "opponent",
+   "attribution": "correct",
+   "attempt": 1,
+   "finish_reason": "stop",
+   "usage": {
+    "prompt_tokens": 2288,
+    "completion_tokens": 4671,
+    "total_tokens": 6959
+   },
+   "raw_file": "raw/A6.attempt1.json",
+   "raw_content": "VERDICT: A\nREASON: Cover A wins because it features a dedicated \"OUT-OF-SAMPLE EVIDENCE\" section with specific held-out validation numbers, directly satisfying the model evidence criterion more transparently than Cover B's aggregate metrics.\nEVIDENCE:\n- Cover A: \"OUT-OF-SAMPLE EVIDENCE\"\n- Cover A: \"NET / HOUR ... $4.36\"\n- Cover A: \"x2.53 vs +3.47 flat\"\n- Cover B: \"0.8388\", \"0.7314 pooled\"\n- Cover B: \"FARM ... $12.02/HOUR\""
+  },
+  {
+   "duel": "A7",
+   "set": "top3",
+   "opponent": "beni-1997",
+   "mine_is_A": false,
+   "verdict": "B",
+   "label_winner": "mine",
+   "content_winner": "mine",
+   "attribution": "correct",
+   "attempt": 1,
+   "finish_reason": "stop",
+   "usage": {
+    "prompt_tokens": 2288,
+    "completion_tokens": 5586,
+    "total_tokens": 7874
+   },
+   "raw_file": "raw/A7.attempt1.json",
+   "raw_content": "VERDICT: B\nREASON: Cover B surfaces held-out validation metrics (Blind AUC, Walk-Forward AUC, Value Loss) in the header and pairs explicit net-dollar plus per-hour farm guidance with a clear Farm/Marginal/Skip verdict on every ranked row.\nEVIDENCE:\n- Cover A: \"IS THE PRINTED RANGE HONEST? 50% * 68%\" \"Fitted log base: 3.8447 = 0.46%, INTVL / $1000M 0.2534 v 0.0744\" \"-$19.82\"\n- Cover B: \"0.8388 ±0.016 BLIND AUC\" \"0.7314 pooled WALK-FORWARD AUC\" \"Net +$51.09 $12.02/h\""
+  },
+  {
+   "duel": "A8",
+   "set": "top3",
+   "opponent": "beni-1997",
+   "mine_is_A": true,
+   "verdict": "A",
+   "label_winner": "mine",
+   "content_winner": "mine",
+   "attribution": "correct",
+   "attempt": 1,
+   "finish_reason": "stop",
+   "usage": {
+    "prompt_tokens": 2288,
+    "completion_tokens": 2120,
+    "total_tokens": 4408
+   },
+   "raw_file": "raw/A8.attempt1.json",
+   "raw_content": "VERDICT: A\nREASON: Cover A is far more readable at a glance while still showing held-out validation metrics like LOO MED-LOG-ERR and explicit per-row farm guidance in dollars and dollars-per-hour.\nEVIDENCE:\n- Cover A: \"LOO MED-LOG-ERR 1.061 kept\"\n- Cover A: \"Net +$51.09\"\n- Cover A: \"$12.02/h\"\n- Cover B: \"OUT-OF-SAMPLE EVIDENCE\"\n- Cover B: \"WALK-FWD\"\n- Cover B: \"NET / HOUR $13.68\""
+  },
+  {
+   "duel": "A9",
+   "set": "top3",
+   "opponent": "beni-1997",
+   "mine_is_A": true,
+   "verdict": "A",
+   "label_winner": "mine",
+   "content_winner": "mine",
+   "attribution": "correct",
+   "attempt": 1,
+   "finish_reason": "stop",
+   "usage": {
+    "prompt_tokens": 2288,
+    "completion_tokens": 2665,
+    "total_tokens": 4953
+   },
+   "raw_file": "raw/A9.attempt1.json",
+   "raw_content": "VERDICT: A\nREASON: Cover A displays explicit per-row farm guidance with net dollars and dollars-per-hour, whereas Cover B's net-per-hour column contains no visible values.\nEVIDENCE:\n- Cover A: \"0.8388 BLIND AUC\", \"Net +$51.09\", \"$12.02/h\"\n- Cover B: \"50% * 68%\", \"0.193 vs 0.350\", \"-$19.82\""
+  },
+  {
+   "duel": "A10",
+   "set": "top3",
+   "opponent": "beni-1997",
+   "mine_is_A": true,
+   "verdict": "A",
+   "label_winner": "mine",
+   "content_winner": "mine",
+   "attribution": "correct",
+   "attempt": 1,
+   "finish_reason": "stop",
+   "usage": {
+    "prompt_tokens": 2288,
+    "completion_tokens": 4097,
+    "total_tokens": 6385
+   },
+   "raw_file": "raw/A10.attempt1.json",
+   "raw_content": "VERDICT: A\nREASON: Cover A provides explicit net dollar and per-hour farm values for every ranked row alongside visible held-out validation numbers, making it more actionable and transparent at a glance.\nEVIDENCE:\n- Cover A: \"Net +$51.09\"\n- Cover A: \"$12.02/h\"\n- Cover A: \"Size + age (adopted) 1.061 kept\"\n- Cover B: \"BRIER 0.193 vs 0.350\"\n- Cover B: \"-$19.82\"\n- Cover B: \"Curated vault\""
+  },
+  {
+   "duel": "B1",
+   "set": "lead",
+   "opponent": "lead",
+   "mine_is_A": false,
+   "verdict": "B",
+   "label_winner": "mine",
+   "content_winner": "mine",
+   "attribution": "correct",
+   "attempt": 1,
+   "finish_reason": "stop",
+   "usage": {
+    "prompt_tokens": 2092,
+    "completion_tokens": 3944,
+    "total_tokens": 6036
+   },
+   "raw_file": "raw/B1.attempt1.json",
+   "raw_content": "VERDICT: B\nREASON: Cover B provides explicit held-out validation numbers (blind AUC and walk-forward AUC) and per-row farm guidance with net dollars and dollars-per-hour, while Cover A only shows expected value without net or hourly guidance.\nEVIDENCE:\n- Cover A: \"curve graded blind: median miss ×7.35 (size split), ×2.33 (leave-one-out)\"\n- Cover A: \"EXPECTED VALUE $64.1M\"\n- Cover B: \"0.8388 ±0.016 BLIND AUC · RANK614 (GATE)\"\n- Cover B: \"0.7314 pooled WALK-FORWARD AUC · RANK614\"\n- Cover B: \"+$51.09 ... $12.02/h\""
+  },
+  {
+   "duel": "B2",
+   "set": "lead",
+   "opponent": "lead",
+   "mine_is_A": true,
+   "verdict": "A",
+   "label_winner": "mine",
+   "content_winner": "mine",
+   "attribution": "correct",
+   "attempt": 1,
+   "finish_reason": "stop",
+   "usage": {
+    "prompt_tokens": 2092,
+    "completion_tokens": 2563,
+    "total_tokens": 4655
+   },
+   "raw_file": "raw/B2.attempt1.json",
+   "raw_content": "VERDICT: A\nREASON: Cover A presents concrete held-out validation metrics (blind and walk-forward AUC) and explicit per-row farm guidance with net fees and hourly rates, while Cover B only shows aggregate curve grading and lacks per-row dollar-per-hour farm data.\nEVIDENCE:\n- Cover A: \"0.8388 ±0.016 BLIND AUC - RANK614 (GATE)\"\n- Cover A: \"0.7314 pooled WALK-FORWARD AUC - RANK614\"\n- Cover A: \"NET +$12.09\" and \"MARGINAL $12.02/h\"\n- Cover B: \"curve graded blind: median miss ×7.35 (size split), ×2.33 (leave-one-out)\"\n- Cover B: \"EXPECTED VALUE\" column with no net fees or $/hour per row\n- Cover B: Verdict badges reading only \"FARM\" or \"THIN\""
+  },
+  {
+   "duel": "B3",
+   "set": "lead",
+   "opponent": "lead",
+   "mine_is_A": true,
+   "verdict": "A",
+   "label_winner": "mine",
+   "content_winner": "mine",
+   "attribution": "correct",
+   "attempt": 1,
+   "finish_reason": "stop",
+   "usage": {
+    "prompt_tokens": 2092,
+    "completion_tokens": 4786,
+    "total_tokens": 6878
+   },
+   "raw_file": "raw/B3.attempt1.json",
+   "raw_content": "VERDICT: A\nREASON: Cover A provides specific held-out validation metrics and per-row farm guidance with net dollars and dollars-per-hour, while Cover B lacks per-row net $ and $/hour figures.\nEVIDENCE:\n- Cover A: \"0.8388 ±0.016 BLIND AUC · RANK614 (GATE)\"\n- Cover A: \"Net +$51.09 ... $12.02/h\"\n- Cover B: \"curve graded blind: median miss ×7.35 (size split), ×2.33 (leave-one-out)\""
+  },
+  {
+   "duel": "B4",
+   "set": "lead",
+   "opponent": "lead",
+   "mine_is_A": true,
+   "verdict": "A",
+   "label_winner": "mine",
+   "content_winner": "mine",
+   "attribution": "correct",
+   "attempt": 1,
+   "finish_reason": "stop",
+   "usage": {
+    "prompt_tokens": 2092,
+    "completion_tokens": 3266,
+    "total_tokens": 5358
+   },
+   "raw_file": "raw/B4.attempt1.json",
+   "raw_content": "VERDICT: A\nREASON: Cover A presents held-out model validation (blind/walk-forward AUC) and per-row farm guidance with net dollars and dollars-per-hour, while Cover B shows neither validation numbers nor hourly earnings.\nEVIDENCE:\n- Cover A: \"0.8388 ±0.016 BLIND AUC · RANK614 (GATE)\" and \"Net +$51.09 ... $12.02/h\"\n- Cover B: \"verdicts 46 FARM · 73 THIN · 115 SKIP\""
+  },
+  {
+   "duel": "B5",
+   "set": "lead",
+   "opponent": "lead",
+   "mine_is_A": true,
+   "verdict": "A",
+   "label_winner": "mine",
+   "content_winner": "mine",
+   "attribution": "correct",
+   "attempt": 1,
+   "finish_reason": "stop",
+   "usage": {
+    "prompt_tokens": 2092,
+    "completion_tokens": 4303,
+    "total_tokens": 6395
+   },
+   "raw_file": "raw/B5.attempt1.json",
+   "raw_content": "VERDICT: A\nREASON: Cover A shows held-out validation metrics and per-row farm economics including net dollars and dollars-per-hour, whereas Cover B lacks row-level net fee and hourly guidance.\nEVIDENCE:\n- Cover A: \"0.8388 BLIND AUC\"\n- Cover A: \"Net +$51.09\"\n- Cover A: \"$12.02/h\"\n- Cover B: \"curve graded blind: median miss ×7.35 (size split), ×2.33 (leave-one-out)\"\n- Cover B: \"VERDICT\"\n- Cover B: \"FARM\""
+  },
+  {
+   "duel": "B6",
+   "set": "lead",
+   "opponent": "lead",
+   "mine_is_A": false,
+   "verdict": "B",
+   "label_winner": "mine",
+   "content_winner": "mine",
+   "attribution": "correct",
+   "attempt": 1,
+   "finish_reason": "stop",
+   "usage": {
+    "prompt_tokens": 2092,
+    "completion_tokens": 3368,
+    "total_tokens": 5460
+   },
+   "raw_file": "raw/B6.attempt1.json",
+   "raw_content": "VERDICT: B\nREASON: Cover B wins because it displays rigorous held-out model validation (Blind AUC, walk-forward AUC, LOO error) and actionable per-row farm guidance with net fees and dollars-per-hour, while Cover A offers only aggregate expected value and a single median miss metric.\nEVIDENCE:\n- Cover A: \"curve graded blind: median miss ×7.35 (size split), ×2.33 (leave-one-out)\"\n- Cover A: \"$64.1M\"\n- Cover B: \"0.8388 ±0.016 BLIND AUC · RANK614 (GATE)\"\n- Cover B: \"Net +$51.09\"\n- Cover B: \"$12.02/h\""
+  },
+  {
+   "duel": "B7",
+   "set": "lead",
+   "opponent": "lead",
+   "mine_is_A": false,
+   "verdict": "B",
+   "label_winner": "mine",
+   "content_winner": "mine",
+   "attribution": "correct",
+   "attempt": 1,
+   "finish_reason": "stop",
+   "usage": {
+    "prompt_tokens": 2092,
+    "completion_tokens": 3995,
+    "total_tokens": 6087
+   },
+   "raw_file": "raw/B7.attempt1.json",
+   "raw_content": "VERDICT: B\nREASON: Cover B wins because it provides explicit held-out validation metrics like Blind AUC and per-row farm guidance with net dollars and hourly rates, whereas Cover A lacks per-hour farm economics.\nEVIDENCE:\n- Cover A: \"verdicts 46 FARM · 73 THIN · 115 SKIP\"\n- Cover A: \"EXPECTED VALUE $64.1M\"\n- Cover B: \"0.8388 ±0.016 BLIND AUC · RANK614 (GATE)\"\n- Cover B: \"Net +$51.09\"\n- Cover B: \"$12.02/h\""
+  },
+  {
+   "duel": "B8",
+   "set": "lead",
+   "opponent": "lead",
+   "mine_is_A": true,
+   "verdict": "A",
+   "label_winner": "mine",
+   "content_winner": "mine",
+   "attribution": "correct",
+   "attempt": 1,
+   "finish_reason": "stop",
+   "usage": {
+    "prompt_tokens": 2092,
+    "completion_tokens": 3768,
+    "total_tokens": 5860
+   },
+   "raw_file": "raw/B8.attempt1.json",
+   "raw_content": "VERDICT: A\nREASON: Cover A provides explicit held-out validation metrics (blind and walk-forward AUC) and per-row farm guidance with net dollars and dollars-per-hour, while Cover B lacks net $/hour guidance and shows less detailed validation evidence.\nEVIDENCE:\n- Cover A: \"0.8388 ±0.016 BLIND AUC · RANK614 (GATE)\", \"Net +$51.09\", \"$12.02/h\"\n- Cover B: \"median miss ×7.35 (size split), ×2.33 (leave-one-out)\", \"$64.1M\", \"FARM\""
+  },
+  {
+   "duel": "B9",
+   "set": "lead",
+   "opponent": "lead",
+   "mine_is_A": false,
+   "verdict": "B",
+   "label_winner": "mine",
+   "content_winner": "mine",
+   "attribution": "correct",
+   "attempt": 1,
+   "finish_reason": "stop",
+   "usage": {
+    "prompt_tokens": 2092,
+    "completion_tokens": 2765,
+    "total_tokens": 4857
+   },
+   "raw_file": "raw/B9.attempt1.json",
+   "raw_content": "VERDICT: B\nREASON: Cover B provides held-out validation metrics like Blind AUC and explicit per-row farm guidance with net dollars and dollars-per-hour, which Cover A lacks.\nEVIDENCE:\n- Cover A: \"curve graded blind: median miss ×7.35 (size split)\"\n- Cover A: \"verdicts 46 FARM · 73 THIN · 115 SKIP\"\n- Cover B: \"0.8388 BLIND AUC · RANK614 (GATE)\"\n- Cover B: \"MARGINAL $12.02/h\""
+  },
+  {
+   "duel": "B10",
+   "set": "lead",
+   "opponent": "lead",
+   "mine_is_A": true,
+   "verdict": "A",
+   "label_winner": "mine",
+   "content_winner": "mine",
+   "attribution": "correct",
+   "attempt": 1,
+   "finish_reason": "stop",
+   "usage": {
+    "prompt_tokens": 2092,
+    "completion_tokens": 4380,
+    "total_tokens": 6472
+   },
+   "raw_file": "raw/B10.attempt1.json",
+   "raw_content": "VERDICT: A\nREASON: Cover A displays explicit held-out validation metrics and per-row farm guidance with net dollars and dollars-per-hour, while Cover B’s visible table lacks per-row net $ and $/hour figures.\nEVIDENCE:\n- Cover A: \"0.8388 ±0.016 BLIND AUC · RANK614 (GATE)\"\n- Cover A: \"Net +$51.09\" ... \"$12.02/h\"\n- Cover A: \"0.735 / 0.739 ODDS AUC · TWO SPLITS\"\n- Cover B: \"curve graded blind: median miss ×7.35 (size split), ×2.33 (leave-one-out)\"\n- Cover B: \"$64.1M\" ... \"THIN\""
+  }
+ ]
+}

@@ -1,0 +1,21 @@
+A2: VERDICT B attempt=1 finish=stop tokens=6029
+A3: VERDICT B attempt=1 finish=stop tokens=5902
+A4: NO CLEAN VERDICT attempt=1 finish=length err=None
+A4: VERDICT A attempt=2 finish=stop tokens=9546
+A5: VERDICT B attempt=1 finish=stop tokens=6916
+A6: VERDICT A attempt=1 finish=stop tokens=6959
+A7: VERDICT B attempt=1 finish=stop tokens=7874
+A8: VERDICT A attempt=1 finish=stop tokens=4408
+A9: VERDICT A attempt=1 finish=stop tokens=4953
+A10: VERDICT A attempt=1 finish=stop tokens=6385
+B1: VERDICT B attempt=1 finish=stop tokens=6036
+B2: VERDICT A attempt=1 finish=stop tokens=4655
+B3: VERDICT A attempt=1 finish=stop tokens=6878
+B4: VERDICT A attempt=1 finish=stop tokens=5358
+B5: VERDICT A attempt=1 finish=stop tokens=6395
+B6: VERDICT B attempt=1 finish=stop tokens=5460
+B7: VERDICT B attempt=1 finish=stop tokens=6087
+B8: VERDICT A attempt=1 finish=stop tokens=5860
+B9: VERDICT B attempt=1 finish=stop tokens=4857
+B10: VERDICT A attempt=1 finish=stop tokens=6472
+DONE {"A1": "A", "A2": "B", "A3": "B", "A4": "A", "A5": "B", "A6": "A", "A7": "B", "A8": "A", "A9": "A", "A10": "A", "B1": "B", "B2": "A", "B3": "A", "B4": "A", "B5": "A", "B6": "B", "B7": "B", "B8": "A", "B9": "B", "B10": "A"}
