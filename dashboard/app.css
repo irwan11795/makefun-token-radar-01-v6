@@ -1,6 +1,6 @@
 :root {
-  --bg: #0b0e14; --surface: #12161f; --surface2: #171c28; --border: #1e2532;
-  --text: #e6e9ef; --muted: #8b93a3; --accent: #4cc38a; --amber: #e5b545;
+  --bg: #0b0e14; --surface: #12161f; --surface2: #171c28; --border: #2a3345;
+  --text: #f2f4f8; --muted: #aab4c4; --accent: #4cc38a; --amber: #e5b545;
   --red: #e5534b; --blue: #6aa9ff;
 }
 * { box-sizing: border-box; }
@@ -10,69 +10,79 @@ body {
 }
 a { color: var(--blue); }
 .top {
-  display: flex; flex-wrap: wrap; gap: 8px 16px; justify-content: space-between; align-items: center;
-  padding: 6px 24px 5px; border-bottom: 1px solid var(--border);
+  display: flex; flex-wrap: nowrap; gap: 8px 14px; justify-content: space-between; align-items: center;
+  padding: 10px 16px 8px; border-bottom: 1px solid var(--border);
 }
-.titleblock { max-width: 300px; }
-.top h1 { margin: 0; font-size: 21px; letter-spacing: .02em; }
-.top .sub { margin: 3px 0 0; color: var(--muted); font-size: 12px; }
-.statcards { display: flex; flex-wrap: nowrap; gap: 8px; align-content: flex-start; align-items: flex-start; }
+.titleblock { flex: 0 0 356px; }
+/* Coverfix v3 (thumbnail ~300px): title 21px -> 38px so it survives the */
+.top h1 { margin: 0; font-size: 36px; font-weight: 800; letter-spacing: 0; line-height: 1.05; color: #fff; white-space: nowrap; }
+.top .sub { margin: 4px 0 0; color: var(--muted); font-size: 13px; line-height: 1.35; }
+.statcards { display: flex; flex-wrap: nowrap; gap: 5px; align-content: flex-start; align-items: flex-start; justify-content: flex-end; }
 .statcard {
   background: var(--surface2); border: 1px solid var(--border); border-radius: 6px;
-  padding: 4px 7px 3px; min-width: 118px;
+  padding: 4px 6px 3px; min-width: 0;
 }
-.statcard .num { font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.15; }
+.statcard .num { font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.15; color: #fff; }
 .statcard .num small { font-size: 12px; color: var(--muted); font-weight: 400; }
-.statcard .lab { font-size: 10px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+.statcard .lab { font-size: 9px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+/* Key numbers (blind / WF / farm split): 27px so they stay legible at */
+.statcard.key { padding: 5px 8px 4px; border-color: var(--accent); }
+.statcard.key .num { font-size: 27px; font-weight: 800; white-space: nowrap; }
+.statcard.key .lab { font-size: 10px; color: var(--text); font-weight: 700; white-space: nowrap; }
+.statcard .lab { white-space: nowrap; }
 .evidence {
-  display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px;
-  margin: 8px 24px 0;
+  display: grid; grid-template-columns: 1.45fr .85fr .95fr 1.45fr .9fr; gap: 8px;
+  margin: 8px 16px 0;
 }
+/* Coverfix v3: 5-column evidence panels 11px -> 13px (headings 13px, */
 .evpanel {
   background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
-  padding: 4px 7px 3px; font-size: 11px; line-height: 1.3;
+  padding: 6px 9px 5px; font-size: 13px; line-height: 1.32;
 }
-.evpanel h3 { margin: 0 0 2px; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
-/* Held-out evidence subhead inside the odds panel (Lead seq 9752–9754,
-   tuas 2): same size/language as the panel h3, with a top margin to
-   separate it from the terms table above. */
-.evpanel h4 { margin: 4px 0 1px; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+.evpanel h3 { margin: 0 0 3px; font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--text); }
+/* Held-out evidence subhead inside the odds panel (Lead seq 9752–9754, */
+.evpanel h4 { margin: 5px 0 1px; font-size: 13px; text-transform: uppercase; letter-spacing: .04em; }
 .evpanel table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-.evpanel th, .evpanel td { padding: 0 3px; border: none; text-align: left; font-size: 11px; }
-.evpanel th { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .03em; }
+.evpanel th, .evpanel td { padding: 0 3px; border: none; text-align: left; font-size: 13px; }
+.evpanel th { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .03em; }
 .evpanel td.num, .evpanel th.num { text-align: right; }
-.evpanel .foot { margin: 2px 0 0; color: var(--muted); font-size: 11px; line-height: 1.3; }
-/* Farm shortlist (visual-fix, Yuri seq 9748–9751): roomier than the other
-   panel foots — line-height 13.5px → 17px, the 13→17px step Yuri used.
-   Coverfix: back to the panel line-height (1.3) — at 11px the shortlist
-   stays readable and the panel must give the table its rows back. */
-.evpanel .foot.shortlist { line-height: 1.3; margin: 3px 0 2px; }
+.evpanel .foot { margin: 3px 0 0; color: var(--muted); font-size: 13px; line-height: 1.35; }
+/* Farm shortlist (visual-fix, Yuri seq 9748–9751): roomier than the other */
+.evpanel .foot.shortlist { line-height: 1.35; margin: 3px 0 2px; }
 .kept { color: var(--accent); font-weight: 700; }
 .rejected { color: var(--red); font-weight: 700; }
 .baseline { color: var(--muted); font-weight: 700; }
+/* Aura top-10 band strip (coverfix v3): literal band vs our numbers, */
+.auraband {
+  display: grid; grid-template-columns: 168px repeat(4, 1fr); gap: 8px;
+  margin: 8px 16px 0; padding: 8px 12px; border: 1px solid var(--amber);
+  border-radius: 8px; background: var(--surface2);
+}
+.auraband .auralab { font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; color: var(--amber); line-height: 1.3; }
+.auraband .auralab small { display: block; font-size: 11px; font-weight: 400; text-transform: none; letter-spacing: 0; color: var(--muted); }
+.auraband .auracell .num { font-size: 24px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.15; color: #fff; white-space: nowrap; }
+.auraband .auracell .lab { font-size: 12px; color: var(--muted); line-height: 1.3; }
+.auraband .outside { color: var(--amber); font-weight: 800; }
+.statuslabel { display: inline-block; font-size: 11px; font-weight: 700; border-radius: 4px; padding: 1px 6px; white-space: nowrap; border: 1px solid var(--border); color: var(--muted); }
+.statuslabel.watch { color: var(--accent); border-color: var(--accent); }
+.statuslabel.check { color: var(--amber); border-color: var(--amber); }
 .strip {
-  margin: 6px 24px 0; padding: 4px 8px; border: 1px solid var(--border);
-  border-radius: 8px; background: var(--surface); font-size: 11px; line-height: 1.35;
+  margin: 6px 16px 0; padding: 5px 10px; border: 1px solid var(--border);
+  border-radius: 8px; background: var(--surface); font-size: 12px; line-height: 1.4;
 }
 .strip .ok { color: var(--accent); font-weight: 600; }
 .strip .bad { color: var(--red); font-weight: 600; }
 .controls {
   display: flex; flex-wrap: wrap; gap: 4px; align-items: center;
-  padding: 5px 24px 3px;
+  padding: 5px 16px 3px;
 }
 .controls input, .controls select {
   background: var(--surface); color: var(--text); border: 1px solid var(--border);
   border-radius: 6px; padding: 4px 6px; font: inherit; font-size: 11px;
 }
-/* Coverfix: width, not min-width — the search input's default size (~170px)
-   ignored the old min-width: 95px and forced the controls onto two rows.
-   The range slider also inherited min-width: 95px; it gets min-width: 0
-   below so its 45px width applies. */
+/* Coverfix: width, not min-width — the search input's default size (~170px) */
 .controls input#q { width: 85px; }
-/* Width caps so the controls fit ONE row at 1440px (coverfix): the
-   longest option (a 25-char category, a 20-char chain) would otherwise
-   force a second row. The full option text still shows in the dropdown;
-   only the closed box clips. */
+/* Width caps so the controls fit ONE row at 1440px (coverfix): the */
 .controls select#cat { width: 112px; }
 .controls select#tier { width: 90px; }
 .controls select#chain { width: 100px; }
@@ -86,9 +96,9 @@ a { color: var(--blue); }
 }
 .pill.on { color: var(--text); border-color: var(--accent); background: var(--surface2); font-weight: 700; }
 .count { color: var(--muted); margin-left: auto; font-size: 11px; }
-.netnote { margin: 0 24px; color: var(--muted); font-size: 11px; line-height: 1.35; }
+.netnote { margin: 0 16px; color: var(--muted); font-size: 11px; line-height: 1.35; }
 .boardreading { margin: 0 0 4px; font-size: 12px; line-height: 1.4; }
-main { padding: 2px 24px 16px; }
+main { padding: 2px 16px 16px; }
 table#board { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 #board th, #board td { padding: 2px 6px; border-bottom: 1px solid var(--border); text-align: left; font-size: 13px; }
 #board td { line-height: 1.35; }
@@ -97,11 +107,7 @@ table#board { width: 100%; border-collapse: collapse; font-variant-numeric: tabu
 #board tbody tr:hover { background: var(--surface); }
 #board td .name { font-weight: 600; }
 #board td .sub2 { color: var(--muted); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 340px; display: block; }
-/* Inline rank text (coverfix): "rank p10–p90 A–B" sits on the same line
-   as the bold implied value, so the Implied cell is 2 lines (value+rank,
-   range bar) instead of 3 — the row height is then set by the name/net
-   cells (~39px), which is what buys ≥10 full rows in frame 1. Same
-   content, same size, same column — only the line break moves. */
+/* Inline rank text (coverfix): "rank p10–p90 A–B" sits on the same line */
 #board td .sub2.inline { display: inline; max-width: none; }
 #board td .flag { display: inline-block; font-size: 11px; border: 1px solid var(--border); border-radius: 4px; padding: 0 4px; margin-left: 4px; color: var(--muted); vertical-align: 1px; }
 #board td .flag.watch { color: var(--accent); border-color: var(--accent); }
@@ -112,17 +118,13 @@ table#board { width: 100%; border-collapse: collapse; font-variant-numeric: tabu
 .farmlabel.skip { color: var(--muted); border: 1px solid var(--border); }
 .oddsbar { display: inline-block; width: 38px; height: 6px; background: var(--surface2); border: 1px solid var(--border); border-radius: 3px; vertical-align: middle; margin-right: 6px; }
 .oddsbar i { display: block; height: 100%; background: var(--accent); border-radius: 2px; }
-/* Range bar (Implied column): same track language as .oddsbar, but the
-   filled segment is the row's value band in log10 space across one shared
-   board-wide track; the <b> tick is the gross implied value.
-   Coverfix: 8px → 6px, same as .oddsbar, to keep rows compact. */
+/* Range bar (Implied column): same track language as .oddsbar, but the */
 .rangebar { display: block; position: relative; width: 100%; height: 6px; background: var(--surface2); border: 1px solid var(--border); border-radius: 3px; margin: 1px 0; }
 .rangebar i { position: absolute; top: 0; bottom: 0; background: var(--accent); border-radius: 2px; }
 .rangebar b { position: absolute; top: -2px; bottom: -2px; width: 2px; margin-left: -1px; background: var(--text); }
-.evpanel .farmline { margin: 2px 0 0; font-size: 11px; line-height: 1.3; }
-/* Fragility row (Yuri seq 9741–9746): orange, lives in the farm panel
-   in frame 1 — never a pointer to detail/dossier. */
-.evpanel .fragile { margin: 2px 0 0; font-size: 11px; line-height: 1.3; color: #f08c3c; font-weight: 600; font-variant-numeric: tabular-nums; }
+.evpanel .farmline { margin: 2px 0 0; font-size: 13px; line-height: 1.35; }
+/* Fragility row (Yuri seq 9741–9746): orange, lives in the farm panel */
+.evpanel .fragile { margin: 2px 0 0; font-size: 13px; line-height: 1.35; color: #f08c3c; font-weight: 600; font-variant-numeric: tabular-nums; }
 .pos { color: var(--accent); } .neg { color: var(--red); }
 .netpos { color: var(--accent); font-weight: 700; }
 .netneg { color: var(--red); font-weight: 700; }
@@ -140,8 +142,8 @@ table#board { width: 100%; border-collapse: collapse; font-variant-numeric: tabu
 .verdict { border-left: 4px solid var(--accent); background: var(--surface2); padding: 12px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
 .chart { width: 100%; height: 120px; display: block; }
 .chart-note { color: var(--muted); font-size: 12px; margin-top: 4px; }
-footer { padding: 0 24px 20px; color: var(--muted); font-size: 12px; }
-.tabs { display: flex; gap: 4px; padding: 6px 24px 0; }
+footer { padding: 0 16px 20px; color: var(--muted); font-size: 12px; }
+.tabs { display: flex; gap: 4px; padding: 6px 16px 0; }
 .tab {
   background: var(--surface); color: var(--muted); border: 1px solid var(--border);
   border-bottom: none; border-radius: 6px 6px 0 0; padding: 4px 12px;
@@ -170,10 +172,16 @@ table.ledgertable { width: 100%; max-width: 900px; border-collapse: collapse; fo
 .ledgertable th { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .04em; }
 .ledgertable th.num, .ledgertable td.num { text-align: right; }
 .ledgertable td .sub2 { color: var(--muted); font-size: 11px; }
-@media (max-width: 1100px) { .evidence { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 1100px) {
+  .evidence { grid-template-columns: repeat(3, 1fr); }
+  .top { flex-wrap: wrap; }
+  .titleblock { flex-basis: auto; }
+}
 @media (max-width: 720px) {
   .top, .controls, main, footer { padding-left: 12px; padding-right: 12px; }
-  .strip, .evidence, .netnote { margin-left: 12px; margin-right: 12px; }
+  .strip, .evidence, .auraband, .netnote { margin-left: 12px; margin-right: 12px; }
+  .auraband { grid-template-columns: 1fr 1fr; }
+  .top h1 { white-space: normal; }
   .evidence { grid-template-columns: 1fr; }
   #board th:nth-child(5), #board td:nth-child(5) { display: none; }
 }

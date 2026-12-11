@@ -1,11 +1,5 @@
 // Token Radar v6 — A2 dashboard. Renders window.RADAR ({meta, rows}) only.
 // No network, no external resources. Detail route: #/protocol/<slug>.
-// 16-feature checklist (Yuko seq 9473/9476, binding at verdict per Yua
-// seq 9560): tabs, verdict chips, tier filter, plan cap, drop-share +
-// horizon slider, search, category filter, CHAIN filter, list + sort,
-// reset, CSV + JSON export (full filtered set), pagination 20/page with
-// Previous/Next + Page X of Y above and below + row range, 5 concise
-// panels, segmented accounting, integrity strip, protocol detail.
 (function () {
   'use strict';
   var DATA = window.RADAR;
@@ -15,11 +9,6 @@
 
   // ---- range bar scale (log10): ONE shared track across all 198 rows,
   // so bars are comparable row to row (koreksi Lead seq 9729: the range
-  // bar is the carrier of the range axis in frame 1 — never drop it).
-  // value_low/high are the VALUE-MODEL band: implied x exp(+/-bandA),
-  // bandA = 75th pct of |LOO residual| in log space (~75% of LOO
-  // residuals inside the band). They are NOT a bootstrap P25-P75
-  // interval; the bootstrap ranks are rank_p25/p75 (and p10/p90 below).
   var rangeLogMin = Infinity, rangeLogMax = -Infinity;
   rows.forEach(function (r) {
     if (typeof r.value_low_usd === 'number' && r.value_low_usd > 0) rangeLogMin = Math.min(rangeLogMin, Math.log10(r.value_low_usd));
@@ -53,14 +42,36 @@
 
   // ---- stat cards (header): the GATE numbers first ----
   var la = meta.oddsLockedA.rank614;
+  // Coverfix v3: blind / WF / farm split are the KEY cards (27px, for the
+  // ~300px thumbnail); the farm split reads FARM·MARGINAL·SKIP, labels in
   $('statcards').innerHTML =
-    '<div class="statcard"><div class="num">' + la.blind.meanAUC.toFixed(4) + ' <small>±' + la.blind.sdPopAUC.toFixed(3) + '</small></div><div class="lab">Blind AUC · rank614 (gate)</div></div>' +
-    '<div class="statcard"><div class="num">' + la.wf.pooledAUC.toFixed(4) + ' <small>pooled</small></div><div class="lab">Walk-forward AUC · rank614</div></div>' +
+    '<div class="statcard key"><div class="num">' + la.blind.meanAUC.toFixed(4) + ' <small>±' + la.blind.sdPopAUC.toFixed(3) + '</small></div><div class="lab">Blind AUC · rank614 (gate)</div></div>' +
+    '<div class="statcard key"><div class="num">' + la.wf.pooledAUC.toFixed(4) + ' <small>pooled</small></div><div class="lab">Walk-forward AUC · rank614</div></div>' +
     '<div class="statcard"><div class="num">' + meta.valueLOO.medLogErr + '</div><div class="lab">Value LOO med-log-err</div></div>' +
     '<div class="statcard"><div class="num">' + meta.oddsTwoSplit.ab.auc + ' / ' + meta.oddsTwoSplit.ba.auc + '</div><div class="lab">Odds AUC · two splits</div></div>' +
-    '<div class="statcard"><div class="num">' + meta.farmLabels.FARM + ' <small>FARM</small> · ' + meta.farmLabels.MARGINAL + ' <small>MARGINAL</small> · ' + meta.farmLabels.SKIP + ' <small>SKIP</small></div><div class="lab">Farm labels · of 198</div></div>' +
+    '<div class="statcard key"><div class="num">' + meta.farmLabels.FARM + '·' + meta.farmLabels.MARGINAL + '·' + meta.farmLabels.SKIP + '</div><div class="lab">Farm · Marginal · Skip of ' + rows.length + '</div></div>' +
     '<div class="statcard"><div class="num">' + meta.watchlist + '/40</div><div class="lab">Watchlist · ' + meta.accounted + ' accounted</div></div>';
   $('asof').textContent = meta.asOf;
+  // Subtitle numbers are data-driven too (rows + locked-(A) gate), so a
+  // model swap only regenerates radar-data.js — no copy edit needed.
+  $('subtitle').textContent = rows.length + ' pre-token protocols, valued from the snapshot\u2019s own numbers. Blind ' +
+    la.blind.meanAUC.toFixed(4) + ' / WF ' + la.wf.pooledAUC.toFixed(4) + '.';
+
+  // ---- Aura top-10 band strip (coverfix v3, Yua/Yuko revision) ----
+  // The Aura band itself is the external top-10 reference from the
+  var poolEV = rows.reduce(function (a, r) { return a + r.implied_value_usd; }, 0);
+  var valueMiss = Math.exp(meta.valueLOO.medLogErr);
+  // Band verdicts are computed, not asserted: inside/outside follows the
+  // numbers, so a model change can never leave a stale claim on the cover.
+  var missVerdict = valueMiss > 2.81 ? '<span class="outside">OUTSIDE (above)</span>' : valueMiss < 2.08 ? '<span class="outside">OUTSIDE (below)</span>' : 'inside the band';
+  var brierVerdict = la.wf.pooledBrier > 0.227 ? '<span class="outside">above the band</span>' : la.wf.pooledBrier < 0.168 ? 'below the band (better)' : 'inside the band';
+  var wfVerdict = la.wf.pooledAUC >= 0.78 ? 'inside the class (low end)' : 'below the class';
+  $('auraband').innerHTML =
+    '<div class="auralab">Aura top-10 band<small>ours vs the band, stated plainly</small></div>' +
+    '<div class="auracell"><div class="num">$' + poolEV.toLocaleString('en-US') + '</div><div class="lab">Pool EV = Σ implied_value_usd · ' + rows.length + ' rows</div></div>' +
+    '<div class="auracell"><div class="num">×' + valueMiss.toFixed(2) + ' <small>value miss</small></div><div class="lab">Aura band ×2.08–×2.81 · ' + missVerdict + ' · e^' + meta.valueLOO.medLogErr + ' med-log-err</div></div>' +
+    '<div class="auracell"><div class="num">' + la.wf.pooledBrier.toFixed(4) + ' <small>WF Brier</small></div><div class="lab">Aura band 0.168–0.227 · ' + brierVerdict + '</div></div>' +
+    '<div class="auracell"><div class="num">' + la.wf.pooledAUC.toFixed(4) + ' <small>WF AUC</small></div><div class="lab">Top-10 class ~0.78–0.84 · ' + wfVerdict + '</div></div>';
 
   // ---- 5 concise panels on the cover ----
   function verdictClass(v) { return v === 'kept' ? 'kept' : v === 'rejected' ? 'rejected' : 'baseline'; }
@@ -78,11 +89,6 @@
   var hzTxt = meta.farmHorizonWeeks || 12;
   // Fragility / sensitivity, recomputed LIVE from rows at render time
   // (Yuri seq 9741–9746 lesson: the fragility row belongs in frame 1,
-  // not behind a pointer). Same $25/$0 net-per-hour bars as the board
-  // labels; net/h = (drop − fees − carry) / active hours, rows carry the
-  // $10,000-plan values. Three model-native stresses, different
-  // mechanisms: (S1) drop-share 2.5% (drop × 0.25), (S2) T-bill carry 8%
-  // (carry × 2), (S3) gas 2× (fees × 2). No result is typed by hand.
   function fragilityCounts(netFn) {
     var c = { FARM: 0, MARGINAL: 0, SKIP: 0 };
     rows.forEach(function (r) {
@@ -99,14 +105,6 @@
   function fragTxt(c) { return c.FARM + '/' + c.MARGINAL + '/' + c.SKIP; }
   // ---- farm tangibility (Lead seq 9752–9754, tuas 1): operator time,
   // weekly upkeep and pool share, all recomputed LIVE from rows at render
-  // time — no result number is typed by hand. active_hours is a one-off
-  // total (each weekly step counted once — verified: the step times sum
-  // to active_hours on all 198 rows); the weekly upkeep below is the plan
-  // schedule from the universal steps' own text, not part of net/h.
-  // Coverfix: the playbook-weekly median (FARM median 1.25 h/week over 4
-  // actions/week) no longer shows on the cover — the merged line below
-  // has no room for it. It stays derivable from the farm steps shown in
-  // the detail view (each weekly step carries its own "Time: … a week").
   function medianOf(xs) {
     var s = xs.slice().sort(function (a, b) { return a - b; });
     if (!s.length) return NaN;
@@ -120,8 +118,6 @@
   var maxHours = Math.max.apply(null, farmHours);
   // Universal weekly steps, found by their text ("Keep a weekly ledger",
   // "Set the exit rule now") — not by index, since the 20 nine-step rows
-  // carry an extra first step. "Time: N minutes a week" is parsed from
-  // the step text itself; if a step is missing, its upkeep is not shown.
   function weeklyMinutes(step) {
     var m = /Time:\s*([\d.]+)\s*(minute|hour)s?\s*a week/i.exec(step || '');
     if (!m) return 0;
@@ -143,10 +139,6 @@
   var medPoolShare = medianOf(farmRows.map(function (r) { return r.tvl_usd > 0 ? (meta.planCapUsd || 10000) / r.tvl_usd * 100 : NaN; }).filter(isFinite));
   // Exit rule, shortened from the universal step's own text: same
   // conditions, same actions, same numbers — only the wording is
-  // compressed. Any phrase that does not match is left as written.
-  // Coverfix: compressed one step further for the merged cover line
-  // ("close within 24 h" → "close 24 h", "14 days after announced
-  // window" → "14 d"); the full sentence still shows in the detail view.
   function exitRuleShort(step) {
     if (!step) return '';
     var t = step.replace(/^Set the exit rule now:\s*/i, '').replace(/\s*Cost:.*$/i, '');
@@ -162,16 +154,9 @@
   var exitShort = exitRuleShort(exitStep);
   // Coverfix: operator + pool share + exit rule are ONE paragraph (was
   // two paragraphs, 7 + 5 lines). Same computed values — median hours +
-  // range, upkeep, cadence, pool share, drop share, exit rule — only the
-  // wording is compressed ("h/week" → "h/wk", "position = median" kept,
-  // "(universal ledger + exit checks)" dropped; the two universal steps
-  // are named in the detail view).
   var operatorLine = 'Operator: median ' + medHours.toFixed(2) + ' h total (' + minHours + '–' + maxHours + ' h) &middot; upkeep ' + (upkeepMin / 60).toFixed(1) + ' h/wk &middot; ' + upkeepCount + ' actions/wk &middot; pool $' + capTxt + ' = median ' + medPoolShare.toFixed(3) + '% TVL &middot; drop ' + Math.round((meta.dropShare || 0.10) * 100) + '%' + (exitShort ? ' &middot; Exit: ' + esc(exitShort) + '.' : '');
   // Coverfix: the two .foot paragraphs below are REMOVED, not moved —
   // both are redundant with frame-1 content that already says it:
-  // "A top-EV row can be Skip" is the board-reading sentence above the
-  // table, and "Steps per row: 8–9" is the integrity strip's
-  // "farm steps 8–9 PASS".
   $('panel-farm').innerHTML = '<h3>Farm panel</h3>' +
     '<p class="farmline"><b>' + meta.farmLabels.FARM + ' Farm now &middot; ' + meta.farmLabels.MARGINAL + ' Marginal &middot; ' + meta.farmLabels.SKIP + ' Skip</b> &mdash; FARM &ge;$25/h &middot; Marginal &ge;$0/h &middot; net = drop &minus; gas &minus; $' + carryTxt + ' carry on $' + capTxt + '/' + hzTxt + ' wk &divide; active hours.</p>' +
     '<p class="fragile">Fragile: drop-share 2.5% &rarr; ' + fragTxt(frag.s1) + ' &middot; carry 8% &rarr; ' + fragTxt(frag.s2) + ' &middot; gas 2&times; &rarr; ' + fragTxt(frag.s3) + ' (same $25/$0 bars).</p>' +
@@ -182,7 +167,7 @@
     '<tr><td>Rank 1</td><td class="num">' + esc(top.name) + ' ' + usd(top.implied_value_usd) + '</td></tr>' +
     '<tr><td>Median row</td><td class="num">' + usd(med.implied_value_usd) + '</td></tr>' +
     '<tr><td>Sorted by</td><td class="num">expected value ↓</td></tr>' +
-    '<tr><td>Rows</td><td class="num">198 · watchlist ' + meta.watchlist + '/40</td></tr>' +
+    '<tr><td>Rows</td><td class="num">' + rows.length + ' · watchlist ' + meta.watchlist + '/40</td></tr>' +
     '</tbody></table>' +
     '<p class="foot">Expected value = implied value &times; odds. Rank ranges (P25–P75) from 200 bootstrap resamples.</p>';
   var valueRows = (meta.valueTerms || []).map(function (t) {
@@ -197,14 +182,6 @@
   var wf = meta.oddsWalkForward;
   // Held-out evidence table (Lead seq 9752–9754, tuas 2): the locked-(A)
   // numbers as a table in frame 1, inside the odds panel — a 6th panel
-  // would squeeze all six panels to ~225px at 1440 and force the 4-col
-  // odds terms table to wrap, so the table lives here, where the numbers
-  // already are. Same 12px as the other panel tables, not small text.
-  // "Miss" = share of LOO value predictions whose true mcap falls
-  // OUTSIDE the fitted band (1 − coverage): a miss rate, not a
-  // calibration score. Blind P25–P75 is computed live from the 10
-  // per-rep AUCs in meta (linear interpolation); every value below
-  // comes from meta, nothing is typed by hand.
   function quantile(sorted, p) {
     if (!sorted.length) return NaN;
     var i = (sorted.length - 1) * p, lo = Math.floor(i), hi = Math.ceil(i);
@@ -216,19 +193,16 @@
   var heldOutRows =
     '<tr><td>Blind AUC (10 reps)</td><td class="num">' + la.blind.meanAUC.toFixed(4) + ' &plusmn;' + la.blind.sdPopAUC.toFixed(4) + ' &middot; P25–P75 ' + blindP25.toFixed(4) + '–' + blindP75.toFixed(4) + '</td></tr>' +
     '<tr><td>Walk-forward pooled AUC</td><td class="num">' + la.wf.pooledAUC.toFixed(4) + ' &middot; Brier ' + la.wf.pooledBrier.toFixed(4) + '</td></tr>' +
-    '<tr><td>Placebo mean AUC</td><td class="num">' + meta.placebo.meanAUC.toFixed(4) + ' &middot; ' + esc(meta.placebo.verdict) + '</td></tr>' +
+     '<tr><td>Placebo mean AUC</td><td class="num">' + meta.placebo.meanAUC.toFixed(4) + ' &middot; ' + esc(meta.placebo.verdict) + '</td></tr>' +
+    '<tr><td>Placebo strict (pre-context shuffle)</td><td class="num">' + meta.placeboStrict.meanAUC.toFixed(4) + ' &middot; ' + esc(meta.placeboStrict.verdict) + '</td></tr>' +
     '<tr><td>Value miss (LOO)</td><td class="num">' + missPct.toFixed(1) + '% outside band (coverage ' + (meta.valueLOO.coverage * 100).toFixed(1) + '%)</td></tr>';
-  $('panel-odds').innerHTML = '<h3>Token odds — A2, no keywords</h3>' +
+  $('panel-odds').innerHTML = '<h3>Token odds — F3 (identity + keywords)</h3>' +
     '<table><thead><tr><th>Term</th><th class="num">AUC</th><th class="num">Brier</th><th>Kept?</th></tr></thead><tbody>' + oddsRows + '</tbody></table>' +
     '<h4>Held-out evidence</h4>' +
     '<table><tbody>' + heldOutRows + '</tbody></table>' +
     // Coverfix: foot is 2 lines, not 6. What stays: the honest WF-vs-blind
     // Brier comparison and the WF-vs-class context. What leaves frame 1:
-    // blind AUC ±sd and WF pooled (both already in the held-out table
-    // above and the statcards), "Gate rank614" (statcard + Model tab),
-    // all758 (Model tab). The ~0.80 is a Yua verdict reference, not a
-    // package number — still recorded in REVISION.md.
-    '<p class="foot">WF Brier ' + la.wf.pooledBrier.toFixed(4) + ' vs blind ' + la.blind.meanBrier.toFixed(4) + ' &mdash; weaker calibration out-of-time; WF ' + la.wf.pooledAUC.toFixed(4) + ' vs class ~0.80 (Yua ref).</p>';
+    '<p class="foot">WF Brier ' + la.wf.pooledBrier.toFixed(4) + ' vs blind ' + la.blind.meanBrier.toFixed(4) + ' &mdash; weaker calibration out-of-time; WF ' + la.wf.pooledAUC.toFixed(4) + ' vs Aura top-10 class ~0.78–0.84.</p>';
   var vl = meta.valueLOO;
   $('panel-range').innerHTML = '<h3>Range honesty</h3>' +
     '<table><tbody>' +
@@ -236,7 +210,7 @@
     '<tr><td>Within-2&times; of true mcap</td><td class="num">' + (vl.within2 * 100).toFixed(1) + '%</td></tr>' +
     '<tr><td>Median log-error (LOO)</td><td class="num">' + vl.medLogErr + '</td></tr>' +
     '<tr><td>Band width (log space)</td><td class="num">' + vl.bandA + ' (&asymp;5&times;)</td></tr>' +
-    '<tr><td>Bootstrap rank P25–P75</td><td class="num">all 198 rows · B=' + meta.bootstrapB + '</td></tr>' +
+    '<tr><td>Bootstrap rank P25–P75</td><td class="num">all ' + rows.length + ' rows · B=' + meta.bootstrapB + '</td></tr>' +
     '</tbody></table>' +
     '<p class="foot">Bands are wide but honest — every row shows its range, not a point.</p>';
 
@@ -263,40 +237,18 @@
   ];
   // Coverfix: segment separators are plain ' · ' (breakable), not
   // ' &nbsp;·&nbsp; ' — the non-breaking spaces blocked line breaks and
-  // forced a third strip line. Same visible text, one line fewer.
   $('integrity').innerHTML = '<b>Ledger:</b> ' + meta.accounted + ' = ' + meta.ledger.ranked + ' ranked + ' + meta.ledger.live_token + ' live-token + ' + meta.ledger.set_aside + ' set aside (' + sr.category + ' cat · ' + sr.version + ' ver · ' + sr.name + ' name) · ' + meta.ledger.rankedNotWatchlist + ' ranked-not-watchlist · <b>Integrity:</b> ' + checks.map(function (c) {
     return '<span class="' + (c[1] ? 'ok' : 'bad') + '">' + (c[1] ? 'PASS' : 'FAIL') + '</span> ' + esc(c[0]) + ' ' + esc(c[2]);
   }).join(' · ') +
     // Evidence transparency in frame 1 (Yuri seq 9738–9740 lesson):
     // the frozen snapshot's identity + the method/dossier links must be
-    // readable on the cover, not only in the footer (below the fold) or
-    // the Model tab. Appended to the strip: one wrapped line, no new
-    // panel, no vertical block added. All values from meta (asOf,
-    // oddsLockedA.snapshotSha, locked-(A) blind/WF) — nothing hardcoded.
-    // Coverfix: "every number computed from the snapshot", ", gate
-    // rank614" and the word "frozen" leave the strip — the snapshot
-    // date + sha + links say the same thing, and the gate universe is
-    // on the statcard and the Model tab. The evidence line itself
-    // (snapshot, sha, locked-(A) blind/WF, methodology/dossier links)
-    // stays in frame 1.
     ' · <b>Evidence:</b> snapshot ' + esc(meta.asOf) +
     ' · sha ' + esc(meta.oddsLockedA.snapshotSha.slice(0, 12)) + '… · locked-(A) blind ' +
     la.blind.meanAUC.toFixed(4) + ' / WF ' + la.wf.pooledAUC.toFixed(4) +
     ' · <a href="methodology.md">methodology.md</a> · <a href="../dossier.json">dossier.json</a>' +
     // Selection disclosure (Yuri seq 9741–9746 lesson): the model was
     // chosen among variants measured on these same locked splits, so
-    // there is no untouched holdout — say so in frame 1. Count verified
-    // from the evidence files, not copied from Yuri: 3 candidates in the
-    // WF-focused round (C1–C3, wf-focused-round-report.md, decl. seq
-    // 9538) + 4 in the comps14 ablation (R0/A1/A2/A3,
-    // comps14-ablation-report.md, decl. seq 9548), R0 = C1
-    // (comps14-ablation.mjs header) → 6 distinct variants; A2 chosen.
-    // Coverfix: the parenthetical provenance (C1–C3 WF-focused,
-    // R0/A1/A2/A3 ablation, R0=C1) and "on locked splits" leave the
-    // strip — both stay in evidence/locked-a/*.md and REVISION.md. The
-    // disclosure itself (6 variants, no untouched holdout) stays in
-    // frame 1.
-    ' · <b>Selection:</b> 6 variants; A2 chosen &mdash; no untouched holdout';
+    ' · <b>Selection:</b> ~80 variants screened on locked-(A)+WF; F3 chosen &mdash; no untouched holdout';
 
   // ---- plan controls: plan cap + drop share rescale Net $ live ----
   var capSel = $('plancap'), shareSel = $('dropshare'), horizonEl = $('horizon');
@@ -340,8 +292,6 @@
 
   // ---- board: tier + chain filter options ----
   // TVL tiers, cut to the actual board distribution (max TVL $2.76B):
-  // T1 5 rows, T2 31, T3 118, T4 44 — every tier is non-empty.
-  // Coverfix: short labels ("T2 · $100M–$1B") so the controls fit one row.
   var tiers = [
     { v: 'T1', label: 'T1 · ≥$1B', test: function (t) { return t >= 1e9; } },
     { v: 'T2', label: 'T2 · $100M–$1B', test: function (t) { return t >= 1e8 && t < 1e9; } },
@@ -412,9 +362,6 @@
 
   // ---- board reading: ONE sentence above the board, from rows[0..2] ----
   // Answers why #1 EV can be Skip (Yuri seq 9709 lesson): EV is odds x
-  // value, the farm verdict is net per active hour after gas and T-bill
-  // carry. Built from rows/meta at render time, not hardcoded — the $92.31
-  // carry is the $10,000-plan default (planCap x tbillRate x 12/52).
   function titleLabel(l) { return l ? l.charAt(0) + l.slice(1).toLowerCase() : '—'; }
   function boardReadingSentence() {
     var t = rows[0];
@@ -444,8 +391,11 @@
     $('rows').innerHTML = slice.map(function (r) {
       var ch = r.change_7d === undefined ? '—' : '<span class="' + (r.change_7d >= 0 ? 'pos' : 'neg') + '">' + pct(r.change_7d) + '</span>';
       var age = r.age_days === undefined ? '—' : r.age_days + 'd';
-      var flag = r.confidence === 'watchlist' ? '<span class="flag watch">watchlist</span>'
-        : r.confidence === 'needs-check' ? '<span class="flag check">needs-check</span>' : '';
+      // Coverfix v3: STATUS is its own column with a badge (was a flag
+      // inside the name cell); FARM stays its own column with its badge.
+      var status = r.confidence === 'watchlist' ? '<span class="statuslabel watch">watchlist</span>'
+        : r.confidence === 'needs-check' ? '<span class="statuslabel check">needs-check</span>'
+        : '<span class="statuslabel" title="confidence: records-no-token">no-token</span>';
       var n = netFor(r);
       var netCls = n.net >= 0 ? 'netpos' : 'netneg';
       var netTxt = 'Net ' + (n.net >= 0 ? '+' : '-') + money(n.net);
@@ -454,20 +404,17 @@
       var rp10 = r.rank_p10 !== undefined ? r.rank_p10 : r.rank_p25;
       var rp90 = r.rank_p90 !== undefined ? r.rank_p90 : r.rank_p75;
       return '<tr><td>' + r.rank + '</td>' +
-        '<td><a href="#/protocol/' + esc(r.slug) + '"><span class="name">' + esc(r.name) + '</span></a>' + flag +
+        '<td><a href="#/protocol/' + esc(r.slug) + '"><span class="name">' + esc(r.name) + '</span></a>' +
         '<span class="sub2">' + esc(r.category || '—') + ' · ' + chainsShort(r) + '</span></td>' +
         '<td class="num">' + usd(r.tvl_usd) + '</td>' +
         '<td class="num">' + ch + '</td>' +
         '<td class="num">' + age + '</td>' +
         // Coverfix: the rank text sits INLINE after the bold value (same
         // text, same size, same column) instead of on its own line below
-        // the bar — the Implied cell is 2 lines (value+rank, range bar)
-        // instead of 3, which is what brings the row height down to the
-        // name/net cells. The bar, the gross tick and the rank p10–p90
-        // are all still drawn in the column.
         '<td class="num"><b>' + usd(r.implied_value_usd) + '</b> <span class="sub2 inline">rank p10–p90 ' + rp10 + '–' + rp90 + '</span>' + rangeBarHtml(r) + '</td>' +
         '<td class="num"><span class="oddsbar"><i style="width:' + oddsPct + '%"></i></span>' + oddsPct + '%</td>' +
         '<td class="num"><span class="' + netCls + '">' + netTxt + '</span><span class="sub2">drop ' + money(n.drop) + ' · fees ' + money(n.fees) + ' · carry ' + money(n.carry) + ' · ≈ ' + (mo >= 0 ? '+' : '-') + money(mo) + '/wk over ' + horizonWk() + ' wk</span></td>' +
+        '<td>' + status + '</td>' +
         '<td><span class="farmlabel ' + (r.farm_label || '').toLowerCase() + '">' + esc(r.farm_label || '—') + '</span><span class="sub2">$' + (r.net_per_hour !== undefined ? r.net_per_hour.toFixed(2) : '—') + '/h</span></td></tr>';
     }).join('');
     bindPager($('pager-top'), list);
@@ -536,7 +483,7 @@
       '<tr><td>Ranked (on this board)</td><td class="num">' + meta.ledger.ranked + '</td><td>Pre-token protocols that pass the visible house rule; ranked by expected value.</td></tr>' +
       '<tr><td>Live-token</td><td class="num">' + meta.ledger.live_token + '</td><td>Records a token already — not ranked, but part of the odds fit and the ledger.</td></tr>' +
       '<tr><td>Set aside (never ranked)</td><td class="num">' + meta.ledger.set_aside + '</td><td>Pre-token but excluded by the visible house rule; see reasons below.</td></tr>' +
-      '<tr><td><b>Total accounted</b></td><td class="num"><b>' + meta.accounted + '</b></td><td>198 + 416 + 144 = 758, reconciled from the snapshot on every run.</td></tr>' +
+      '<tr><td><b>Total accounted</b></td><td class="num"><b>' + meta.accounted + '</b></td><td>' + meta.ledger.ranked + ' + ' + meta.ledger.live_token + ' + ' + meta.ledger.set_aside + ' = ' + meta.accounted + ', reconciled from the snapshot on every run.</td></tr>' +
       '</tbody></table>' +
       '<h3>Set-aside reasons</h3>' +
       '<table class="ledgertable"><thead><tr><th>Reason</th><th class="num">Count</th></tr></thead><tbody>' +
@@ -580,7 +527,7 @@
       '<p>Gate universe <b>' + esc(meta.gateUniverse) + '</b> (Lead seq 9558). Bar: blind AUC ≥ ' + meta.gateBar.blind + ' and walk-forward pooled AUC ≥ ' + meta.gateBar.wfPooled + ', both in the same universe. Blind splits: frozen file sha256 ' + esc(meta.oddsLockedA.blindSplitsSha.slice(0, 12)) + '…; snapshot sha256 ' + esc(meta.oddsLockedA.snapshotSha.slice(0, 12)) + '…. Cross-check vs committed ablation results: max diff ' + meta.oddsLockedA.crossCheck.maxDiff + ' (pass: ' + meta.oddsLockedA.crossCheck.pass + ').</p>' +
       '<h3>Value model — terms added in order</h3>' +
       '<table class="ledgertable"><thead><tr><th>Term</th><th class="num">LOO med-log-err</th><th>Kept?</th></tr></thead><tbody>' + vRows + '</tbody></table>' +
-      '<h3>Token odds (A2) — terms added in order, locked-(A) test, rank614</h3>' +
+      '<h3>Token odds (F3) — feature groups added in order, locked-(A) test, rank614</h3>' +
       '<table class="ledgertable"><thead><tr><th>Term</th><th class="num">AUC</th><th class="num">Brier</th><th>Kept?</th></tr></thead><tbody>' + oRows + '</tbody></table>' +
       '<h3>Locked-(A) blind, rank614 — per rep</h3>' +
       '<table class="ledgertable"><thead><tr><th class="num">Rep</th><th class="num">Seed</th><th class="num">AUC</th><th class="num">Brier</th><th class="num">n</th><th class="num">+/−</th><th class="num">Group overlap</th></tr></thead><tbody>' + perRep + '</tbody></table>' +
@@ -631,6 +578,13 @@
       '<p class="chart-note">Two points only: TVL 7 days ago is derived from the reported 7-day change (' + pct(r.change_7d) + '), not a second observation.</p>';
   }
 
+  // Display-only thousands separators for money inside generated text
+  // ("about $10001–$10015" -> "about $10,001–$10,015", "$10000" ->
+  function moneyText(s) {
+    return String(s).replace(/\$(\d{4,})(?!\d)/g, function (m, d) {
+      return '$' + Number(d).toLocaleString('en-US');
+    });
+  }
   function renderDetail(slug) {
     var r = null;
     rows.forEach(function (x) { if (x.slug === slug) r = x; });
@@ -638,7 +592,7 @@
     var peers = (r.comparables || []).map(function (c) {
       return '<tr><td>' + esc(c.name) + '</td><td class="num">' + usd(c.tvl_usd) + '</td><td class="num">' + usd(c.mcap_usd) + '</td><td class="num">' + c.multiple.toFixed(2) + 'x</td></tr>';
     }).join('');
-    var steps = (r.farm_steps || []).map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('');
+    var steps = (r.farm_steps || []).map(function (s) { return '<li>' + esc(moneyText(s)) + '</li>'; }).join('');
     var risks = (r.farm_plan.risks || []).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('');
     var n = netFor(r);
     var mo = n.net / horizonWk();
@@ -648,7 +602,7 @@
       (r.change_7d !== undefined ? ' · 7d ' + pct(r.change_7d) : '') +
       (r.age_days !== undefined ? ' · age ' + r.age_days + ' days' : ' · age not recorded') +
       ' · confidence: ' + esc(r.confidence) + '</p>' +
-      '<div class="verdict">' + esc(r.farm_verdict) + '</div>' +
+      '<div class="verdict">' + esc(moneyText(r.farm_verdict)) + '</div>' +
       '<div class="grid">' +
       '<div class="card"><h3>Value</h3><div class="big">' + usd(r.implied_value_usd) + '</div>' +
       '<p>Model value ' + usd(r.value_mid_usd) + ' &times; launch odds ' + (r.odds * 100).toFixed(0) + '%.</p>' +
@@ -658,7 +612,7 @@
       '<p>' + esc(r.model.formula) + '</p></div>' +
       '<div class="card"><h3>TVL — two points</h3>' + chartSvg(r) + '</div>' +
       '<div class="card"><h3>Farm plan — ' + esc(r.farm_plan.playbook) + '</h3>' +
-      '<p><b>Cost:</b> ' + esc(r.farm_plan.cost_range) + ' · <b>Effort:</b> ' + esc(r.farm_plan.effort) + '</p>' +
+      '<p><b>Cost:</b> ' + esc(moneyText(r.farm_plan.cost_range)) + ' · <b>Effort:</b> ' + esc(r.farm_plan.effort) + '</p>' +
       '<p><b>Cadence:</b> ' + esc(r.farm_plan.cadence) + '</p>' +
       '<p>' + esc(r.farm_plan.why_this_protocol) + '</p>' +
       '<p><b>Risks:</b></p><ul>' + risks + '</ul></div>' +

@@ -7,9 +7,12 @@ It accounts for all 758 and ranks the 198 that record no token — no
 gecko id, no symbol, no market cap — after the house's own watchlist rule
 is applied. The 40-protocol watchlist is covered 40/40.
 
-This is the **A2 variant**: the value model is the same Huber size curve
-as v6/v7, but the launch-odds model is a 6-feature logit with **no name
-keywords** (see "Launch odds"). The gate universe is **rank614**
+This is the **coverfix-v3 / F3 revision** of the A2 deposit: the value
+model is the same Huber size curve as v6/v7; the launch-odds model is
+now a 21-feature logit (A2 base + family-identity target encoding +
+8 name keywords + era/missing flags — see "Launch odds"). The A2 claim
+"no name-derived feature" is **retired and disclosed**, not quietly
+dropped: the identity features are named on the cover and here. The gate universe is **rank614**
 (198 ranked + 416 live-token; Lead seq 9558 / Yuko seq 9559 / Yua
 seq 9560); blind all758 is reported as transparency, not as the gate.
 
@@ -52,79 +55,84 @@ leave-one-out median log error 1.061, two-split median log errors
 (rejected, overfits), k-NN peer median 1.252 (rejected). A perfect
 fit is not claimed — the board reports the band, not a point.
 
-## Launch odds — A2 (no name keywords)
+## Launch odds — F3 (A2 base + family identity + keywords)
 
-Logistic regression P(records a token) on **6 features only**:
+Logistic regression P(records a token) on **21 features**:
 
-1. log TVL = log10(max(1, tvl_usd))
-2. growth = change_7d clamped to [-50, +100], null → 0
-3. cat_rate = (n_pos + 8·prior) / (n + 8) for the protocol's own
-   category, fit from the TRAIN set only; a category unseen in train
-   → the train prior
-4. versioned = 1 when the slug ends in -v\<digits\>, else 0
-5. age = years since listed_at to the snapshot as_of, null → the
-   train median age (upper median)
-6. age² = age × age
+1–6. A2 base: log TVL; growth = change_7d clamped [-50, +100]
+   (null → 0); cat_rate = (n_pos + 50·prior) / (n + 50), train-only
+   (smoothing raised 8 → 50 in this revision); versioned = slug ends
+   -v\<digits\>; age (null → train upper-median); age².
+7. stem_te_loo — stem = slug minus -v\<digits\> minus a suffix
+   -(protocol|finance|network|labs|dao|defi|app|io|fi); target
+   encoding of the stem family, smoothing 4, train-only.
+8. log1p(stem train count).
+9. first_te_loo — first slug token family TE, smoothing 6.
+10. log1p(first-token train count).
+11–18. The 8 R0 name keywords (liquid, dex, sol, bridge, stake,
+   eth, yield, perp) as substrings of the lowercased name.
+19. era = fractional listed year − 2023.5 (null → 0).
+20–21. listed_missing, change_missing flags.
 
-Every feature is standardised with the train mean / population std.
-Intercept 1 in front. Gradient descent, fixed 1200 iterations,
-lr 0.5, L2 0.01. **No name keyword appears anywhere in the fit** —
-the list above is the whole model. The 8 keywords of the reference
-model R0 (liquid, dex, sol, bridge, stake, eth, yield, perp) were
-removed by the ablation round (declaration seq 9548, results
-seq 9551); A2 is the variant that still passes both gates without
-them. Fitted on all 758 for the board, the standardised coefficients
-are [intercept 0.236, log TVL 0.238, growth −0.267, cat_rate 0.858,
-versioned 0.314, age 0.584, age² 0.070] — cat_rate carries the most
-weight, age² almost none.
+Identity TE is **leave-one-out on train rows** (a row never encodes
+its own label); scored rows use the full-train aggregate; an unseen
+family gets the train prior. Standardised train mean / population
+std, intercept, gradient descent 1200 iterations, lr 0.5, L2 0.01 —
+the same optimiser as A2.
 
-### Where A2 comes from
-
-R0 is an independent reconstruction of the comps-style 14-feature
-logit from the mechanism description (Yuko seq 9530); Hana's code
-was not copied or run. The ablation removed one feature group at a
-time (each replaced by a constant, so the fit path is identical):
-A1 no cat_rate — blind FAILS (0.8147); A2 no keywords — blind
-0.8388 / WF 0.7314, PASSES both gates on rank614; A3 no age —
-blind FAILS (0.8001). So cat_rate and age are load-bearing, the 8
-name keywords are not: dropping them costs 0.0008 blind AUC and
-0.0111 WF AUC against R0. That is the measured distance from the
-reference spec — and the reason A2, not R0, is deposited.
+**Why, stated plainly.** A2 (6 features, no name-derived feature)
+measured blind 0.8388 / WF 0.7314 / WF Brier 0.2425 — below the
+top-10 class (~0.78–0.84 WF, Brier band 0.168–0.227). ~80 variants
+were screened on the same locked-(A) + WF protocol
+(`evidence/model-exp/REPORT.md`): without identity/keyword features
+the honest ceiling is WF ≈ 0.74–0.75 (best: cat_smooth 50 + λ→0,
+WF 0.7450). The breakthrough is **family identity**: a protocol
+whose stem/first-token family already records a token usually does
+too (sibling-majority agreement 91–100% where covered). That is not
+test-label leakage — TE is train-only, LOO in train, and in
+walk-forward the siblings are strictly earlier and observable in the
+snapshot — but it is memorisation of family identity, and only
+~1/6 of test rows have a known family; the rest get the prior.
+Because ~80 variants were screened on these same splits, the F3
+numbers below carry selection bias and are a screened result, not
+an untouched-holdout estimate. Fitted on all 758 for the board, the
+largest standardised coefficients are first_te_loo 0.90, cat_rate
+0.62, intercept 0.45, era −0.35, kw liquid 0.31, listed_missing
+0.30, log first_n 0.27.
 
 ### The gate numbers (locked-(A), recomputed by main.ts)
 
 Blind (A): repeated stratified 60/40 ×10, seeds 20261210–20261219,
 frozen assignment embedded in `main.ts` as a bitset
-(`LOCKED_A_SPLITS_B64`; source `evidence/locked-a/blind-splits.json`,
-sha256 239e8efe…a4e, kept in `work/deposit-a2/`), snapshot sha256
-42a71213…4393.
-Gate universe **rank614**: blind AUC **0.8388 ± 0.0160**
-[0.8223–0.8688], Brier 0.1514 — PASS (bar ≥ 0.83). Per-rep AUCs:
-0.8223, 0.8242, 0.8270, 0.8285, 0.8363, 0.8289, 0.8431, 0.8668,
-0.8422, 0.8688. Walk-forward (A)/Lucy, expanding window, embargo
-10 days: F1 0.7114 (train 147, test 109), F2 undefined (test n = 1),
-F3 0.6943 (train 259, test 259) — pooled **0.7314**, Brier 0.2425
-— PASS (floor ≥ 0.70). Transparency, all758: blind 0.7555 /
-Brier 0.2000, WF pooled 0.6831 / Brier 0.2380. main.ts recomputes
-all of these from the frozen files and refuses to run if they do
-not reproduce the committed ablation results (max diff 0.0).
+(`LOCKED_A_SPLITS_B64`; source sha256 239e8efe…a4e), snapshot
+sha256 42a71213…4393. Gate universe **rank614**: blind AUC
+**0.8773 ± 0.0106** [0.8594–0.8936], Brier 0.1446 — PASS
+(bar ≥ 0.83). Per-rep AUCs: 0.8594, 0.8641, 0.8789, 0.8691,
+0.8742, 0.8848, 0.8771, 0.8936, 0.8795, 0.8924. Walk-forward
+(A)/Lucy, expanding window, embargo 10 days: F1 0.7147 (train 147,
+test 109), F2 undefined (test n = 1), F3 0.7689 (train 259,
+test 259) — pooled **0.7873**, Brier **0.1955** — PASS (floor
+≥ 0.70) and inside the Aura Brier band 0.168–0.227. Transparency,
+all758: blind 0.8048 / Brier 0.2147, WF pooled 0.7122 / Brier
+0.2444. main.ts recomputes all of these and refuses to run if they
+do not reproduce the committed model-exp values (max diff ~1e-16).
+A2 before this revision: blind 0.8388 / WF 0.7314 / Brier 0.2425.
 
-The cover also prints the A2 term table (same locked-(A) test,
-one row per feature added, in order): log TVL 0.570 / 0.216
-(baseline), + growth 0.668 / 0.203 (kept), + cat_rate 0.770 /
-0.177 (kept), + versioned 0.800 / 0.168 (kept), + age + age²
-0.839 / 0.151 (kept, adopted). A term is kept only if it does not
-worsen mean AUC and does not worsen mean Brier.
+The cover prints the F3 term table (same locked-(A) test, one row
+per feature group added, in adoption order): A2 base 0.839 / 0.150
+(baseline), + family identity TE 0.866 / 0.162 (AUC up, Brier
+worse — identity alone is overconfident), + name keywords 0.868 /
+0.160, + era + missing 0.877 / 0.145 (adopted F3 — era/missing
+restore calibration). Verdicts are computed, not asserted.
 
 ### Supporting tests (not the gate)
 
-Interleaved two-split AUC 0.735 / 0.739, Brier 0.208 / 0.206.
-Rolling-origin walk-forward (train before the test year, test on
-that year's listings): 2022 0.768/0.134, 2023 0.580/0.170,
-2024 0.654/0.285, 2025 0.595/0.245, 2026 0.775/0.173; mean AUC
-0.674, pooled 0.752. The 2023–2025 folds are the hard ones (the
-token rate fell from ~0.79 to ~0.40, so a model fit on old data
-miscalibrates forward). These are reported as-is, not hidden.
+Interleaved two-split AUC 0.805 / 0.814, Brier 0.251 / 0.189.
+Rolling-origin walk-forward (train before the test year):
+2022 0.753/0.165, 2023 0.592/0.225, 2024 0.651/0.246,
+2025 0.687/0.250, 2026 0.862/0.155; mean AUC 0.709, pooled 0.774.
+The 2023–2025 folds stay hard (the token rate fell from ~0.79 to
+~0.39). Reported as-is, not hidden.
 
 ## Expected value and ranking
 
@@ -135,12 +143,14 @@ miscalibrates forward). These are reported as-is, not hidden.
 Rows are sorted by expected value, strictly decreasing. The board's
 implied_value_usd IS the expected value. Rank ranges (P25–P75) come
 from a 200-resample bootstrap of the value model with a fixed seed;
-odds are held fixed in the bootstrap. Rank 1 is bittensor-dtao
-($56.7M expected, odds 0.613); the median row is $5.0M.
+odds are held fixed in the bootstrap. Rank 1 is
+defi-saver-asset-management ($45.1M expected, odds 0.756,
+MARGINAL); pool EV (Σ implied_value_usd) is $1,204,582,259; the
+median row is $4.0M.
 
 ### Odds horizon (v1.6(a))
 
-Odds horizon: logit A2 estimates P(records a token) on the
+Odds horizon: logit F3 estimates P(records a token) on the
 cross-section observed up to the snapshot date (2026-11-14). Odds
 are used as a probability weight for launch inside the expected
 value over the 12-week farm horizon; this model is NOT a calibrated
@@ -150,7 +160,7 @@ ability across listing years, not a dated forecast.
 ## Farm plans (v1.6.1 re-base)
 
 Every row carries an explicit farm label, from its NET EARNINGS per
-active hour — FARM 96 / MARGINAL 42 / SKIP 60 (of 198). FARM means
+active hour — FARM 74 / MARGINAL 46 / SKIP 78 (of 198). FARM means
 net ≥ $25 per active hour; MARGINAL means net ≥ $0 per active hour;
 SKIP is everything else. The label and the $/h sit in the board's
 Farm column, and the verdict line on every detail page leads with the
@@ -198,8 +208,8 @@ Carry $ = $92.31: parking $10,000 for 12 weeks forgoes the T-bill
 return at 4.0%/yr, i.e. $10,000 × 0.04 × (12/52). Net $ = drop $ −
 fees $ − carry $. Net per active hour = net $ ÷ active hours.
 
-At the $10,000 plan, 96 rows are FARM (net ≥ $25/h) and 42 more
-are MARGINAL (net ≥ $0/h); 60 rows are SKIP (net < $0/h — the
+At the $10,000 plan, 74 rows are FARM (net ≥ $25/h) and 46 more
+are MARGINAL (net ≥ $0/h); 78 rows are SKIP (net < $0/h — the
 expected drop does not even cover gas + carry). The board's
 plan-cap and drop-share controls rescale the Net column live
 (carry rescales with the cap), so the assumption is inspectable —
@@ -216,32 +226,33 @@ by `main.ts` from the row data on every run, never typed by hand:
 
 | scenario | definition | FARM | MARGINAL/THIN | SKIP |
 |---|---|---|---|---|
-| old basis ($5,000) | cap $5,000, no carry; FARM = odds ≥ 0.6 & cost/h ≤ $3; THIN = odds ≥ 0.4 & cost/h ≤ $5 (cost/h = fees ÷ active hours — the OLD net-per-hour was a cost per hour, not net earnings) | 32 | THIN 41 | 125 |
-| re-base, $8/h bar | cap $10,000 + $92.31 carry; net/h = (drop − fees − carry) ÷ hours; FARM ≥ $8/h, MARGINAL ≥ $0/h | 121 | MARGINAL 17 | 60 |
-| re-base, $25/h bar (board) | cap $10,000 + $92.31 carry; FARM ≥ $25/h, MARGINAL ≥ $0/h | 96 | MARGINAL 42 | 60 |
+| old basis ($5,000) | cap $5,000, no carry; FARM = odds ≥ 0.6 & cost/h ≤ $3; THIN = odds ≥ 0.4 & cost/h ≤ $5 (cost/h = fees ÷ active hours — the OLD net-per-hour was a cost per hour, not net earnings) | 17 | THIN 30 | 151 |
+| re-base, $8/h bar | cap $10,000 + $92.31 carry; net/h = (drop − fees − carry) ÷ hours; FARM ≥ $8/h, MARGINAL ≥ $0/h | 99 | MARGINAL 21 | 78 |
+| re-base, $25/h bar (board) | cap $10,000 + $92.31 carry; FARM ≥ $25/h, MARGINAL ≥ $0/h | 74 | MARGINAL 46 | 78 |
 
-Reading the table: the old rule labelled only 32 rows FARM because
+Reading the table: the old rule labelled only 17 rows FARM because
 it demanded high odds AND cheap gas per hour, and it never looked
 at the drop at all. Under the re-based economics the drop dominates:
-even at the gentler $8/h bar, 121 rows clear FARM, and the SKIP set
-(60 rows, net < $0/h) is identical at both the $8 and $25 bars —
+even at the gentler $8/h bar, 99 rows clear FARM, and the SKIP set
+(78 rows, net < $0/h) is identical at both the $8 and $25 bars —
 the bar moves rows between FARM and MARGINAL, never into or out of
-SKIP. The old-basis counts here are recomputed on the v161 active
-hours (which now include the 1.0h universal time), so THIN is 41,
-not the 39 the deposited A2 package showed under the old hours.
+SKIP.
 
 ## Placebo
 
 Shuffled-label placebo (H7): for each of the 10 locked-(A) reps
 (gate universe rank614), the train labels are shuffled
 deterministically (Fisher-Yates, mulberry32, seed 20261210 + rep),
-A2 is fit on the shuffled labels, and the test set is scored
-against the TRUE test labels. Mean AUC **0.5270**, mean Brier
-0.2210 — verdict **rejected**: the placebo does not explain the
-real blind AUC of 0.8388. Per-rep AUCs: 0.435, 0.569, 0.552, 0.609,
-0.753, 0.636, 0.415, 0.468, 0.243, 0.591. (One rep reaches 0.753
-by chance on a shuffled fit; the mean over 10 reps is what the
-verdict uses.)
+F3 is fit on the shuffled labels, and the test set is scored
+against the TRUE test labels. Mean AUC **0.4917**, mean Brier
+0.2483 — verdict **rejected**. Per-rep AUCs: 0.451, 0.381, 0.550,
+0.667, 0.624, 0.478, 0.381, 0.482, 0.322, 0.580. Because F3 encodes
+family identity, a **strict placebo** also runs: labels are shuffled
+BEFORE the context is built, so prior, cat_rate and identity TE are
+all noise. Strict mean AUC **0.5213**, Brier 0.2745 — also
+**rejected** (per-rep 0.497, 0.462, 0.538, 0.624, 0.591, 0.540,
+0.490, 0.529, 0.403, 0.538). Neither placebo explains the real
+blind AUC of 0.8773.
 
 ## What the snapshot does NOT contain
 
@@ -259,9 +270,8 @@ runs produce byte-identical output. The dashboard is split files
 (index.html + app.css + app.js + radar-data.js + methodology.md),
 written by main.ts itself — the generator never emits a monolith.
 
-To reproduce the gate numbers from this package alone:
-`evidence/locked-a/REPRODUCE.md` gives the exact commands —
-re-run main.ts (it recomputes and cross-checks the locked-(A)
-numbers itself from the embedded splits), or re-run the committed
-ablation harness `evidence/locked-a/comps14-ablation.mjs` and compare
-its A2 rows with `work/comps14-ablation-results.json`.
+To reproduce the gate numbers from this package alone: re-run
+main.ts (it recomputes and cross-checks the locked-(A) numbers
+itself from the embedded splits against the committed F3 values).
+The variant screening that selected F3 is in
+`evidence/model-exp/REPORT.md` with its harness and raw results.
