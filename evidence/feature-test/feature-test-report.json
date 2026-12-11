@@ -9,12 +9,12 @@
     {
       "feature": "2 verdict chips",
       "pass": true,
-      "detail": "pills=['All 198', '96 Farm now', '42 Marginal', '60 Skip']"
+      "detail": "pills=['All 198', '74 Farm now', '46 Marginal', '78 Skip']"
     },
     {
       "feature": "2b chip filters",
       "pass": true,
-      "detail": "count=96 of 198 shown rows_on_page=20"
+      "detail": "count=74 of 198 shown rows_on_page=20"
     },
     {
       "feature": "3 tier filter",
@@ -24,12 +24,12 @@
     {
       "feature": "4 plan cap",
       "pass": true,
-      "detail": "net $10000='Net +$51.09drop $150.90 \u00b7 fees $7.50 \u00b7 carry $92.31 \u00b7 \u2248 +$4.26/wk over 12 wk' -> $150='Net -$6.62drop $2.26 \u00b7 fees $7.50 \u00b7 carry $1.38 \u00b7 \u2248 -$0.55/wk over 12 wk'"
+      "detail": "net $10000='Net +$45.95drop $163.26 \u00b7 fees $25.00 \u00b7 carry $92.31 \u00b7 \u2248 +$3.83/wk over 12 wk' -> $150='Net -$23.94drop $2.45 \u00b7 fees $25.00 \u00b7 carry $1.38 \u00b7 \u2248 -$1.99/wk over 12 wk'"
     },
     {
       "feature": "5 drop-share + horizon",
       "pass": true,
-      "detail": "share 10%->'Net +$51.09drop $150.90 \u00b7 fees $7.50 \u00b7 carry $92.31 \u00b7 \u2248 +$4.26/wk over 12 wk' 25%->'Net +$277.44drop $377.25 \u00b7 fees $7.50 \u00b7 carry $92.31 \u00b7 \u2248 +$23.12/wk over 12 wk'; horizon 12wk->'Net +$277.44drop $377.25 \u00b7 fees $7.50 \u00b7 carry $92.31 \u00b7 \u2248 +$23.12/wk over 12 wk' 6wk->'Net +$277.44drop $377.25 \u00b7 fees $7.50 \u00b7 carry $92.31 \u00b7 \u2248 +$46.24/wk over 6 wk'"
+      "detail": "share 10%->'Net +$45.95drop $163.26 \u00b7 fees $25.00 \u00b7 carry $92.31 \u00b7 \u2248 +$3.83/wk over 12 wk' 25%->'Net +$290.84drop $408.15 \u00b7 fees $25.00 \u00b7 carry $92.31 \u00b7 \u2248 +$24.24/wk over 12 wk'; horizon 12wk->'Net +$290.84drop $408.15 \u00b7 fees $25.00 \u00b7 carry $92.31 \u00b7 \u2248 +$24.24/wk over 12 wk' 6wk->'Net +$290.84drop $408.15 \u00b7 fees $25.00 \u00b7 carry $92.31 \u00b7 \u2248 +$48.47/wk over 6 wk'"
     },
     {
       "feature": "6 search",
@@ -49,7 +49,7 @@
     {
       "feature": "9 sort",
       "pass": true,
-      "detail": "first row odds='93%' max=0.931"
+      "detail": "first row odds='97%' max=0.97"
     },
     {
       "feature": "10 reset",
@@ -69,7 +69,7 @@
     {
       "feature": "13 five panels",
       "pass": true,
-      "detail": "panels=['Farm panel', 'Board reading', 'Value model', 'Token odds \u2014 A2, no keywords', 'Range honesty']; board top y=561.515625"
+      "detail": "panels=['Farm panel', 'Board reading', 'Value model', 'Token odds \u2014 F3 (identity + keywords)', 'Range honesty']; board top y=728.296875"
     },
     {
       "feature": "14 accounting",
