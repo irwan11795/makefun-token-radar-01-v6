@@ -10,7 +10,7 @@
 <header class="top">
   <div class="titleblock">
     <h1>Token Radar v6 — A2</h1>
-    <p class="sub">198 pre-token protocols, valued from the snapshot&rsquo;s own numbers. A2 odds, no keywords — blind 0.8388 / WF 0.7314.</p>
+    <p class="sub">198 pre-token protocols, valued from the snapshot&rsquo;s own numbers. Blind 0.8388 / WF 0.7314.</p>
   </div>
   <div class="statcards" id="statcards"></div>
 </header>
@@ -39,22 +39,22 @@
   <select id="tier" aria-label="Tier"><option value="">All tiers</option></select>
   <select id="chain" aria-label="Chain"><option value="">All chains</option></select>
   <select id="sort" aria-label="Sort">
-    <option value="rank">Sort: rank</option>
-    <option value="value">Sort: implied value</option>
-    <option value="odds">Sort: launch odds</option>
-    <option value="tvl">Sort: TVL</option>
+    <option value="rank">Rank</option>
+    <option value="value">Implied value</option>
+    <option value="odds">Launch odds</option>
+    <option value="tvl">TVL</option>
   </select>
   <select id="plancap" aria-label="Plan cap"></select>
   <select id="dropshare" aria-label="Drop share"></select>
-  <label class="horizon" for="horizon">Horizon <span id="horizonval">12 mo</span>
-    <input id="horizon" type="range" min="1" max="24" step="1" value="12" aria-label="Farm horizon in months">
+  <label class="horizon" for="horizon">Horizon <span id="horizonval">12 wk</span>
+    <input id="horizon" type="range" min="1" max="24" step="1" value="12" aria-label="Farm horizon in weeks">
   </label>
   <button id="reset" type="button">Reset</button>
   <button id="exportcsv" type="button">CSV</button>
   <button id="exportjson" type="button">JSON</button>
   <span class="count" id="count"></span>
 </section>
-<p class="netnote">Net $ = drop (implied value &times; plan cap / TVL &times; drop share) &minus; fees (gas + $5 slippage). Rescale with plan cap / drop share above; the $1,000 plan is the default. At a $150 starter the drop is ~$0.50 and the $5 allowance dominates &mdash; small positions are break-even at best. Horizon splits the net over the farm months (Net $/mo) — it does not change the drop, only how the net is spread.</p>
+<p class="netnote">Net $ = drop (implied value &times; cap / TVL &times; drop share) &minus; fees (gas + $5) &minus; T-bill carry (4.0%/yr on cap over 12 wk; $92.31 at the $10,000 plan). Rescale above; horizon spreads the net over the farm weeks &mdash; it does not change the drop.</p>
 
 <main>
   <div id="board-view">

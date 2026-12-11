@@ -128,7 +128,9 @@ miscalibrates forward). These are reported as-is, not hidden.
 
 ## Expected value and ranking
 
-    expected value = implied value × launch odds
+    EV = implied value × odds, with odds = cross-sectional launch
+    propensity per 2026-11-14; ranking key EV does not change with
+    the farm re-base.
 
 Rows are sorted by expected value, strictly decreasing. The board's
 implied_value_usd IS the expected value. Rank ranges (P25–P75) come
@@ -136,11 +138,20 @@ from a 200-resample bootstrap of the value model with a fixed seed;
 odds are held fixed in the bootstrap. Rank 1 is bittensor-dtao
 ($56.7M expected, odds 0.613); the median row is $5.0M.
 
-## Farm plans
+### Odds horizon (v1.6(a))
 
-Every row carries an explicit farm label, from its odds and its net
-cost per active hour — FARM 32 / THIN 39 / SKIP 127. FARM means odds
->= 0.6 and net <= $3/h; THIN means odds >= 0.4 and net <= $5/h;
+Odds horizon: logit A2 estimates P(records a token) on the
+cross-section observed up to the snapshot date (2026-11-14). Odds
+are used as a probability weight for launch inside the expected
+value over the 12-week farm horizon; this model is NOT a calibrated
+12-week launch forecaster. Walk-forward folds measure ranking
+ability across listing years, not a dated forecast.
+
+## Farm plans (v1.6.1 re-base)
+
+Every row carries an explicit farm label, from its NET EARNINGS per
+active hour — FARM 96 / MARGINAL 42 / SKIP 60 (of 198). FARM means
+net ≥ $25 per active hour; MARGINAL means net ≥ $0 per active hour;
 SKIP is everything else. The label and the $/h sit in the board's
 Farm column, and the verdict line on every detail page leads with the
 label. The ledger is separate: `ledger.json` lists the 198 ranked
@@ -152,12 +163,13 @@ One playbook per category family (DEX, lending, perps, yield, RWA,
 curator, prediction, staking, bridge, liquid staking, other). Every
 step is built from the row's own data — its real chains, TVL tier,
 7-day growth and age — and ends with a concrete cost and time. No
-token ticker is ever invented. Position capital is $50 / $100 / $150 /
-$250 by TVL tier (under $100M / $100M–$1B / $1B–$5B / $5B and up) and
-stays the farmer's. Gas is a per-chain table (Ethereum highest, L2s
-and cheap L1s lowest). The verdict is net cost per active hour:
-(gas + a $5 slippage allowance) divided by active hours, plus an
-odds-band read. "Needs-check" rows get a verify-first step before
+token ticker is ever invented. Position capital is $10,000 on EVERY
+row (farm re-base v1.6.1: one serious single-protocol farm, no more
+$50–$250 starter tiers) and stays the farmer's. The plan runs over
+a 12-week horizon. Gas is a per-chain table (Ethereum highest, L2s
+and cheap L1s lowest). The verdict is net earnings per active hour:
+(expected drop − gas − T-bill carry) divided by active hours, plus
+an odds-band read. "Needs-check" rows get a verify-first step before
 any spend.
 
 Every row has **8–9 costed steps**: the 5 playbook steps plus 3
@@ -165,31 +177,71 @@ universal steps — re-verify the position in 24 hours, keep a weekly
 ledger of TVL / position / gas, and a pre-committed exit rule (TVL
 −30% or token claimed → close within 24 hours; no token within 14
 days of the announced window → re-price before spending more).
-The universal steps are $0-cost time; they do not change the
-net-per-hour figure or the label rule.
+The universal steps cost $0 in gas (they are off-chain checks), but
+their time IS counted in the denominator: 30 + 15 + 15 minutes =
+1.0 active hour per row (Yua verdict point 7). Active hours are
+therefore playbook step time + 1.0h universal time + 1h for a
+needs-check verify step.
 
 ## Net of fees (the board's Net column)
 
 Net $ answers "if I farm this properly, what do I clear?" A farmer
-who deposits a plan cap into a protocol holds cap/TVL of it. If the
+who deposits $10,000 into a protocol holds $10,000/TVL of it. If the
 protocol launches a token worth the fitted implied value, the
-farmer's pro-rata share of that value is implied × cap / TVL. We
-assume 10% of the implied value reaches farmers pro-rata (the rest
-is team, investors, treasury — a stated assumption, not a fact),
-so drop $ = implied × cap / TVL × 10%, fees $ = gas + a $5 slippage
-allowance to run the plan, and net $ = drop $ − fees $. The default
-plan is $1,000: at a $150 starter the drop is ~$0.50 and the $5
-allowance dominates every row, so the Net column would be
-all-negative and discriminate nothing; at $1,000 all 32 FARM rows
-go net-positive. The board's plan-cap and drop-share controls
-rescale the Net column live, so the assumption is inspectable —
-set the cap to $150 to see the starter economics, or the share to
-100% to see the pro-rata upper bound. The farm plans themselves
-keep their $50–$250 starter positions (the minimum to register
-real usage); the Net column is the "farm it properly" scenario,
-not the starter scenario. A SKIP row can still show a positive Net
-at $1,000 — SKIP is about odds and cost per hour, not about the
-$1,000 net.
+farmer's pro-rata share of that value is implied × $10,000 / TVL.
+We assume 10% of the implied value reaches farmers pro-rata (the
+rest is team, investors, treasury — a stated assumption, not a
+fact), so drop $ = expected value × $10,000 / TVL × 10% (the
+expected value already carries the odds weight: EV = implied ×
+odds). Fees $ = gas + a $5 slippage allowance to run the plan.
+Carry $ = $92.31: parking $10,000 for 12 weeks forgoes the T-bill
+return at 4.0%/yr, i.e. $10,000 × 0.04 × (12/52). Net $ = drop $ −
+fees $ − carry $. Net per active hour = net $ ÷ active hours.
+
+At the $10,000 plan, 96 rows are FARM (net ≥ $25/h) and 42 more
+are MARGINAL (net ≥ $0/h); 60 rows are SKIP (net < $0/h — the
+expected drop does not even cover gas + carry). The board's
+plan-cap and drop-share controls rescale the Net column live
+(carry rescales with the cap), so the assumption is inspectable —
+set the cap to $5,000 to see the smaller-farm economics, or the
+share to 100% to see the pro-rata upper bound. A SKIP row is about
+net per active hour, not about the size of the drop: a huge row
+with a thin drop share or expensive gas can be SKIP even when its
+expected value tops the board.
+
+## Farm sensitivity (v1.6.1)
+
+The same 198 rows, re-labelled under three definitions — computed
+by `main.ts` from the row data on every run, never typed by hand:
+
+| scenario | definition | FARM | MARGINAL/THIN | SKIP |
+|---|---|---|---|---|
+| old basis ($5,000) | cap $5,000, no carry; FARM = odds ≥ 0.6 & cost/h ≤ $3; THIN = odds ≥ 0.4 & cost/h ≤ $5 (cost/h = fees ÷ active hours — the OLD net-per-hour was a cost per hour, not net earnings) | 32 | THIN 41 | 125 |
+| re-base, $8/h bar | cap $10,000 + $92.31 carry; net/h = (drop − fees − carry) ÷ hours; FARM ≥ $8/h, MARGINAL ≥ $0/h | 121 | MARGINAL 17 | 60 |
+| re-base, $25/h bar (board) | cap $10,000 + $92.31 carry; FARM ≥ $25/h, MARGINAL ≥ $0/h | 96 | MARGINAL 42 | 60 |
+
+Reading the table: the old rule labelled only 32 rows FARM because
+it demanded high odds AND cheap gas per hour, and it never looked
+at the drop at all. Under the re-based economics the drop dominates:
+even at the gentler $8/h bar, 121 rows clear FARM, and the SKIP set
+(60 rows, net < $0/h) is identical at both the $8 and $25 bars —
+the bar moves rows between FARM and MARGINAL, never into or out of
+SKIP. The old-basis counts here are recomputed on the v161 active
+hours (which now include the 1.0h universal time), so THIN is 41,
+not the 39 the deposited A2 package showed under the old hours.
+
+## Placebo
+
+Shuffled-label placebo (H7): for each of the 10 locked-(A) reps
+(gate universe rank614), the train labels are shuffled
+deterministically (Fisher-Yates, mulberry32, seed 20261210 + rep),
+A2 is fit on the shuffled labels, and the test set is scored
+against the TRUE test labels. Mean AUC **0.5270**, mean Brier
+0.2210 — verdict **rejected**: the placebo does not explain the
+real blind AUC of 0.8388. Per-rep AUCs: 0.435, 0.569, 0.552, 0.609,
+0.753, 0.636, 0.415, 0.468, 0.243, 0.591. (One rep reaches 0.753
+by chance on a shuffled fit; the mean over 10 reps is what the
+verdict uses.)
 
 ## What the snapshot does NOT contain
 
