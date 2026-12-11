@@ -1145,3 +1145,135 @@ menerima parameter seed).
   visual + FLAG Yuko-9768), `duels-coverfix-assignments.json`
   (+ `board_sha256` coverfix per entri), `raw/*.json` (21 respons API
   mentah), `run-summary.json`, `judge-runner.py`, `run-rest.log`.
+
+---
+
+## Coverfix v3 — revisi display (11 Des 2026, butir 2 Yua seq 10498 + Yuko seq 10490 butir 1–4)
+
+Display-only. Model TIDAK berubah: `main.ts` tidak disentuh (sha256
+`c9a8f907…` tetap), dan regenerasi dari snapshot kit-185 menghasilkan
+`board.json` / `ledger.json` / `validation.json` byte-identik dengan
+paket terdeposit (sha256 berturut-turut `45ecd9e4…`, `2f471642…`,
+`04e42ade…`, sama sebelum dan sesudah revisi). Tidak ada klaim LOLOS
+untuk v3; paket ini masih menunggu verdict tim dan duel ulang di cover
+baru (duel bukan bagian tugas ini, `evidence/duels-*` tidak disentuh).
+
+### Yang diubah, per file
+
+- `dashboard/index.html` — strip Aura baru (`#auraband`) di bawah 5
+  panel bukti; kolom **Status** terpisah di tabel board; subtitle kini
+  diisi app.js dari data (bukan angka ketik).
+- `dashboard/app.js` — (1) strip **Aura top-10 band** literal di frame
+  1: band value-miss ×2.08–×2.81 dan Brier 0.168–0.227, berdampingan
+  dengan pool EV $1,535,929,689, value miss ×2.89 yang dinyatakan
+  **OUTSIDE (above)** band itu (bukan inside), WF Brier 0.2425 di atas
+  bandnya, WF AUC 0.7314 vs kelas top-10 ~0.78–0.84; foot panel odds
+  diselaraskan ke ~0.78–0.84. (2) Statcard kunci blind/WF/96·42·60
+  diperbesar. (3) Badge status (watchlist/needs-check/no-token) pindah
+  dari sel nama ke kolom Status sendiri; kolom Farm tetap sendiri.
+  (4) Uang di detail diformat pemisah ribuan saat render
+  ("about $10,001–$10,015", "$10,000") — display-only, string di
+  board.json tidak berubah. (5) Angka kunci data-driven: pool EV =
+  Σ `implied_value_usd` dari rows, value miss = e^(med-log-err),
+  WF Brier/AUC dari locked-(A), subtitle/statcard/panel dari
+  meta/rows — adopsi model baru cukup regenerasi `radar-data.js`.
+  Komentar dipadatkan (maks 2 baris per blok) agar
+  app.css+app.js+index.html muat di cap teks dossier 64 KiB dan
+  section index/methodology tetap tampil di dossier.
+- `dashboard/app.css` — judul 21→36px, statcard kunci 27px, panel
+  5 kolom 11→13px (kolom farm/odds lebih lebar), strip Aura 24px,
+  kontras naik (--text #f2f4f8, --muted #aab4c4), margin full-width
+  16px, badge Status. Komentar dipadatkan seperti app.js.
+- `shots-a2.py` — tinggi frame DIUKUR dari layout: board berakhir
+  persis sesudah baris ranking 12 (1440×1183), detail sesudah grid
+  kartu sehingga tabel Nearest Comparables utuh termasuk baris Tornado
+  Cash (1440×1186), model sesudah tabel Token Odds utuh (1440×1100);
+  assert band Aura (angka kita dibaca dari board/validation paket,
+  bukan diketik), format $10,001, tanpa overflow horizontal, nol
+  console error. PNG di-re-encode lossless (ffmpeg pred=none,
+  piksel identik terverifikasi frame-MD5) agar di bawah cap 512 KiB.
+- `feature-test-a2.py` — default TR_BASE diarahkan ke paket v3 ini.
+- `README.md` — baris judul entri "Token Radar v6 — A2" (konsisten
+  dengan dashboard/dossier cover), catatan coverfix v3 jujur, dimensi
+  screenshot diperbarui.
+- Turunan yang di-regenerate: `screenshots/{board,detail,model}.png`,
+  `dossier.json`, `gatecheck-report.md`,
+  `evidence/feature-test/*`. `dashboard/radar-data.js` dan
+  `work/validation.json` adalah file generated (gitignored) dan tidak
+  ditinggalkan di paket.
+
+### Verifikasi (fresh, sesudah semua file final)
+
+- Screenshot sha256: board `228b9134…` (380.039 B, 1440×1183),
+  detail `a47e055b…` (309.815 B, 1440×1186), model `5927ce67…`
+  (242.589 B, 1440×1100). Render dua kali byte-identik (sha sama).
+- `dossier.json` sha256 `412a2293…`, dibangun main.ts dari dashboard
+  + screenshot final; regenerasi main.ts dua kali byte-identik.
+- gatecheck.py **20/20 PASS** di paket bare dan **20/20 PASS** di eval
+  copy (meta placebo/farmSensitivity == validation).
+- feature-test-a2.py **18/18 PASS**, 0 console error (pagination
+  20/halaman + Next/Previous, filter chain/kategori/tier + search +
+  Cap/Drop/Horizon + Reset/CSV/JSON, 5 panel, integrity strip 8 PASS,
+  detail — semua tetap jalan; field `implied_value_usd` utuh).
+- Thumbnail 300px (ffmpeg lanczos dari board.png, dibaca visual):
+  judul "Token Radar v6 — A2" terbaca jelas; angka kunci 0.8388 /
+  0.7314 / 96·42·60 terbaca; angka besar strip Aura ($1,535,929,689,
+  ×2.89, 0.2425, 0.7314) terbaca. Jujur: isi teks 5 panel dan baris
+  board TIDAK terbaca di 300px — yang bertahan struktur, badge
+  Status/Farm, dan kedalaman 12 baris.
+
+### Angka hardcode yang tersisa (audit untuk adopsi model)
+
+- Di copy dashboard hanya referensi eksternal band Aura yang literal:
+  ×2.08–×2.81, 0.168–0.227, kelas ~0.78–0.84 (memang band pembanding,
+  bukan angka model kita). Semua angka kita di cover data-driven.
+- Di luar copy: assert/test masih menyebut angka saat ini —
+  feature-test (pills 96/42/60, model 0.8388, detail 8 steps),
+  gatecheck (farm 96/42/60, ledger 198/416/144), shots-a2 hanya band
+  Aura literal (angka kita sudah dibaca dari board/validation).
+  README/REVISION/methodology menyebut angka saat ini sebagai catatan.
+  Bila model kandidat (WF 0,7755–0,7873) diadopsi tim/CEO, angka
+  cover berubah lewat regenerasi; assert/test dan catatan di atas
+  yang perlu disesuaikan koordinator, struktur/strip tidak berubah.
+
+## Coverfix v3 + F3 (11 Des 2026, koordinator lanjutan)
+
+Model F3 diadopsi (aturan adopsi: WF naik material menuju ~0,78+ DAN
+blind ≥0,83 DAN placebo rejected — F3 memenuhi ketiganya secara
+numerik). Checkpoint sebelum vs sesudah (rank614, protokol locked-(A)
++ WF (A)/Lucy yang sama, baseline ter-reproduksi persis):
+
+| kandidat | blind AUC | blind Brier | WF AUC | WF Brier | placebo | strict placebo |
+|---|---|---|---|---|---|---|
+| A2 baseline (6 fitur) | 0,8388 | 0,1514 | 0,7314 | 0,2425 | 0,5270 | — |
+| F7 = A2 + clone_loo + era + missing + version_num, cat_smooth 50 | 0,8776 | 0,1431 | 0,7782 | 0,2009 | 0,4840 | — |
+| F2 = F7 tanpa version_num | 0,8770 | 0,1464 | 0,7755 | 0,2025 | 0,4822 | 0,5158 |
+| **F3 = F2 + 8 keyword nama (diadopsi)** | **0,8773** | **0,1446** | **0,7873** | **0,1955** | **0,4917** | **0,5213** |
+
+Sumber terobosan = fitur identitas keluarga (first-token/stem target
+encoding leave-one-out, train-only). Klaim A2 "tanpa fitur turunan
+nama" DIBATALKAN dan dinyatakan terbuka di cover (panel "Token odds
+— F3 (identity + keywords)"), methodology, README, main.ts. Bukan
+kebocoran label test (TE train-only, LOO di train, sibling WF
+strictly lebih dulu), tapi memorisasi identitas keluarga; ~1/6 baris
+test punya keluarga dikenal. Tanpa identitas/keyword plafon jujur
+WF ≈0,74–0,75 (terbaik smooth50+λ0: 0,7450). ~80 varian disaring
+pada locked-(A)+WF yang sama — angka F3 optimistis sebesar bias
+seleksi itu, dinyatakan di cover ("Selection: ~80 variants screened
+… no untouched holdout"). Bukti penuh: evidence/model-exp/REPORT.md.
+
+Integrasi: main.ts F3 21 fitur (urutan A2 base cat_smooth 50 +
+clone_loo 4 + kw8 + era + missing 2), LOCKED_A_COMMITTED = nilai F3
+(cross-check diff 2,2e-16), placebo + placebo strict (shuffle
+sebelum konteks) di meta/validation/cover, tabel term per grup
+(A2 base 0,839/0,150 → +identitas 0,866/0,162 → +keyword 0,868/0,160
+→ +era/missing 0,877/0,145). Board: rank 1 defi-saver-asset-management
+$45,1M odds 0,756 MARGINAL; pool EV $1.204.582.259; farm 74/46/78;
+sensitivitas old 17/30/151, bar8 99/21/78. Band Aura: value miss
+×2,89 tetap OUTSIDE (above); WF Brier 0,1955 kini inside band
+0,168–0,227; WF AUC 0,7873 inside class ~0,78–0,84 (low end) —
+verdict band dihitung app.js dari angka, bukan diasertakan.
+Screenshot: board 1440×1215 sha256 a4c01fda…, detail 1440×1220,
+model 1440×1125, 0 console error. Gatecheck 20/20 PASS,
+feature-test 18/18 PASS, regen byte-identik (board e2d40d33…,
+dossier 935b54ec…, ledger c7819f91…).
